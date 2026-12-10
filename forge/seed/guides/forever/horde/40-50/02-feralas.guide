@@ -390,6 +390,14 @@ step Stonard
 
 # ---------------------------------------------------------------- The Undercity
 
+step Fly to the Undercity
+  zone Swamp of Sorrows
+  when !taxi "Grom'gol"
+  tip From Stonard's flight master, fly to the Undercity: Apothecary Zinge's errands and your Undercity training, then the zeppelin from the towers outside the city to Orgrimmar.
+  goto 46.1,54.7 "Stonard flight master"
+  fly "Undercity"
+  zone Undercity
+
 step Fly to Grom'gol for the Undercity zeppelin
   zone Swamp of Sorrows
   when taxi "Grom'gol"
@@ -402,14 +410,6 @@ step Zeppelin to the Undercity
   zone Stranglethorn Vale
   when taxi "Grom'gol"
   goto 31.5,29.4 "Zeppelin to the Undercity"
-
-step Fly to the Undercity
-  zone Swamp of Sorrows
-  when !taxi "Grom'gol"
-  tip From Stonard's flight master, fly to the Undercity: Apothecary Zinge's errands and your Undercity training, then the zeppelin from the towers outside the city to Orgrimmar.
-  goto 46.1,54.7 "Stonard flight master"
-  fly "Undercity"
-  zone Undercity
 
 step Apothecary Zinge
   zone Undercity
