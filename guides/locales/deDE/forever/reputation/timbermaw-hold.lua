@@ -46,13 +46,12 @@ return {
 
 	-- Step 8: Unfriendly to Neutral
 	["Unfriendly to Neutral"] = "Unfreundlich bis Neutral",
-	-- {quest:8464} Winterfall Activity · {zone:1448} Felwood · {area:2246} Frostfire Hot Springs · {area:2243} Timbermaw Post · {npc:11556} Salfa · {area:2244} Winterfall Village
+	-- {quest:8464} Winterfall Activity · {zone:1448} Felwood · {area:2246} Frostfire Hot Springs · {area:2243} Timbermaw Post · {npc:11556} Salfa · {area:2244} Winterfall Village · {item:21383} Winterfall Spirit Beads
+	-- plural, as words: Deadwood Headdress Feathers = {item:21377} Deadwood Headdress Feather
 	-- was: ["Unfriendly to Neutral is 3,000: about 540 more kills after these quests. Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers and beads."] = "Von Unfreundlich bis Neutral sind es 3.000: nach diesen Quests etwa 540 weitere Kills. Drei Lager: das nördliche Deadwood an der Mündung des Tunnels bei {zone:1448}; die Winterquell-Lager um {area:2246} und {area:2243}, knapp südlich und südöstlich von {npc:11556} (Pathfinders geben 6 pro Kill, Den Watchers und Totemics 5, der kürzeste Weg zu einer Abgabe); und {area:2244} im Osten. Such dir das am wenigsten überfüllte aus. Behalte alle Federn und Perlen."
-	["Unfriendly to Neutral is 3,000: about 570 more kills after these quests ({quest:8464}'s 150 comes later, at 58). Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers and beads."] = "",
+	["Unfriendly to Neutral is 3,000: about 570 more kills after these quests ({quest:8464}'s 150 comes later, at 58). Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep Deadwood Headdress Feathers ({item:21383} start dropping once you turn in {quest:8464} later)."] = "",
 	-- plural, as words: Deadwood Headdress Feathers = {item:21377} Deadwood Headdress Feather
 	["Deadwood Headdress Feathers: keep them"] = "Deadwood Headdress Feathers: behalte sie",
-	-- {item:21383} Winterfall Spirit Beads
-	["{item:21383}: keep them"] = "{item:21383}: behalte sie",
 	-- {area:2246} Frostfire Hot Springs
 	-- plural, as words: Winterfall Pathfinders = {npc:7442} Winterfall Pathfinder
 	["Winterfall Pathfinders, {area:2246}"] = "Winterquell-Pathfinders, {area:2246}",
@@ -265,6 +264,7 @@ return {
 	-- ["{faction:576} starts out Hostile, and its furbolgs in the tunnels attack until you reach Unfriendly. Every Deadwood and Winterfall furbolg you kill raises it, so the quests below pay twice. Forever's Legacy Diplomat perk increases reputation gains."] = "{faction:576} beginnt bei Feindselig, und ihre Furbolgs in den Tunneln greifen an, bis du Unfreundlich erreichst. Jeder Furbolg der Totenwaldfelle und der Winterfelle, den du tötest, erhöht ihn, die Quests unten zahlen sich also doppelt aus. Forevers Vermächtnis-Vorteil „Diplomat“ erhöht den Rufgewinn.",
 	-- ["{faction:576} to Exalted"] = "{faction:576} bis Ehrfürchtig",
 	-- ["{faction:576} to Revered"] = "{faction:576} bis Respektvoll",
+	-- ["{item:21383}: keep them"] = "{item:21383}: behalte sie",
 	-- ["{npc:11556}: Beads for {npc:11556}"] = "{npc:11556}: Perlen für {npc:11556}",
 	-- ["{npc:15395} waits in northern {zone:1448} at the tunnel into {faction:576}."] = "{npc:15395} wartet im nördlichen {zone:1448} am Tunnel zur {faction:576}.",
 	-- ["{npc:15395}: Feathers for {npc:15395}"] = "{npc:15395}: Federn für {npc:15395}",

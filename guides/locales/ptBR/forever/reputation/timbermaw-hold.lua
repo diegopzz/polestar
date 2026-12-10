@@ -46,13 +46,12 @@ return {
 
 	-- Step 8: Unfriendly to Neutral
 	["Unfriendly to Neutral"] = "De Inamistoso a Neutro",
-	-- {quest:8464} Winterfall Activity · {zone:1448} Felwood · {area:2246} Frostfire Hot Springs · {area:2243} Timbermaw Post · {npc:11556} Salfa · {area:2244} Winterfall Village
+	-- {quest:8464} Winterfall Activity · {zone:1448} Felwood · {area:2246} Frostfire Hot Springs · {area:2243} Timbermaw Post · {npc:11556} Salfa · {area:2244} Winterfall Village · {item:21383} Winterfall Spirit Beads
+	-- plural, as words: Deadwood Headdress Feathers = {item:21377} Deadwood Headdress Feather
 	-- was: ["Unfriendly to Neutral is 3,000: about 540 more kills after these quests. Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers and beads."] = "De Inamistoso a Neutro são 3.000: cerca de 540 mortes a mais depois dessas missões. Três acampamentos: os Lenha Morta do norte, na saída do túnel em {zone:1448}; os acampamentos Invernosos ao redor de {area:2246} e {area:2243}, logo ao sul e sudeste de {npc:11556} (Desbravadores dão 6 por morte, Vigias do Covil e Totêmicos 5, a caminhada mais curta até uma entrega); e {area:2244} a leste. Escolha o menos cheio. Guarde todas as penas e contas."
-	["Unfriendly to Neutral is 3,000: about 570 more kills after these quests ({quest:8464}'s 150 comes later, at 58). Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers and beads."] = "",
+	["Unfriendly to Neutral is 3,000: about 570 more kills after these quests ({quest:8464}'s 150 comes later, at 58). Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep Deadwood Headdress Feathers ({item:21383} start dropping once you turn in {quest:8464} later)."] = "",
 	-- plural, as words: Deadwood Headdress Feathers = {item:21377} Deadwood Headdress Feather
 	["Deadwood Headdress Feathers: keep them"] = "Penas do Cocar de Lenha Morta: guarde-as",
-	-- {item:21383} Winterfall Spirit Beads
-	["{item:21383}: keep them"] = "{item:21383}: guarde-os",
 	-- {area:2246} Frostfire Hot Springs
 	-- plural, as words: Winterfall Pathfinders = {npc:7442} Winterfall Pathfinder
 	["Winterfall Pathfinders, {area:2246}"] = "Desbravadores Invernosos, {area:2246}",
@@ -263,6 +262,7 @@ return {
 	-- ["{faction:576} starts out Hostile, and its furbolgs in the tunnels attack until you reach Unfriendly. Every Deadwood and Winterfall furbolg you kill raises it, so the quests below pay twice. Forever's Legacy Diplomat perk increases reputation gains."] = "{faction:576} começa Hostil, e seus pelursos nos túneis atacam até você chegar a Inamistoso. Cada pelurso Lenha Morta e Invernoso que você mata aumenta a reputação, então as missões abaixo rendem em dobro. A vantagem de Legado Diplomata do Forever aumenta os ganhos de reputação.",
 	-- ["{faction:576} to Exalted"] = "{faction:576} até Exaltado",
 	-- ["{faction:576} to Revered"] = "{faction:576} até Reverenciado",
+	-- ["{item:21383}: keep them"] = "{item:21383}: guarde-os",
 	-- ["{npc:11556}: Beads for {npc:11556}"] = "{npc:11556}: Contas para {npc:11556}",
 	-- ["{npc:15395} waits in northern {zone:1448} at the tunnel into {faction:576}."] = "{npc:15395} espera no norte de {zone:1448}, no túnel para {faction:576}.",
 	-- ["{npc:15395}: Feathers for {npc:15395}"] = "{npc:15395}: Penas para {npc:15395}",

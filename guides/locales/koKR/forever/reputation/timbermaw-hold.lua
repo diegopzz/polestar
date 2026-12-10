@@ -46,12 +46,11 @@ return {
 
 	-- Step 8: Unfriendly to Neutral
 	["Unfriendly to Neutral"] = "",
-	-- {quest:8464} Winterfall Activity · {zone:1448} Felwood · {area:2246} Frostfire Hot Springs · {area:2243} Timbermaw Post · {npc:11556} Salfa · {area:2244} Winterfall Village
-	["Unfriendly to Neutral is 3,000: about 570 more kills after these quests ({quest:8464}'s 150 comes later, at 58). Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers and beads."] = "",
+	-- {quest:8464} Winterfall Activity · {zone:1448} Felwood · {area:2246} Frostfire Hot Springs · {area:2243} Timbermaw Post · {npc:11556} Salfa · {area:2244} Winterfall Village · {item:21383} Winterfall Spirit Beads
+	-- plural, as words: Deadwood Headdress Feathers = {item:21377} Deadwood Headdress Feather
+	["Unfriendly to Neutral is 3,000: about 570 more kills after these quests ({quest:8464}'s 150 comes later, at 58). Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep Deadwood Headdress Feathers ({item:21383} start dropping once you turn in {quest:8464} later)."] = "",
 	-- plural, as words: Deadwood Headdress Feathers = {item:21377} Deadwood Headdress Feather
 	["Deadwood Headdress Feathers: keep them"] = "",
-	-- {item:21383} Winterfall Spirit Beads
-	["{item:21383}: keep them"] = "",
 	-- {area:2246} Frostfire Hot Springs
 	-- plural, as words: Winterfall Pathfinders = {npc:7442} Winterfall Pathfinder
 	["Winterfall Pathfinders, {area:2246}"] = "",
