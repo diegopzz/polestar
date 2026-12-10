@@ -207,22 +207,22 @@ return {
 	-- {npc:5598} Atal'ai Exile · {zone:1425} Hinterlands
 	["for the {npc:5598} in the {zone:1425}, around level 49"] = "{zone:1425} bölgesindeki {npc:5598} için, 49. seviye civarında",
 
-	-- Step 51: Fly to Grom'gol for the Undercity zeppelin
-	-- {zone:1458} Undercity
-	["Fly to Grom'gol for the {zone:1458} zeppelin"] = "",
-	-- {area:75} Stonard · {object:3202} Grom'gol · {zone:1458} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
-	["From {area:75}'s flight master, fly to {object:3202} and take the zeppelin from its tower to the {zone:1458}: a few minutes quicker than the long flight to the {zone:1458}. Then {npc:5204}'s errands and your {zone:1458} training, and the zeppelin from the towers outside the city to {zone:1454}."] = "",
-
-	-- Step 52: Zeppelin to the Undercity
-	-- {zone:1458} Undercity
-	["Zeppelin to the {zone:1458}"] = "",
-
-	-- Step 53: Fly to the Undercity
+	-- Step 51: Fly to the Undercity
 	-- {area:1497} Undercity
 	["Fly to the {area:1497}"] = "{area:1497}'ye uç",
 	-- {area:75} Stonard · {area:1497} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
 	-- was: ["From {area:75}'s flight master, fly to the {area:1497} (by way of {area:340}): {npc:5204}'s errands and your {area:1497} training, then the zeppelin from the towers outside the city to {zone:1454}."] = "{area:75}'ın uçuş ustasından {area:1497}'ye uç ({area:340} üzerinden): {npc:5204}'nin işleri ve {area:1497}'deki eğitimin, sonra şehrin dışındaki kulelerden {zone:1454}'a giden zeplin."
 	["From {area:75}'s flight master, fly to the {area:1497}: {npc:5204}'s errands and your {area:1497} training, then the zeppelin from the towers outside the city to {zone:1454}."] = "",
+
+	-- Step 52: Fly to Grom'gol for the Undercity zeppelin
+	-- {zone:1458} Undercity
+	["Fly to Grom'gol for the {zone:1458} zeppelin"] = "",
+	-- {area:75} Stonard · {object:3202} Grom'gol · {zone:1458} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
+	["From {area:75}'s flight master, fly to {object:3202} and take the zeppelin from its tower to the {zone:1458}: a few minutes quicker than the long flight to the {zone:1458}. Then {npc:5204}'s errands and your {zone:1458} training, and the zeppelin from the towers outside the city to {zone:1454}."] = "",
+
+	-- Step 53: Zeppelin to the Undercity
+	-- {zone:1458} Undercity
+	["Zeppelin to the {zone:1458}"] = "",
 
 	-- Step 54: Apothecary Zinge
 	-- {npc:2934} Keeper Bel'dugur

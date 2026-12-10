@@ -64,7 +64,7 @@ return {
 	["On south-west to the jungle north-east of Mistvale: the three ghostly pirates haunt it beside Zanzil's camps. {npc:2535} and Jon-Jon stand together, {npc:2537} further east. Every one of Zanzil's followers can carry the mixture.\nCareful: the Zanzil Witch Doctors (44) cast and the camps are packed: pull from the edge, one at a time. {npc:2534} (46) himself stands in the southern camp around 39.6,58.6, a few steps from {npc:2537}'s ghost: pull {npc:2537} out to the north or east before you fight him."] = "继续向西南前往迷雾谷东北的丛林。三个海盗鬼魂在赞吉尔的营地旁出没。{npc:2535}和火柴棍乔乔站在一起，{npc:2537}在更东边。赞吉尔的追随者都可能掉落药剂。\n小心，赞吉尔巫医（44级）会施法，营地里的怪也很密。从边缘一次拉一只。{npc:2534}（46级）就在南边营地的39.6,58.6附近，离{npc:2537}的鬼魂只有几步。先把{npc:2537}往北或往东引出来再打。",
 
 	-- Step 10: Zanzil's camps
-	["Zanzil's camps"] = "",
+	["Zanzil's camps"] = "赞吉尔的营地",
 	-- {npc:2534} Zanzil the Outcast
 	-- plural, as words: Zanzil Witch Doctors = {npc:1490} Zanzil Witch Doctor
 	["On south-west to Zanzil's camps in the jungle north-east of Mistvale. Every one of Zanzil's followers can carry the mixture.\nCareful: the Zanzil Witch Doctors (44) cast and the camps are packed: pull from the edge, one at a time. {npc:2534} (46) himself stands in the southern camp around 39.6,58.6."] = "",
@@ -207,22 +207,22 @@ return {
 	-- {npc:5598} Atal'ai Exile · {zone:1425} Hinterlands
 	["for the {npc:5598} in the {zone:1425}, around level 49"] = "大约49级时去{zone:1425}找{npc:5598}交任务",
 
-	-- Step 51: Fly to Grom'gol for the Undercity zeppelin
-	-- {zone:1458} Undercity
-	["Fly to Grom'gol for the {zone:1458} zeppelin"] = "",
-	-- {area:75} Stonard · {object:3202} Grom'gol · {zone:1458} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
-	["From {area:75}'s flight master, fly to {object:3202} and take the zeppelin from its tower to the {zone:1458}: a few minutes quicker than the long flight to the {zone:1458}. Then {npc:5204}'s errands and your {zone:1458} training, and the zeppelin from the towers outside the city to {zone:1454}."] = "",
-
-	-- Step 52: Zeppelin to the Undercity
-	-- {zone:1458} Undercity
-	["Zeppelin to the {zone:1458}"] = "",
-
-	-- Step 53: Fly to the Undercity
+	-- Step 51: Fly to the Undercity
 	-- {area:1497} Undercity
 	["Fly to the {area:1497}"] = "飞往{area:1497}",
 	-- {area:75} Stonard · {area:1497} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
 	-- was: ["From {area:75}'s flight master, fly to the {area:1497} (by way of {area:340}): {npc:5204}'s errands and your {area:1497} training, then the zeppelin from the towers outside the city to {zone:1454}."] = "从{area:75}的飞行管理员处飞往{area:1497}（途经{area:340}）。先做{npc:5204}的任务，并在{area:1497}训练，再到城外的飞艇塔乘飞艇去{zone:1454}。"
 	["From {area:75}'s flight master, fly to the {area:1497}: {npc:5204}'s errands and your {area:1497} training, then the zeppelin from the towers outside the city to {zone:1454}."] = "",
+
+	-- Step 52: Fly to Grom'gol for the Undercity zeppelin
+	-- {zone:1458} Undercity
+	["Fly to Grom'gol for the {zone:1458} zeppelin"] = "",
+	-- {area:75} Stonard · {object:3202} Grom'gol · {zone:1458} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
+	["From {area:75}'s flight master, fly to {object:3202} and take the zeppelin from its tower to the {zone:1458}: a few minutes quicker than the long flight to the {zone:1458}. Then {npc:5204}'s errands and your {zone:1458} training, and the zeppelin from the towers outside the city to {zone:1454}."] = "",
+
+	-- Step 53: Zeppelin to the Undercity
+	-- {zone:1458} Undercity
+	["Zeppelin to the {zone:1458}"] = "乘飞艇前往{zone:1458}",
 
 	-- Step 54: Apothecary Zinge
 	-- {npc:2934} Keeper Bel'dugur

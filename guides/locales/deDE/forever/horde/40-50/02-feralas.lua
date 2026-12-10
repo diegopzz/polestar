@@ -64,7 +64,7 @@ return {
 	["On south-west to the jungle north-east of Mistvale: the three ghostly pirates haunt it beside Zanzil's camps. {npc:2535} and Jon-Jon stand together, {npc:2537} further east. Every one of Zanzil's followers can carry the mixture.\nCareful: the Zanzil Witch Doctors (44) cast and the camps are packed: pull from the edge, one at a time. {npc:2534} (46) himself stands in the southern camp around 39.6,58.6, a few steps from {npc:2537}'s ghost: pull {npc:2537} out to the north or east before you fight him."] = "Weiter nach Südwesten zum Dschungel nordöstlich vom Nebeltal: Dort spielen die drei Geisterpiraten neben Zanzils Lagern ihr Unwesen. {npc:2535} und Jon-Jon stehen zusammen, {npc:2537} weiter östlich. Jeder Anhänger Zanzils kann die Mixtur bei sich tragen.\nVorsicht: Die Hexendoktoren von Zanzil (44) wirken Zauber, und die Lager sind voll: Zieh von der Kante aus, einzeln. {npc:2534} (46) selbst steht im südlichen Lager um 39.6,58.6, wenige Schritte vom Geist von {npc:2537}: Zieh {npc:2537} vor dem Kampf nach Norden oder Osten hinaus.",
 
 	-- Step 10: Zanzil's camps
-	["Zanzil's camps"] = "",
+	["Zanzil's camps"] = "Lager von Zanzil",
 	-- {npc:2534} Zanzil the Outcast
 	-- plural, as words: Zanzil Witch Doctors = {npc:1490} Zanzil Witch Doctor
 	["On south-west to Zanzil's camps in the jungle north-east of Mistvale. Every one of Zanzil's followers can carry the mixture.\nCareful: the Zanzil Witch Doctors (44) cast and the camps are packed: pull from the edge, one at a time. {npc:2534} (46) himself stands in the southern camp around 39.6,58.6."] = "",
@@ -207,22 +207,22 @@ return {
 	-- {npc:5598} Atal'ai Exile · {zone:1425} Hinterlands
 	["for the {npc:5598} in the {zone:1425}, around level 49"] = "für den {npc:5598} in den {zone:1425}, etwa ab Stufe 49",
 
-	-- Step 51: Fly to Grom'gol for the Undercity zeppelin
-	-- {zone:1458} Undercity
-	["Fly to Grom'gol for the {zone:1458} zeppelin"] = "",
-	-- {area:75} Stonard · {object:3202} Grom'gol (no name in this language: may be words) · {zone:1458} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
-	["From {area:75}'s flight master, fly to {object:3202} and take the zeppelin from its tower to the {zone:1458}: a few minutes quicker than the long flight to the {zone:1458}. Then {npc:5204}'s errands and your {zone:1458} training, and the zeppelin from the towers outside the city to {zone:1454}."] = "",
-
-	-- Step 52: Zeppelin to the Undercity
-	-- {zone:1458} Undercity
-	["Zeppelin to the {zone:1458}"] = "",
-
-	-- Step 53: Fly to the Undercity
+	-- Step 51: Fly to the Undercity
 	-- {area:1497} Undercity
 	["Fly to the {area:1497}"] = "Flieg nach {area:1497}",
 	-- {area:75} Stonard · {area:1497} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
 	-- was: ["From {area:75}'s flight master, fly to the {area:1497} (by way of {area:340}): {npc:5204}'s errands and your {area:1497} training, then the zeppelin from the towers outside the city to {zone:1454}."] = "Vom Flugmeister von {area:75} fliege nach {area:1497} (über {area:340}): die Aufträge von {npc:5204} und deine Ausbildung in {area:1497}, dann der Zeppelin von den Türmen außerhalb der Stadt nach {zone:1454}."
 	["From {area:75}'s flight master, fly to the {area:1497}: {npc:5204}'s errands and your {area:1497} training, then the zeppelin from the towers outside the city to {zone:1454}."] = "",
+
+	-- Step 52: Fly to Grom'gol for the Undercity zeppelin
+	-- {zone:1458} Undercity
+	["Fly to Grom'gol for the {zone:1458} zeppelin"] = "",
+	-- {area:75} Stonard · {object:3202} Grom'gol (no name in this language: may be words) · {zone:1458} Undercity · {npc:5204} Apothecary Zinge · {zone:1454} Orgrimmar
+	["From {area:75}'s flight master, fly to {object:3202} and take the zeppelin from its tower to the {zone:1458}: a few minutes quicker than the long flight to the {zone:1458}. Then {npc:5204}'s errands and your {zone:1458} training, and the zeppelin from the towers outside the city to {zone:1454}."] = "",
+
+	-- Step 53: Zeppelin to the Undercity
+	-- {zone:1458} Undercity
+	["Zeppelin to the {zone:1458}"] = "Zeppelin nach {zone:1458}",
 
 	-- Step 54: Apothecary Zinge
 	-- {npc:2934} Keeper Bel'dugur
