@@ -1519,3 +1519,24 @@ test("forever/class/rogue/poisons-alliance.guide: both ways through Klaven's Tow
 		assert.doesNotMatch(text, /70-75/, `${step.title} no longer says 70-75`);
 	}
 });
+
+// #5888: The Eye of Bhossca (Rogue class quest) asked players to equip the Scarlet Initiate's Uniform (210955) without
+// first looting it from the Supply Locker (412147) in the stables behind the Scarlet Monastery.
+test("forever/class/rogue/the-eye-of-bhossca.guide: loots the Scarlet Initiate's Uniform before equipping it (#5888)", { skip }, () => {
+	const list = goals('forever/class/rogue/the-eye-of-bhossca.guide');
+	const loot = list.findIndex(({ goal }) => goal.t === 'collect' && goal.item === 210955);
+	const equip = list.findIndex(({ goal }) => goal.t === 'equip' && goal.item === 210955);
+	assert.ok(loot >= 0, 'has a collect goal for Scarlet Initiate\'s Uniform (210955)');
+	assert.equal(list[loot].goal.map, 1420, 'collect goal resolves to Tirisfal Glades (1420)');
+	assert.ok(equip > loot, 'equip comes after collecting the Scarlet Initiate\'s Uniform');
+});
+
+// #5959: Timbermaw Hold reputation guide told players to collect 5 Winterfall Spirit Beads (21383) during Speak to
+// Salfa (8464) before turning in 8464, even though More Beads for Salfa (8469) only opens after 8464 is turned in.
+test('forever/reputation/timbermaw-hold.guide: Speak to Salfa turns in 8464 before asking for Winterfall Spirit Beads (#5959)', { skip }, () => {
+	const list = goals('forever/reputation/timbermaw-hold.guide');
+	const turnin = list.findIndex(({ goal }) => goal.t === 'turnin' && goal.quest === 8464);
+	const firstBeads = list.findIndex(({ goal }) => goal.t === 'collect' && goal.item === 21383);
+	assert.ok(turnin >= 0, 'turns in Speak to Salfa (8464)');
+	assert.ok(firstBeads < 0 || firstBeads > turnin, 'does not ask to collect 21383 before turning in 8464');
+});

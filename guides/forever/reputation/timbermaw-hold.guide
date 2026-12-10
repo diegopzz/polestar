@@ -90,10 +90,9 @@ step Salfa
   accept 8464
 
 step Unfriendly to Neutral
-  tip Unfriendly to Neutral is 3,000: about 570 more kills after these quests (Winterfall Activity's 150 comes later, at 58). Three camps: the northern Deadwood by the Felwood mouth of the tunnel; the Winterfall camps around Frostfire Hot Springs and Timbermaw Post, just south and south-east of Salfa (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and Winterfall Village in the east. Pick the least crowded. Keep all feathers and beads.
+  tip Unfriendly to Neutral is 3,000: about 570 more kills after these quests (Winterfall Activity's 150 comes later, at 58). Three camps: the northern Deadwood by the Felwood mouth of the tunnel; the Winterfall camps around Frostfire Hot Springs and Timbermaw Post, just south and south-east of Salfa (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and Winterfall Village in the east. Pick the least crowded. Keep Deadwood Headdress Feathers (Winterfall Spirit Beads start dropping once you turn in Winterfall Activity later).
   level 53
   collect 21377 x5 nearest optional   -- Deadwood Headdress Feathers: keep them
-  collect 21383 x5 nearest optional   -- Winterfall Spirit Beads: keep them
   kill 7442 optional @31.5,36.0       -- Winterfall Pathfinders, Frostfire Hot Springs
   rep 576 Neutral
 
