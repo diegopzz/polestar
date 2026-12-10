@@ -489,6 +489,32 @@ emit({ person = GF.parts.person:IsShown(), texts = texts })`);
 	assert.deepEqual(out.texts, ['Expert Tailoring']);
 });
 
+test('a faction-split train step with an unmet level gate folds to the player\'s own faction trainer (#5482)', () => {
+	const splitGuide = `{ id = "test/craft-split", pack = "test", title = "Tailoring 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
+	sections = { { skill = "Tailoring", skillLine = 197, from = 75, to = 150 } },
+	steps = {
+		{ title = "Train Expert Tailoring", section = 1, goals = {
+			{ t = "level", level = 35 },
+			{ t = "train", skill = "Tailoring", skillLine = 197, rank = 3, rankMax = 225, only = { factions = { "Alliance" } }, npc = 1346, npcName = "Georgio Bolero", map = 1453, x = 43.2, y = 73.7 },
+			{ t = "train", skill = "Tailoring", skillLine = 197, rank = 3, rankMax = 225, only = { factions = { "Horde" } }, npc = 4576, npcName = "Josef Gregorian", map = 1458, x = 70.6, y = 30.8 },
+		} },
+	} }`;
+	const out = run(`
+w.addMap(1453, { name = "Stormwind City", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.addMap(1458, { name = "Undercity", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.faction = "Alliance"`, `
+at(1); GF.Layout(); stub.advance(1)
+local row
+for _, f in ipairs(GF.CardItems()) do if f:IsShown() and f.Text and f.psGoal then row = f; break end end
+emit({ npc = row and row.psGoal.npc, map = row and row.psGoal.map, text = row and plain(row.Text:GetText()), sub = row and row.Sub:IsShown() and plain(row.Sub:GetText()) or nil })`, splitGuide, 'test/craft-split');
+	assert.equal(out.npc, 1346, 'folds to the Alliance trainer, not the Horde trainer');
+	assert.equal(out.map, 1453, 'keeps Stormwind City, not Undercity');
+	assert.equal(out.text, 'Train Expert Tailoring');
+	assert.match(String(out.sub), /Stormwind City/, 'subtitle shows Stormwind City');
+	assert.match(String(out.sub), /needs level 35/, 'subtitle keeps the unmet level gate');
+	assert.doesNotMatch(String(out.sub), /Undercity/, 'never leaks the opposite faction city');
+});
+
 test('the shopping list: one folded row; opened, the section\'s materials and Buy the whole list', () => {
 	const out = run('', `
 GF.Layout(); stub.advance(1)

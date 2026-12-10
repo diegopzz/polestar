@@ -3800,7 +3800,9 @@ GF.Part(function(GF)
 		local profession = E.GuideKind and E.GuideKind() == "profession"
 		local trainGoal, others = nil, 0
 		for _, gv in ipairs(view.goals) do
-			if gv.t == "train" then trainGoal = gv elseif gv.t ~= "level" and gv.t ~= "note" then others = others + 1 end
+			if gv.status ~= "na" then
+				if gv.t == "train" then trainGoal = gv elseif gv.t ~= "level" and gv.t ~= "note" then others = others + 1 end
+			end
 		end
 		local trainStep = profession and not titled and trainGoal and others == 0 and n >= 1 and rows[1].psGoal and person:IsShown()
 		if trainStep then
@@ -3831,7 +3833,7 @@ GF.Part(function(GF)
 				-- 10"); once trained, nothing.
 				if train and goal.status ~= "done" then
 					for _, gv in ipairs(view.goals) do
-						local lvl = gv.t == "level" and gv.status ~= "done" and tonumber(gv.level or gv.subject) or nil
+						local lvl = gv.status ~= "na" and gv.t == "level" and gv.status ~= "done" and tonumber(gv.level or gv.subject) or nil
 						if lvl then
 							local needs = string.format(L["needs level %d"], lvl)
 							line = line and (line .. " \194\183 " .. needs) or needs
