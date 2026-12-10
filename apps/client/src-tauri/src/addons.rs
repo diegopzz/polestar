@@ -416,24 +416,163 @@ async fn verify(http: &reqwest::Client, release: &Release, bytes: &[u8]) -> Resu
 	}
 }
 
+/// The shipped language folder codes (`Polestar_<locale>`, the same list as `LOCALE_CODES` in
+/// `rust/crates/forge-guide/src/locales.rs`). `Polestar_Language` (the early-choice SavedVariable
+/// addon) is not a locale folder and is always installed.
+pub const LOCALES: [&str; 10] = ["deDE", "esES", "esMX", "frFR", "koKR", "ptBR", "ruRU", "trTR", "zhCN", "zhTW"];
+
+/// Which shipped language folders (`Polestar_<locale>`) to unpack from a Polestar release zip.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LocaleFilter {
+	/// Unpack every language folder in the zip (used for non-Polestar products or when the game's
+	/// locale cannot be determined).
+	All,
+	/// Unpack only these canonical locale codes (empty for English-only installs: skips all 10).
+	Only(Vec<&'static str>),
+}
+
+impl LocaleFilter {
+	/// Whether a top-level zip folder should be unpacked under this filter. Non-locale folders
+	/// (including `Polestar_Language`) always pass.
+	pub fn wants_folder(&self, folder: &str) -> bool {
+		let Some(code) = folder.strip_prefix("Polestar_").filter(|c| LOCALES.contains(c)) else {
+			return true;
+		};
+		match self {
+			LocaleFilter::All => true,
+			LocaleFilter::Only(wanted) => wanted.contains(&code),
+		}
+	}
+}
+
+fn canonical_locale(raw: &str) -> Option<&'static str> {
+	LOCALES.iter().copied().find(|c| c.eq_ignore_ascii_case(raw))
+}
+
+fn looks_like_wow_locale(raw: &str) -> bool {
+	let b = raw.as_bytes();
+	b.len() == 4 && b.iter().all(|c| c.is_ascii_alphabetic())
+}
+
+/// Reads the game client's configured text locale from `<flavor_dir>/WTF/Config.wtf`
+/// (`SET textLocale "<loc>"`, falling back to `SET locale "<loc>"`). When multiple lines set the
+/// same key, the last one wins.
+fn config_wtf_locale(flavor_dir: &Path) -> Option<String> {
+	let text = fs::read_to_string(flavor_dir.join("WTF").join("Config.wtf")).ok()?;
+	let mut text_locale: Option<String> = None;
+	let mut locale: Option<String> = None;
+	for line in text.lines() {
+		let mut parts = line.trim().split_whitespace();
+		let Some(cmd) = parts.next() else { continue };
+		if !cmd.eq_ignore_ascii_case("SET") {
+			continue;
+		}
+		let Some(key) = parts.next() else { continue };
+		let Some(val) = parts.next() else { continue };
+		let val = val.trim_matches('"');
+		if !looks_like_wow_locale(val) {
+			continue;
+		}
+		if key.eq_ignore_ascii_case("textLocale") {
+			text_locale = Some(val.to_owned());
+		} else if key.eq_ignore_ascii_case("locale") {
+			locale = Some(val.to_owned());
+		}
+	}
+	text_locale.or(locale)
+}
+
+/// Reads a top-level Lua string assignment like `PolestarLanguage = "trTR"` from a SavedVariables
+/// file. Returns `None` when the variable is missing, `nil`, or not a quoted string.
+fn sv_string_var(path: &Path, var: &str) -> Option<String> {
+	let text = fs::read_to_string(path).ok()?;
+	let mut found = None;
+	for line in text.lines() {
+		let trimmed = line.trim_start_matches('\u{feff}').trim_end();
+		let Some(rest) = trimmed.strip_prefix(var) else { continue };
+		let Some(after_eq) = rest.trim_start().strip_prefix('=') else { continue };
+		let rhs = after_eq.trim_start();
+		if let Some(after_quote) = rhs.strip_prefix('"') {
+			if let Some(end) = after_quote.find('"') {
+				found = Some(after_quote[..end].to_owned());
+			}
+		} else if rhs.starts_with("nil") {
+			found = None;
+		}
+	}
+	found
+}
+
+/// Determines which shipped `Polestar_<locale>` folders this Forever install needs:
+/// - Reads `WTF/Config.wtf` (`textLocale`, fallback `locale`). If missing or unreadable, returns
+///   [`LocaleFilter::All`] so no player is ever left without translations.
+/// - Scans every account's `SavedVariables/Polestar.lua` (`PolestarLanguage`) and
+///   `SavedVariables/Polestar_Language.lua` (`PolestarLanguageEarly`) so explicit in-game language
+///   overrides (especially `trTR`, which has no game client) are included too.
+/// - English (`enUS`/`enGB`) or unshipped game locales (e.g. `itIT`) with no overrides yield an
+///   empty [`LocaleFilter::Only`], skipping all 10 language folders.
+pub fn wanted_locales(flavor_dir: &Path) -> LocaleFilter {
+	let Some(client_locale) = config_wtf_locale(flavor_dir) else {
+		return LocaleFilter::All;
+	};
+	let mut wanted: Vec<&'static str> = Vec::new();
+	let mut add = |code: &'static str| {
+		if !wanted.contains(&code) {
+			wanted.push(code);
+		}
+	};
+	if let Some(code) = canonical_locale(&client_locale) {
+		add(code);
+	}
+	let accounts_dir = flavor_dir.join("WTF").join("Account");
+	if let Ok(entries) = fs::read_dir(&accounts_dir) {
+		for entry in entries.flatten() {
+			let dir = entry.path();
+			if !dir.is_dir() || entry.file_name() == "SavedVariables" {
+				continue;
+			}
+			let sv = dir.join("SavedVariables");
+			let chosen = sv_string_var(&sv.join("Polestar.lua"), "PolestarLanguage").or_else(|| sv_string_var(&sv.join("Polestar_Language.lua"), "PolestarLanguageEarly"));
+			if let Some(raw) = chosen {
+				if let Some(code) = canonical_locale(&raw) {
+					add(code);
+				}
+			}
+		}
+	}
+	wanted.sort();
+	LocaleFilter::Only(wanted)
+}
+
 /// Downloads, checks and installs a product's release, telling `report` how far it has got; returns the
 /// folders installed and the kept backup a [`foreign`] folder of the product's name was moved into, if any.
-pub async fn install(http: &reqwest::Client, product: &'static Product, release: &Release, addons: &Path, report: &(dyn Fn(Progress) + Sync)) -> Result<(Vec<String>, Option<PathBuf>), String> {
+pub async fn install(
+	http: &reqwest::Client,
+	product: &'static Product,
+	release: &Release,
+	addons: &Path,
+	locales: LocaleFilter,
+	report: &(dyn Fn(Progress) + Sync),
+) -> Result<(Vec<String>, Option<PathBuf>), String> {
 	let bytes = download(http, &release.asset, &|done, total| report(Progress { phase: "download", done, total })).await?;
 	report(Progress::step("verify"));
 	verify(http, release, &bytes).await?;
 	report(Progress::step("install"));
 	let addons = addons.to_owned();
-	tauri::async_runtime::spawn_blocking(move || install_zip(&bytes, product, &addons)).await.map_err(|e| e.to_string())?
+	tauri::async_runtime::spawn_blocking(move || install_zip(&bytes, product, &addons, &locales)).await.map_err(|e| e.to_string())?
 }
 
 /// Unpacks a checked zip and swaps the product's folders in. A [`foreign`] folder of the product's name is
 /// first moved into a backup of its own, which is kept (it is not the client's to delete) and put back if
 /// the swap fails.
-fn install_zip(bytes: &[u8], product: &Product, addons: &Path) -> Result<(Vec<String>, Option<PathBuf>), String> {
+fn install_zip(bytes: &[u8], product: &Product, addons: &Path, locales: &LocaleFilter) -> Result<(Vec<String>, Option<PathBuf>), String> {
 	fs::create_dir_all(addons).map_err(|e| format!("Could not create {}: {e}", addons.display()))?;
 	let staging = fresh_dir(addons, STAGING).map_err(|e| format!("Could not prepare the install: {e}"))?;
-	let result = unpack(bytes, &staging).and_then(|folders| {
+	let filter = match product.folders {
+		Folders::Polestar => locales,
+		Folders::One(_) => &LocaleFilter::All,
+	};
+	let result = unpack(bytes, &staging, filter).and_then(|folders| {
 		check(&staging, product, &folders)?;
 		let set_aside = if foreign(addons, product) {
 			Some(set_aside(addons, product.main).map_err(|e| format!("Could not move the folder named {} that isn't {} to a backup ({e}); nothing was changed.", product.main, product.name))?)
@@ -479,10 +618,11 @@ pub(crate) fn fresh_dir(addons: &Path, name: &str) -> io::Result<PathBuf> {
 	Ok(dir)
 }
 
-/// Unpacks the zip's top-level folders into `staging`; returns their names.
+/// Unpacks the zip's top-level folders matching `locales` into `staging`; returns their names.
 /// Paths that would leave the folder (zip slip), names Windows would not treat as
-/// plain files, too many entries or more than 1 GB unpacked make the whole zip fail.
-fn unpack(bytes: &[u8], staging: &Path) -> Result<Vec<String>, String> {
+/// plain files, too many entries or more than 1 GB unpacked make the whole zip fail (checked even
+/// on folders skipped by `locales`).
+fn unpack(bytes: &[u8], staging: &Path, locales: &LocaleFilter) -> Result<Vec<String>, String> {
 	let bad = |e: String| format!("The download is not a usable zip: {e}");
 	let mut archive = zip::ZipArchive::new(io::Cursor::new(bytes)).map_err(|e| bad(e.to_string()))?;
 	if archive.len() > MAX_ENTRIES {
@@ -509,6 +649,9 @@ fn unpack(bytes: &[u8], staging: &Path) -> Result<Vec<String>, String> {
 		let top = top.to_str().ok_or_else(|| bad("a folder name that is not text".to_owned()))?.to_owned();
 		if top.starts_with('.') {
 			return Err(bad(format!("unexpected folder {top}")));
+		}
+		if !locales.wants_folder(&top) {
+			continue;
 		}
 		if !folders.contains(&top) {
 			folders.push(top);
@@ -701,7 +844,7 @@ mod tests {
 		w.write_all(b"## Author: Polestar\n").unwrap();
 		w.add_symlink("Polestar/escape", "../../../../.bashrc", zip::write::SimpleFileOptions::default()).unwrap();
 		w.finish().unwrap();
-		let err = unpack(&out.into_inner(), &staging).unwrap_err();
+		let err = unpack(&out.into_inner(), &staging, &LocaleFilter::All).unwrap_err();
 		assert!(err.contains("link"), "{err}");
 		assert!(!staging.join("Polestar/escape").exists());
 		let _ = fs::remove_dir_all(&staging);
@@ -716,7 +859,7 @@ mod tests {
 		}
 		let staging = fresh_dir(&addons, STAGING).unwrap();
 		let zip = zip_of(&[("Polestar/Polestar.toc", "## Version: 0.2.0\n## Author: Polestar\n"), ("Polestar/Core/Init.lua", ""), ("Polestar_Nav/Polestar_Nav.toc", "## Author: Polestar\n"), ("README.txt", "hi")]);
-		let folders = unpack(&zip, &staging).unwrap();
+		let folders = unpack(&zip, &staging, &LocaleFilter::All).unwrap();
 		assert_eq!(folders, ["Polestar", "Polestar_Nav"]);
 		let product = product("polestar").unwrap();
 		check(&staging, product, &folders).unwrap();
@@ -755,7 +898,7 @@ mod tests {
 		let staging = fresh_dir(&addons, STAGING).unwrap();
 		// The new release still ships one of the region folders: replaced, not cleared.
 		let zip = zip_of(&[("Polestar/Polestar.toc", "## Version: 0.4.2.1\n## Author: Polestar\n"), ("Polestar_Nav_R2991_5_7/Polestar_Nav_R2991_5_7.toc", "## Title: Polestar Nav [2991:5,7]\n## Author: Polestar\n")]);
-		let folders = unpack(&zip, &staging).unwrap();
+		let folders = unpack(&zip, &staging, &LocaleFilter::All).unwrap();
 		let product = product("polestar").unwrap();
 		check(&staging, product, &folders).unwrap();
 		let obsolete: Vec<String> = installed_folders(&addons, product).into_iter().filter(|f| !folders.contains(f)).collect();
@@ -794,7 +937,7 @@ mod tests {
 			("Polestar_Guides_Horde/Polestar_Guides_Horde.toc", "## Author: Polestar\n"),
 			("Polestar_Skins/Polestar_Skins.toc", "## Author: Polestar\n"),
 		]);
-		let folders = unpack(&zip, &staging).unwrap();
+		let folders = unpack(&zip, &staging, &LocaleFilter::All).unwrap();
 		let product = product("polestar").unwrap();
 		check(&staging, product, &folders).unwrap();
 		let obsolete: Vec<String> = installed_folders(&addons, product).into_iter().filter(|f| !folders.contains(f)).collect();
@@ -823,7 +966,7 @@ mod tests {
 		// Not Polestar's: neither an update nor an uninstall touches them.
 		assert_eq!(installed_folders(&addons, product), ["Polestar"]);
 		let staging = fresh_dir(&addons, STAGING).unwrap();
-		let folders = unpack(&zip_of(&[("Polestar/Polestar.toc", "## Version: 0.4.3\n## Author: Polestar\n")]), &staging).unwrap();
+		let folders = unpack(&zip_of(&[("Polestar/Polestar.toc", "## Version: 0.4.3\n## Author: Polestar\n")]), &staging, &LocaleFilter::All).unwrap();
 		let obsolete: Vec<String> = installed_folders(&addons, product).into_iter().filter(|f| !folders.contains(f)).collect();
 		assert!(obsolete.is_empty(), "{obsolete:?}");
 		swap(&addons, &staging, &folders, &obsolete).unwrap();
@@ -845,9 +988,9 @@ mod tests {
 	fn zip_slip_and_foreign_folders_are_refused() {
 		let dir = temp("slip");
 		let staging = fresh_dir(&dir, STAGING).unwrap();
-		assert!(unpack(&zip_of(&[("../evil/x.lua", "x")]), &staging).is_err());
+		assert!(unpack(&zip_of(&[("../evil/x.lua", "x")]), &staging, &LocaleFilter::All).is_err());
 		let staging = fresh_dir(&dir, STAGING).unwrap();
-		let folders = unpack(&zip_of(&[("Polestar_Recorder/Polestar_Recorder.toc", "x"), ("Questie/Questie.toc", "x")]), &staging).unwrap();
+		let folders = unpack(&zip_of(&[("Polestar_Recorder/Polestar_Recorder.toc", "x"), ("Questie/Questie.toc", "x")]), &staging, &LocaleFilter::All).unwrap();
 		assert!(check(&staging, product("recorder").unwrap(), &folders).is_err());
 		let _ = fs::remove_dir_all(&dir);
 	}
@@ -862,7 +1005,7 @@ mod tests {
 		}
 		let dir = temp("winnames");
 		let staging = fresh_dir(&dir, STAGING).unwrap();
-		assert!(unpack(&zip_of(&[("Polestar/Polestar.toc", "x"), ("Polestar/COM1.lua", "x")]), &staging).is_err());
+		assert!(unpack(&zip_of(&[("Polestar/Polestar.toc", "x"), ("Polestar/COM1.lua", "x")]), &staging, &LocaleFilter::All).is_err());
 		let _ = fs::remove_dir_all(&dir);
 	}
 
@@ -945,11 +1088,11 @@ mod tests {
 		fs::write(addons.join("Questie/Questie.toc"), "## Author: Aero\n").unwrap();
 		let product = product("polestar").unwrap();
 		// A download that fails its checks changes nothing, the foreign folder included.
-		assert!(install_zip(&zip_of(&[("Polestar_Guides/Polestar_Guides.toc", "## Author: Polestar\n")]), product, &addons).is_err());
+		assert!(install_zip(&zip_of(&[("Polestar_Guides/Polestar_Guides.toc", "## Author: Polestar\n")]), product, &addons, &LocaleFilter::All).is_err());
 		assert_eq!(fs::read_to_string(addons.join("Polestar/Polestar.toc")).unwrap(), FOREIGN_TOC);
 		assert!(kept_backups(&addons).is_empty());
 
-		let (folders, set_aside) = install_zip(&polestar_zip("0.4.4.2"), product, &addons).unwrap();
+		let (folders, set_aside) = install_zip(&polestar_zip("0.4.4.2"), product, &addons, &LocaleFilter::All).unwrap();
 		assert_eq!(folders, ["Polestar", "Polestar_Guides"]);
 		assert!(!foreign(&addons, product));
 		assert_eq!(installed_version(&addons, product).as_deref(), Some("0.4.4.2"));
@@ -967,7 +1110,7 @@ mod tests {
 		assert!(!addons.join(STAGING).exists() && !addons.join(BACKUP).exists());
 
 		// The next update replaces Polestar as before, with no new backup.
-		let again = install_zip(&polestar_zip("0.4.5"), product, &addons).unwrap();
+		let again = install_zip(&polestar_zip("0.4.5"), product, &addons, &LocaleFilter::All).unwrap();
 		assert_eq!(again.1, None);
 		assert_eq!(installed_version(&addons, product).as_deref(), Some("0.4.5"));
 		assert_eq!(kept_backups(&addons), kept);
@@ -989,7 +1132,7 @@ mod tests {
 		let _ = fs::remove_dir_all(&old);
 
 		let new = temp("genuine-new");
-		assert_eq!(install_zip(&polestar_zip("0.4.4.2"), product, &new).unwrap().1, None);
+		assert_eq!(install_zip(&polestar_zip("0.4.4.2"), product, &new, &LocaleFilter::All).unwrap().1, None);
 		assert_eq!(status_of(&new, "0.4.4.2"), "upToDate");
 		let _ = fs::remove_dir_all(&new);
 
@@ -1007,6 +1150,109 @@ mod tests {
 			assert_eq!(installed_folders(&linked, product), ["Polestar"]);
 			let _ = fs::remove_dir_all(&linked);
 		}
+	}
+
+	#[test]
+	fn the_locales_list_is_forge_guides() {
+		let source = include_str!("../../../../rust/crates/forge-guide/src/locales.rs");
+		let list = source.split("pub const LOCALE_CODES: [&str; 10] = [").nth(1).and_then(|rest| rest.split("];").next()).expect("LOCALE_CODES in forge-guide");
+		let names: Vec<&str> = list.split(',').map(|l| l.trim().trim_matches('"')).filter(|l| !l.is_empty()).collect();
+		assert_eq!(names, LOCALES);
+	}
+
+	#[test]
+	fn wanted_locales_reads_config_wtf_and_saved_variables() {
+		let dir = temp("locales-detect");
+		// Missing Config.wtf falls back to installing all locales.
+		assert_eq!(wanted_locales(&dir), LocaleFilter::All);
+
+		let wtf = dir.join("WTF");
+		fs::create_dir_all(&wtf).unwrap();
+		// Malformed or empty Config.wtf also falls back to All.
+		fs::write(wtf.join("Config.wtf"), "SET portal \"EU\"\r\nSET textLocale \"invalid-value\"\r\n").unwrap();
+		assert_eq!(wanted_locales(&dir), LocaleFilter::All);
+
+		// English clients need zero Polestar_<locale> folders.
+		fs::write(wtf.join("Config.wtf"), "SET textLocale \"enUS\"\r\nSET audioLocale \"enUS\"\r\n").unwrap();
+		assert_eq!(wanted_locales(&dir), LocaleFilter::Only(vec![]));
+		fs::write(wtf.join("Config.wtf"), "SET textLocale \"enGB\"\n").unwrap();
+		assert_eq!(wanted_locales(&dir), LocaleFilter::Only(vec![]));
+		// Unshipped game locales (like itIT) also need zero folders.
+		fs::write(wtf.join("Config.wtf"), "SET textLocale \"itIT\"\n").unwrap();
+		assert_eq!(wanted_locales(&dir), LocaleFilter::Only(vec![]));
+
+		// Shipped client locales, fallback `SET locale`, and last-line-wins.
+		fs::write(wtf.join("Config.wtf"), "SET locale \"frFR\"\n").unwrap();
+		assert_eq!(wanted_locales(&dir), LocaleFilter::Only(vec!["frFR"]));
+		fs::write(wtf.join("Config.wtf"), "SET textLocale \"enUS\"\nSET textLocale \"deDE\"\n").unwrap();
+		assert_eq!(wanted_locales(&dir), LocaleFilter::Only(vec!["deDE"]));
+
+		// Explicit SavedVariables overrides (including trTR, which has no game client) union across accounts.
+		fs::write(wtf.join("Config.wtf"), "SET textLocale \"enUS\"\r\n").unwrap();
+		let acc1 = wtf.join("Account/ACC1/SavedVariables");
+		let acc2 = wtf.join("Account/ACC2/SavedVariables");
+		let acc3 = wtf.join("Account/ACC3/SavedVariables");
+		fs::create_dir_all(&acc1).unwrap();
+		fs::create_dir_all(&acc2).unwrap();
+		fs::create_dir_all(&acc3).unwrap();
+		fs::write(acc1.join("Polestar.lua"), "PolestarDB = {\n\t[\"PolestarLanguage\"] = \"koKR\",\n}\nPolestarLanguage = \"trTR\"\r\n").unwrap();
+		// Account 2 only has Polestar_Language.lua (early mirror).
+		fs::write(acc2.join("Polestar_Language.lua"), "PolestarLanguageEarly = \"ptBR\"\n").unwrap();
+		// Account 3 explicitly chose English in Polestar.lua, overriding a stale early file.
+		fs::write(acc3.join("Polestar.lua"), "PolestarLanguage = \"enUS\"\n").unwrap();
+		fs::write(acc3.join("Polestar_Language.lua"), "PolestarLanguageEarly = \"zhCN\"\n").unwrap();
+		assert_eq!(wanted_locales(&dir), LocaleFilter::Only(vec!["ptBR", "trTR"]));
+
+		// German client + Turkish override account includes both.
+		fs::write(wtf.join("Config.wtf"), "SET textLocale \"deDE\"\n").unwrap();
+		assert_eq!(wanted_locales(&dir), LocaleFilter::Only(vec!["deDE", "ptBR", "trTR"]));
+
+		let _ = fs::remove_dir_all(&dir);
+	}
+
+	#[test]
+	fn polestar_install_filters_locale_folders_and_removes_unneeded_ones() {
+		let addons = temp("locales-install");
+		let product = product("polestar").unwrap();
+		let zip = zip_of(&[
+			("Polestar/Polestar.toc", "## Version: 0.5.0\n## Author: Polestar\n"),
+			("Polestar/Core/Init.lua", "local _, ns = ...\n"),
+			("Polestar_Guides/Polestar_Guides.toc", "## Author: Polestar\n"),
+			("Polestar_Language/Polestar_Language.toc", "## Author: Polestar\n"),
+			("Polestar_deDE/Polestar_deDE.toc", "## Author: Polestar\n"),
+			("Polestar_frFR/Polestar_frFR.toc", "## Author: Polestar\n"),
+			("Polestar_trTR/Polestar_trTR.toc", "## Author: Polestar\n"),
+		]);
+
+		// Simulate an existing pre-0.5.0 install with all locale folders present.
+		let (all_folders, _) = install_zip(&zip, product, &addons, &LocaleFilter::All).unwrap();
+		assert_eq!(all_folders, ["Polestar", "Polestar_Guides", "Polestar_Language", "Polestar_deDE", "Polestar_frFR", "Polestar_trTR"]);
+
+		// English install keeps Polestar_Language and drops all 3 locale folders automatically.
+		let (en_folders, _) = install_zip(&zip, product, &addons, &LocaleFilter::Only(vec![])).unwrap();
+		assert_eq!(en_folders, ["Polestar", "Polestar_Guides", "Polestar_Language"]);
+		assert!(addons.join("Polestar_Language").is_dir());
+		for gone in ["Polestar_deDE", "Polestar_frFR", "Polestar_trTR"] {
+			assert!(!addons.join(gone).exists(), "{gone} must be removed on update");
+		}
+
+		// German + Turkish install unpacks only those two locale folders.
+		let (multi_folders, _) = install_zip(&zip, product, &addons, &LocaleFilter::Only(vec!["deDE", "trTR"])).unwrap();
+		assert_eq!(multi_folders, ["Polestar", "Polestar_Guides", "Polestar_Language", "Polestar_deDE", "Polestar_trTR"]);
+		assert!(addons.join("Polestar_deDE").is_dir());
+		assert!(addons.join("Polestar_trTR").is_dir());
+		assert!(!addons.join("Polestar_frFR").exists());
+
+		let _ = fs::remove_dir_all(&addons);
+	}
+
+	#[test]
+	fn skipped_locale_folders_still_fail_zip_safety_checks() {
+		let dir = temp("locales-safety");
+		let staging = fresh_dir(&dir, STAGING).unwrap();
+		let bad = zip_of(&[("Polestar/Polestar.toc", "## Author: Polestar\n"), ("Polestar_deDE/COM1.lua", "x")]);
+		assert!(unpack(&bad, &staging, &LocaleFilter::Only(vec![])).is_err());
+		let _ = fs::remove_dir_all(&dir);
 	}
 
 	#[test]
@@ -1031,7 +1277,7 @@ mod tests {
 			for product in &PRODUCTS {
 				let Some(release) = releases.get(product.id).and_then(|r| r.first()) else { continue };
 				let phases = std::sync::Mutex::new(Vec::new());
-				let (folders, _) = install(&http, product, release, &addons, &|p| phases.lock().unwrap().push(p)).await.unwrap();
+				let (folders, _) = install(&http, product, release, &addons, LocaleFilter::All, &|p| phases.lock().unwrap().push(p)).await.unwrap();
 				let phases = phases.into_inner().unwrap();
 				let last_download = phases.iter().rfind(|p| p.phase == "download").expect("download progress");
 				assert_eq!(Some(last_download.done), last_download.total, "the download reports its whole size");
