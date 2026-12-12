@@ -737,3 +737,31 @@ emit({ before = before, after = line(), shown = GF.RegionShown("skipped") })
 	assert.deepEqual(out.after.rows.map((r) => r[0]), ['“A Frightened Request”'], 'a quest skipped itself names no chain start');
 	assert.equal(out.after.rows[0][1], false);
 });
+
+test('an inside-instance prerequisite in the log stays out of the pick-up guide until ready to hand in (#6110)', () => {
+	const [none, unfinished, ready] = run(`
+local INSIDE_OTHER = "scholomance"
+NPCS[250484] = { id = 250484, name = "J'eevee", instance = INSIDE_OTHER, spawns = {} }
+QUESTS[7629] = quest(7629, "Imp Delivery", 1495, { { type = "talk", id = 250484, count = 1, text = "J'eevee" } }, {}, 60)
+QUESTS[7631] = quest(7631, "Dreadsteed of Xoroth", 1495, { { type = "kill", id = 250657, count = 1, text = "Rath'mael" } }, { 7629 }, 60)
+PAGE.quests[#PAGE.quests + 1] = pq(7631, "Dreadsteed of Xoroth", { 7629 })
+index()
+w.level = 60
+local function has(id)
+	local p = Polestar.Dungeons.PickupPlan(INSIDE)
+	for _, t in ipairs(p and p.take or {}) do
+		if t.quest and t.quest.id == id then return true end
+	end
+	return false
+end
+emit(has(7631))
+w.accept(7629, { { text = "J'eevee", type = "event", required = 1 } }, "Imp Delivery")
+Polestar.Compat.IsQuestReadyForTurnIn = function() return false end
+emit(has(7631))
+Polestar.Compat.IsQuestReadyForTurnIn = function(q) return q == 7629 end
+emit(has(7631))
+`);
+	assert.equal(none, false, 'not in the log: another instance prerequisite keeps the follow-up out');
+	assert.equal(unfinished, false, 'in the log but unfinished inside the other instance: still left out');
+	assert.equal(ready, true, 'in the log and ready to hand in: the follow-up enters the plan');
+});

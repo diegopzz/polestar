@@ -1152,9 +1152,11 @@ function Dungeons.PickupPlan(key, offer)
 						if not inLog(r.id) and not startable(r, pre, from, p)
 							and not (preDone(r) and Dungeons.DropPoint(key, r, from, r)) then ok = false end
 						-- One done inside an instance (another dungeon's boss, its
-						-- drops) is no pick-up: Kirtonos the Herald before
-						-- Menethil's Gift.
-						if not inLog(r.id) and insideOnly(r) then ok = false end
+						-- drops) is no pick-up unless it is already in the log and ready
+						-- to hand in: Kirtonos the Herald before Menethil's Gift, or Imp
+						-- Delivery before Dreadsteed of Xoroth (#6110).
+						local ready = inLog(r.id) and ns.Compat.IsQuestReadyForTurnIn and ns.Compat.IsQuestReadyForTurnIn(r.id)
+						if not ready and insideOnly(r) then ok = false end
 						pre[#pre + 1] = r
 					end
 				end
