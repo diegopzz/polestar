@@ -1189,5 +1189,19 @@
 			}
 		],
 		"note": "Chunk of Boar Meat (769) also drops from Mature Paletusk (255851) in Riverglades for Paletusk Harvesting (95162). Without this drop in the source table, the step's target list fell back to global Chunk of Boar Meat droppers (Dire Mottled Boar, Longsnout, Mountain Boar) (#6241)."
+	},
+	"9592": {
+		"removeDrops": {
+			"npc": [
+				7584
+			]
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6102 (Arasal, Horde Paladin 51 in Feralas): Wandering Forest Walker (npc 7584) drops Splintered Log (9590) for Natural Materials (3128), not Metallic Fragments (9592)"
+			}
+		],
+		"note": "Wandering Forest Walker (npc 7584, treant in Feralas) drops Splintered Log (9590) for Natural Materials (3128), not Metallic Fragments (9592). The merged drop data included 7584 on 9592, placing Metallic Fragments spots at the treants near Camp Mojache and labeling Wandering Forest Walkers with Metallic Fragments in the target list instead of Splintered Log (#6102)."
 	}
 }
