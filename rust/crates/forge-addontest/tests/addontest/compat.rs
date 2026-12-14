@@ -555,6 +555,51 @@ fn spells_count_as_known_from_the_spellbook_or_as_learned_recipes() {
 }
 
 #[test]
+fn opening_classic_tradeskill_or_craft_remembers_known_recipes_unless_linked() {
+	let out = run(r#"
+		local linked = false
+		local skills = {
+			{ "Tailoring", "header" },
+			{ "Runecloth Gloves", "optimal", "|cffffd000|Henchant:18417|h[Tailoring: Runecloth Gloves]|h|r" },
+			{ "Bolt of Runecloth", "trivial", nil },
+		}
+		function IsTradeSkillLinked() return linked end
+		function GetNumTradeSkills() return #skills end
+		function GetTradeSkillInfo(i) local r = skills[i]; return r[1], r[2] end
+		function GetTradeSkillRecipeLink(i) return skills[i][3] end
+		function GetSpellInfo(id) if id == 18401 then return "Bolt of Runecloth" end end
+
+		-- Another player's linked TradeSkill window does not mark recipes as ours.
+		linked = true
+		stub.fire("TRADE_SKILL_SHOW")
+		local fromLinked = C.IsSpellKnown(18417)
+
+		-- Opening our own window records by recipe link and, when missing a link, by recipe name.
+		linked = false
+		stub.fire("TRADE_SKILL_SHOW")
+		local whileOpen = { C.IsSpellKnown(18417), C.IsSpellKnown(18401), C.IsSpellKnown(99999) }
+
+		-- Switching to another profession keeps what Tailoring saw.
+		skills = { { "First Aid", "header" } }
+		stub.fire("TRADE_SKILL_LIST_UPDATE")
+		local afterSwitch = { C.IsSpellKnown(18417), C.IsSpellKnown(18401) }
+
+		-- Classic Enchanting (Craft API) records its own crafts too.
+		function GetNumCrafts() return 1 end
+		function GetCraftInfo(i) return "Enchant Bracer - Minor Health", "", "optimal" end
+		function GetCraftRecipeLink(i) return "|cffffd000|Henchant:7418|h[Enchant Bracer - Minor Health]|h|r" end
+		stub.fire("CRAFT_SHOW")
+		emit({ fromLinked = fromLinked, whileOpen = whileOpen, afterSwitch = afterSwitch, craft = C.IsSpellKnown(7418) })
+	"#);
+	assert_eq!(out, json!({
+		"fromLinked": false,
+		"whileOpen": [true, true, false],
+		"afterSwitch": [true, true],
+		"craft": true,
+	}));
+}
+
+#[test]
 fn item_and_spell_links_come_from_the_cache_an_uncached_item_or_spell_is_requested() {
 	let out = run(r#"
 		local cached, asked = { [20536] = true }, {}

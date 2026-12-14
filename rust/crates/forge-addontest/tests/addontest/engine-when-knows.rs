@@ -110,3 +110,23 @@ fn guides_validate_takes_a_knows_predicate_with_a_spell_id_and_refuses_one_witho
 	assert!(is_match(text(&rows["none"]), "bad when"));
 	assert!(is_match(text(&rows["name"]), "bad when"));
 }
+
+#[test]
+fn opening_the_profession_window_marks_a_known_classic_recipe_for_when_not_knows() {
+	// Issue #6372: Forever's Classic trade skill window lists learned recipes via GetNumTradeSkills/GetTradeSkillRecipeLink
+	// even when C_TradeSkillUI.GetRecipeInfo has nothing for the spell, and opening the window advances a `when !knows` step.
+	let script = r#"
+		local rows = { { "Tailoring", "header" }, { "Runecloth Gloves", "medium", "|Henchant:100|h[Runecloth Gloves]|h" } }
+		function GetNumTradeSkills() return #rows end
+		function GetTradeSkillInfo(i) return rows[i][1], rows[i][2] end
+		function GetTradeSkillRecipeLink(i) return rows[i][3] end
+		flush()
+		emit(state())
+		stub.fire("TRADE_SKILL_SHOW")
+		flush()
+		emit(state())
+	"#;
+	let out = run(NOT_KNOWN, script, "");
+	assert_eq!(out[0], json!({ "live": 2, "status": "current" }));
+	assert_eq!(out[1], json!({ "live": 3, "status": "na" }));
+}

@@ -1697,6 +1697,84 @@ function Compat.IsSpellUsable(spellID)
 	return usable and true or false, noMana and true or false
 end
 
+local fallbackRecipes, fallbackRecipeNames = {}, {}
+local function knownRecipeTables()
+	local cs = type(PolestarCharDB) == "table" and ns.CharState and ns.CharState()
+	if not cs then return fallbackRecipes, fallbackRecipeNames end
+	local flags = cs.flags
+	if type(flags.knownRecipes) ~= "table" then flags.knownRecipes = {} end
+	if type(flags.knownRecipeNames) ~= "table" then flags.knownRecipeNames = {} end
+	return flags.knownRecipes, flags.knownRecipeNames
+end
+
+local function isForeignTradeSkill()
+	if IsTradeSkillLinked and IsTradeSkillLinked() then return true end
+	local T = C_TradeSkillUI
+	if not T then return false end
+	for _, name in ipairs({ "IsTradeSkillLinked", "IsTradeSkillGuild", "IsNPCCrafting" }) do
+		local fn = T[name]
+		if fn then
+			local ok, foreign = pcall(fn)
+			if ok and foreign then return true end
+		end
+	end
+	return false
+end
+
+local function linkSpellID(link)
+	if type(link) ~= "string" then return nil end
+	local id = link:match("enchant:(%d+)") or link:match("spell:(%d+)")
+	return id and tonumber(id) or nil
+end
+
+local CRAFT_DIFFICULTY = { optimal = true, medium = true, easy = true, trivial = true }
+local function scanTradeSkills()
+	if isForeignTradeSkill() then return end
+	local ids, names = knownRecipeTables()
+	if GetNumTradeSkills and GetTradeSkillInfo then
+		local okN, n = pcall(GetNumTradeSkills)
+		if okN and type(n) == "number" then
+			for i = 1, n do
+				local okI, skillName, skillType = pcall(GetTradeSkillInfo, i)
+				if okI and skillType ~= "header" and skillType ~= "subheader" and type(skillName) == "string" and skillName ~= "" then
+					local id
+					if GetTradeSkillRecipeLink then
+						local okL, link = pcall(GetTradeSkillRecipeLink, i)
+						if okL then id = linkSpellID(link) end
+					end
+					if id then ids[id] = true else names[skillName] = true end
+				end
+			end
+		end
+	end
+	if GetNumCrafts and GetCraftInfo then
+		local okN, n = pcall(GetNumCrafts)
+		if okN and type(n) == "number" then
+			for i = 1, n do
+				local okI, craftName, _, craftType = pcall(GetCraftInfo, i)
+				if okI and CRAFT_DIFFICULTY[craftType] and type(craftName) == "string" and craftName ~= "" then
+					local id
+					if GetCraftRecipeLink then
+						local okL, link = pcall(GetCraftRecipeLink, i)
+						if okL then id = linkSpellID(link) end
+					end
+					if id then ids[id] = true else names[craftName] = true end
+				end
+			end
+		end
+	end
+	local T = C_TradeSkillUI
+	if T and T.GetAllRecipeIDs and T.GetRecipeInfo then
+		local okR, list = pcall(T.GetAllRecipeIDs)
+		if okR and type(list) == "table" then
+			for _, id in ipairs(list) do
+				local okInfo, info = pcall(T.GetRecipeInfo, id)
+				if okInfo and type(info) == "table" and info.learned then ids[id] = true end
+			end
+		end
+	end
+end
+
 -- Spells in the spellbook, and profession recipes (which are not).
 function Compat.IsSpellKnown(spellID)
 	if not spellID then return false end
@@ -1707,9 +1785,19 @@ function Compat.IsSpellKnown(spellID)
 	elseif IsSpellKnown and IsSpellKnown(spellID) then
 		return true
 	end
+	local ids, names = knownRecipeTables()
 	if C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo then
 		local recipe = C_TradeSkillUI.GetRecipeInfo(spellID)
-		if recipe and recipe.learned then return true end
+		if recipe and recipe.learned then
+			ids[spellID] = true
+			return true
+		end
+	end
+	if ids[spellID] then return true end
+	if next(names) then
+		local spellName = (C_Spell and C_Spell.GetSpellName) or (GetSpellInfo and function(id) return (GetSpellInfo(id)) end)
+		local name = spellName and readable(spellName(spellID))
+		if type(name) == "string" and name ~= "" and names[name] then return true end
 	end
 	return false
 end
@@ -1756,6 +1844,18 @@ if ns.RegisterEvent then
 	for _, event in ipairs({ "SPELLS_CHANGED", "LEARNED_SPELL_IN_TAB", "PLAYER_ENTERING_WORLD" }) do
 		ns.RegisterEvent(event, function() bookNames = nil end)
 	end
+	for _, event in ipairs({
+		"TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_UPDATE",
+		"CRAFT_SHOW", "CRAFT_UPDATE",
+	}) do
+		ns.RegisterEvent(event, scanTradeSkills)
+	end
+	ns.RegisterEvent("NEW_RECIPE_LEARNED", function(_, recipeID)
+		if type(recipeID) == "number" then
+			local ids = knownRecipeTables()
+			ids[recipeID] = true
+		end
+	end)
 end
 
 -- Whether the character knows spell `id`: by its id, else by its name in the

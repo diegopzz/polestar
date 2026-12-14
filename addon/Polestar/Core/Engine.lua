@@ -20231,7 +20231,11 @@ function Own.bagsChanged()
 	Own.requestTickUpdate()
 end
 ns.RegisterEvent("BAG_UPDATE_DELAYED", Own.bagsChanged)
-for _, event in ipairs({ "NEW_RECIPE_LEARNED", "LEARNED_SPELL_IN_SKILL_LINE" }) do
+for _, event in ipairs({
+	"NEW_RECIPE_LEARNED", "LEARNED_SPELL_IN_SKILL_LINE",
+	"TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_UPDATE",
+	"CRAFT_SHOW", "CRAFT_UPDATE",
+}) do
 	ns.RegisterEvent(event, function()
 		Own.hereDirty = true
 		requestUpdate()
@@ -22955,7 +22959,8 @@ for _, event in ipairs({
 	"QUEST_ACCEPTED", "QUEST_REMOVED",
 	"PLAYER_ENTERING_WORLD", "PLAYER_MONEY", -- the bags: Own.bagsChanged
 	-- skill / craft
-	"SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE",
+	"SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_UPDATE",
+	"CRAFT_SHOW", "CRAFT_UPDATE",
 	-- learn
 	"LEARNED_SPELL_IN_SKILL_LINE", "SPELLS_CHANGED", "NEW_RECIPE_LEARNED",
 	-- rep
