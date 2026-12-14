@@ -438,7 +438,7 @@ local NOT_YOURS = { faction = true, race = true, class = true, profession = true
 local function errand(r, from, p)
 	if #(r.objectives or {}) > 0 then return false end
 	if r.repFaction and r.repStanding
-		and (tonumber((ns.Compat.GetFactionStanding(r.repFaction))) or 4) < r.repStanding then
+		and (tonumber((ns.Compat.GetFactionStanding(r.repFaction))) or 0) < r.repStanding then
 		return false
 	end
 	local st = r.start
@@ -1112,7 +1112,7 @@ function Dungeons.PickupPlan(key, offer)
 				-- says so and brings it back).
 				plan.skipped[#plan.skipped + 1] = { quest = pq, by = by }
 			elseif rec and rec.repFaction and rec.repStanding
-				and (tonumber((ns.Compat.GetFactionStanding(rec.repFaction))) or 4) < rec.repStanding then
+				and (tonumber((ns.Compat.GetFactionStanding(rec.repFaction))) or 0) < rec.repStanding then
 				-- A standing its giver asks first (the Codex's quest reputation gate): Blackmaw Hold's
 				-- Lorekeeper Nok and Gatekeeper Rageroar are Timbermaw and speak to you only from
 				-- Neutral (#5476, #5151). Not a pick-up yet; the guide says what it waits for.

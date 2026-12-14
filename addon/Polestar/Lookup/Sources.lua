@@ -577,7 +577,7 @@ local function levelText(n) return L["Requires level"] .. " " .. n end
 -- A standing the row needs (a vendor's or a quest's): unmet, the row is
 -- unavailable and costs the grind.
 local function repGate(r, faction, need)
-	local have = tonumber((ns.Compat.GetFactionStanding(faction))) or 4
+	local have = tonumber((ns.Compat.GetFactionStanding(faction))) or 0
 	if have >= need then return end
 	local f = Codex().Faction(faction)
 	local name = f and f.name or (L["Faction"] .. " " .. faction)

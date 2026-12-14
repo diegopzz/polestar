@@ -60,7 +60,7 @@ local function located(p)
 end
 
 local function standing(faction)
-	return tonumber((ns.Compat.GetFactionStanding(faction))) or 4
+	return tonumber((ns.Compat.GetFactionStanding(faction))) or 0
 end
 
 local function owned(item)

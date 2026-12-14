@@ -2103,6 +2103,21 @@ end
 emit({{ accepts = accepts, notes = notes }})"#
 		))
 	};
+	let unseen_script = k(r#"
+stub.world.factions[576] = nil
+D.PickUp("{KEY}")
+local g = Polestar.Engine.GetGuide()
+local accepts, notes = {}, {}
+for _, step in ipairs(g.steps) do
+	for _, goal in ipairs(step.goals) do
+		if goal.t == "accept" and goal.quest == 90681 then accepts[#accepts + 1] = goal.quest end
+		if goal.t == "note" and tostring(goal.text):find("90681", 1, true) then notes[#notes + 1] = goal.text end
+	end
+end
+emit({ accepts = accepts, notes = notes })"#);
+	let unseen = run(&pack, &unseen_script, Opts { ..Default::default() }).remove(0);
+	assert_eq!(unseen["accepts"], json!({}), "undiscovered Timbermaw Hold waits like Hostile (#5688): {unseen}");
+	assert!(unseen["notes"][0].as_str().unwrap_or_default().starts_with("Comes back at Neutral with "), "says what it waits for (#5688): {unseen}");
 	let hostile = run(&pack, &script(2), Opts { ..Default::default() }).remove(0);
 	assert_eq!(hostile["accepts"], json!({}), "no trip to a giver who won't talk: {hostile}");
 	let line = hostile["notes"][0].as_str().unwrap_or_default();
