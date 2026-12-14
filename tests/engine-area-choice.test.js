@@ -822,3 +822,24 @@ emit({ banked = banked, pickRet = pickRet, cycleRet = cycleRet, afterPick = afte
 	assert.equal(out.beastsBank, false, 'AreaBeasts returns nil while leather is waiting in bank');
 	assert.equal(out.beastsEmpty, '1765,1766', 'AreaBeasts returns the area beasts once bank is empty');
 });
+
+test('single-catch quest fishing (Feralas Ahi, #6353): falls back to the lowest-level water once skill holds instead of showing no arrow', () => {
+	const DIRE_MAUL = withMiddle(area(1412, 'Dire Maul', 40, box(40, 78, 50, 90), ', skill = 225, stands = "45,84"'));
+	const MISTY_REED = withMiddle(area(1412, 'Misty Reed Strand', 43, box(20, 30, 28, 40), ', skill = 225, stands = "24,35"'));
+	const runPagle = (rank) => engine([MISTY_REED, DIRE_MAUL], { level: 35, at: [1412, 30, 30] }, `
+Polestar.Compat.GetSkillRank = function(line) if line == 356 then return ${rank}, 300 end end
+Polestar.RegisterGuide({ id = "test/pagle", pack = "test", title = "Fishing 1-300", category = "Professions", kind = "profession", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Fish a Feralas Ahi", goals = {
+		{ t = "collect", item = 16967, itemName = "Feralas Ahi", count = 1, gather = { rank = 225, skill = "Fishing", skillLine = 356 }, candidates = { ${MISTY_REED}, ${DIRE_MAUL} } },
+	} },
+} })
+E.SetGuide("test/pagle")
+stub.advance(0.6)
+local v = E.AreaChoices(1, 1)
+local g = E.GetStepView(1).goals[1]
+emit({ names = v and v.list and #v.list or 0, first = v and v.list and v.list[1] and v.list[1].name or false, safeFrom = v and v.safeFrom or false, skillFrom = v and v.skillFrom or false, x = g.x or false, y = g.y or false })`);
+	const at225 = runPagle(225);
+	assert.deepEqual(at225, { names: 1, first: 'Dire Maul', safeFrom: false, skillFrom: false, x: 45, y: 84 });
+	const at200 = runPagle(200);
+	assert.deepEqual(at200, { names: 0, first: false, safeFrom: 40, skillFrom: false, x: false, y: false }, 'below the water rank, still held off without pointing into mobs above level');
+});

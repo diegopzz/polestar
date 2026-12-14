@@ -3612,52 +3612,66 @@ local function pickFor(goal)
 	if here then hc, hx, hy = C.MapToWorld(here.map, here.x, here.y, here.f) end
 	local farm = (goal.t == "collect" and not goal.quest) or areaGoal
 	local zoneLevels = ns.Maps and ns.Maps.GetZoneLevels
-	local list, tier, cost, extra, order, gap = {}, {}, {}, {}, {}, {}
+	local list, tier, cost, extra, order, gap, tooHigh = {}, {}, {}, {}, {}, {}, {}
 	local reasonable = false
 	local level, safeFrom, safeMap, skillFrom = player.level or 1, nil, nil, nil
+	local function addCandidate(i, c)
+		list[#list + 1] = c
+		order[c] = i * 1e-6 -- stable among equals
+		if farm then
+			extra[c], gap[c] = farmSeconds(goal, c)
+			if gap[c] < Own.TOO_HIGH then reasonable = true end
+		else
+			extra[c], gap[c] = 0, 0
+		end
+		local cc, cx, cy = C.MapToWorld(c.map, c.x, c.y, c.f)
+		local line = hc and cc == hc and ((cx - hx) ^ 2 + (cy - hy) ^ 2) ^ 0.5 / RUN_SPEED or nil
+		local cont = C.GetContinentMap and C.GetContinentMap(c.map)
+		local same
+		if hereCont and cont then
+			same = hereCont == cont
+		else
+			same = line ~= nil
+		end
+		tier[c] = same and 0 or 1
+		-- A zone whose mobs start more than 10 levels above the character
+		-- (Mount Hyjal's vendors seen from Darkshore at 18) comes after
+		-- every other choice, other continents included.
+		local zoneMin = not farm and zoneLevels and zoneLevels(c.map)
+		if zoneMin and zoneMin > (player.level or 1) + 10 then tier[c] = tier[c] + 2 end
+		cost[c] = line or ((here and c.map == here.map) and 0 or Own.UNMEASURED)
+	end
 	for i, c in ipairs(goal.candidates) do
 		local usable = Guides.CandidateMatches(c, player)
 		-- Another race's starting area is never theirs (a level 3 Tauren must never be offered the Valley of Trials).
 		if usable and areaGoal and not Own.starterHome(c, here, hc, hx, hy) then usable = false end
+		local high = false
 		if usable and areaGoal and Own.loopLevel(c) > level then
 			local l = Own.loopLevel(c)
 			if not safeFrom or l < safeFrom then safeFrom, safeMap = l, c.map end
-			usable = false
+			high = l
 		end
 		-- An area asking a higher rank than the player's (a water where fish still get away, or Skinning beasts above
 		-- the player's skill) is none of theirs yet.
 		local ask = areaGoal and Own.areaSkill(goal, c)
 		if usable and ask and ask > rank then
-			if not skillFrom or ask < skillFrom then skillFrom = ask end
+			if not high and (not skillFrom or ask < skillFrom) then skillFrom = ask end
 			usable = false
 		end
 		-- An area only reached through zones well above the character is none of theirs (Own.tripSafe).
 		if usable and areaGoal and not Own.tripSafe(c, here, hc, hx, hy) then usable = false end
-		if usable then
-			list[#list + 1] = c
-			order[c] = i * 1e-6 -- stable among equals
-			if farm then
-				extra[c], gap[c] = farmSeconds(goal, c)
-				if gap[c] < Own.TOO_HIGH then reasonable = true end
-			else
-				extra[c], gap[c] = 0, 0
-			end
-			local cc, cx, cy = C.MapToWorld(c.map, c.x, c.y, c.f)
-			local line = hc and cc == hc and ((cx - hx) ^ 2 + (cy - hy) ^ 2) ^ 0.5 / RUN_SPEED or nil
-			local cont = C.GetContinentMap and C.GetContinentMap(c.map)
-			local same
-			if hereCont and cont then
-				same = hereCont == cont
-			else
-				same = line ~= nil
-			end
-			tier[c] = same and 0 or 1
-			-- A zone whose mobs start more than 10 levels above the character
-			-- (Mount Hyjal's vendors seen from Darkshore at 18) comes after
-			-- every other choice, other continents included.
-			local zoneMin = not farm and zoneLevels and zoneLevels(c.map)
-			if zoneMin and zoneMin > (player.level or 1) + 10 then tier[c] = tier[c] + 2 end
-			cost[c] = line or ((here and c.map == here.map) and 0 or Own.UNMEASURED)
+		if usable and high then
+			tooHigh[#tooHigh + 1] = { i = i, c = c, l = high }
+			usable = false
+		end
+		if usable then addCandidate(i, c) end
+	end
+	-- A single-catch quest fish or tied quest collect (Nat Pagle's Feralas Ahi / Misty Reed Mahi Mahi) whose only waters
+	-- sit above the character's level falls back to the lowest level gap once Fishing skill holds, instead of leaving no arrow (#6353).
+	if #list == 0 and safeFrom and not skillFrom and areaGoal and goal.t == "collect"
+			and (goal.quest or (Own.gatherLine(goal) == 356 and Own.needOf(goal) == 1)) then
+		for _, e in ipairs(tooHigh) do
+			if e.l == safeFrom then addCandidate(e.i, e.c) end
 		end
 	end
 	-- A capital's water (Own.CITY_WATERS) after every other water while an outdoor one is within CITY_TRIP seconds'
