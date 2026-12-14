@@ -714,6 +714,13 @@ ns.UI.GuideFrame.Part(function(GF)
 			bv:SetPoint("TOPLEFT", F, "TOPLEFT", -14, out)
 			bv:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", 14, -o)
 		end
+		-- Skins that inset the guide window's border around the tab strip (Forever, Blizzard, Classic)
+		-- follow live changes to barsBottom, strip visibility or docked action buttons.
+		local insetKey = (strip:IsShown() and floor(strip:GetHeight() + 0.5) or 0) .. ":" .. (flip and 1 or 0) .. ":" .. dock
+		if F.psInsetKey ~= insetKey then
+			F.psInsetKey = insetKey
+			if Theme and Theme.Repaint and not F.psBare then Theme.Repaint(F) end
+		end
 	end
 
 	-- With ui.growUp, the height from the window's pinned bottom edge to the top

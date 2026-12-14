@@ -425,7 +425,7 @@ Theme.KitSliced = sliced
 -- Three pieces across host (left, middle, right): the ends `capW` units
 -- wide (their art's aspect kept when capW is nil), the middle stretched.
 -- names: { left, middle, right }, or one name cut at `cut` (a fraction).
-local function three(f, key, kit, names, host, capW, cut, layer, sub)
+local function three(f, key, kit, names, host, capW, cut, layer, sub, flipY)
 	local k = store(f)
 	local p = k[key]
 	if not p then
@@ -434,18 +434,19 @@ local function three(f, key, kit, names, host, capW, cut, layer, sub)
 		k[key] = p
 	end
 	local h = host:GetHeight()
+	local v0, v1 = flipY and 1 or 0, flipY and 0 or 1
 	local wl, hl
 	if type(names) == "string" or #names == 1 then
 		local name = type(names) == "string" and names or names[1]
 		cut = cut or 0.15
-		wl, hl = draw(p[1], kit, name, 0, cut, 0, 1)
-		draw(p[2], kit, name, cut, 1 - cut, 0, 1)
-		draw(p[3], kit, name, 1 - cut, 1, 0, 1)
+		wl, hl = draw(p[1], kit, name, 0, cut, v0, v1)
+		draw(p[2], kit, name, cut, 1 - cut, v0, v1)
+		draw(p[3], kit, name, 1 - cut, 1, v0, v1)
 		if wl then wl = wl * cut end
 	else
-		wl, hl = draw(p[1], kit, names[1])
-		draw(p[2], kit, names[2])
-		draw(p[3], kit, names[3])
+		wl, hl = draw(p[1], kit, names[1], 0, 1, v0, v1)
+		draw(p[2], kit, names[2], 0, 1, v0, v1)
+		draw(p[3], kit, names[3], 0, 1, v0, v1)
 	end
 	local cw = capW or ((wl and hl and hl > 0 and h > 0) and wl * h / hl) or 8
 	for i = 1, 3 do p[i]:ClearAllPoints() end
@@ -781,7 +782,8 @@ local function guideStripInsets(f)
 	local sh = math.floor(((strip.GetHeight and strip:GetHeight()) or 0) + 0.5)
 	if sh <= 1 then return 0, 0, false end
 	local flip = ns.Get and ns.Get("ui.growUp") and ns.Get("ui.barsBottom")
-	return flip and 0 or sh, flip and sh or 0, true
+	local dock = flip and (rawget(f, "psDock") or 0) or 0
+	return flip and 0 or sh, flip and (sh + dock) or 0, true
 end
 
 -- The guide window (and the toasts, psLight).
@@ -1487,20 +1489,22 @@ function Theme.KitTab(b, active, label, flush, close)
 		return false
 	end
 	local isFile = kit.source == "file"
+	local flip = flush and ns.Get and ns.Get("ui.growUp") and ns.Get("ui.barsBottom") and true or false
+	local edge = flip and "TOP" or "BOTTOM"
 	local clear = flush and kit.tabClear
 	local lit = flush and active and (kit.source == "atlas" or kit.flushBare) and not clear and (kit.rowFlat or kit.navLit)
 	local gap = clear and kit.tabGap or 0
 	local host = child(b, "tab", -1)
 	host:EnableMouse(false)
 	host:ClearAllPoints()
-	host:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", gap, 0)
-	host:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -gap, 0)
+	host:SetPoint(edge .. "LEFT", b, edge .. "LEFT", gap, 0)
+	host:SetPoint(edge .. "RIGHT", b, edge .. "RIGHT", -gap, 0)
 	host:SetAlpha(1)
 	-- How far the middle of the tab's art lies from the tab's own middle (0:
 	-- art the tab's height, or none).
 	local mid = 0
 	if lit then
-		host:SetPoint("TOP", b, "TOP", 0, 0)
+		host:SetPoint(flip and "BOTTOM" or "TOP", b, flip and "BOTTOM" or "TOP", 0, 0)
 		hideKey(b, "tabArt")
 		local t = tex(b, "tabLit", "BACKGROUND", 0, host)
 		litPiece(t, kit, lit)
@@ -1515,8 +1519,8 @@ function Theme.KitTab(b, active, label, flush, close)
 		local h = min(active and 24 or 21, b:GetHeight() - (active and 0 or 3))
 		host:SetHeight(h)
 		host:SetAlpha(active and 1 or 0.55)
-		mid = (h - b:GetHeight()) / 2
-		three(b, "tabArt", kit, kit.chatTab, host, 10, 10 / 58, "BACKGROUND", 0)
+		mid = (flip and 1 or -1) * (b:GetHeight() - h) / 2
+		three(b, "tabArt", kit, kit.chatTab, host, 10, 10 / 58, "BACKGROUND", 0, flip)
 	elseif flush and kit.flushBare then
 		hideKey(b, "tabLit")
 		hideKey(b, "tabArt")
@@ -1524,13 +1528,13 @@ function Theme.KitTab(b, active, label, flush, close)
 		hideKey(b, "tabLit")
 		local h = active and (isFile and 28 or 26) or (isFile and 24 or 23)
 		if clear then
-			-- Floating tab pill resting cleanly on the window's top border.
+			-- Floating tab pill resting cleanly on the window's border.
 			h = min(h, max(16, b:GetHeight() - clear - (active and 0 or 2)))
 			local bg = tex(b, "tabFill", "BACKGROUND", -1, host)
 			file(bg, Theme.Media("white"))
 			bg:ClearAllPoints()
-			bg:SetPoint("TOPLEFT", host, "TOPLEFT", 3, -3)
-			bg:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -3, 0)
+			bg:SetPoint("TOPLEFT", host, "TOPLEFT", 3, flip and 0 or -3)
+			bg:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -3, flip and 3 or 0)
 			if active then
 				bg:SetVertexColor(0.08, 0.08, 0.09, 0.96)
 			else
@@ -1540,13 +1544,13 @@ function Theme.KitTab(b, active, label, flush, close)
 			hideKey(b, "tabFill")
 		end
 		host:SetHeight(h)
-		mid = (h - b:GetHeight()) / 2
-		three(b, "tabArt", kit, active and kit.tabActive or kit.tab, host, isFile and 14 or 7, isFile and 16 / 112 or nil, "BACKGROUND", 0)
+		mid = (flip and 1 or -1) * (b:GetHeight() - h) / 2
+		three(b, "tabArt", kit, active and kit.tabActive or kit.tab, host, isFile and 14 or 7, isFile and 16 / 112 or nil, "BACKGROUND", 0, flip)
 	end
 	if label then
 		b.psKitLabel = true
 		label:ClearAllPoints()
-		label:SetPoint("BOTTOM", b, "BOTTOM", 0, active and 6 or 4)
+		label:SetPoint(edge, b, edge, 0, (flip and -1 or 1) * (active and 6 or 4))
 	end
 	if close and not (flush and kit.flushBare and not lit) then
 		close:ClearAllPoints()

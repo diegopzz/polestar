@@ -195,3 +195,36 @@ emit(out)`,
 	assert.doesNotMatch(out.sep, /Options_HorizontalDivider/, 'separators are plain lines');
 	assert.doesNotMatch(out.barLit, /Options_List_Active/, "the bar's checked toggles lit in the accent");
 });
+
+test('Forever with Grow upward and bars at the bottom attaches tabs flush to the bottom border without a gap (#6388)', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		script: `${SETUP}
+local Theme, GF = Polestar.Theme, Polestar.UI.GuideFrame
+local F = _G.PolestarGuideFrame
+Polestar.Set("ui.growUp", true)
+Polestar.Set("ui.barsBottom", true)
+GF.Layout(); if GF.Render then GF.Render() end; stub.advance(0.5)
+local p = Theme.GuideParts()
+local b = GF.tabs[1]
+local fKit = F.psSkin and F.psSkin.kit or {}
+local tabKit = b and b.psSkin and b.psSkin.kit or {}
+local host = tabKit.tab
+local ePoint, eRel, eRelPt, _, eY = fKit.edge:GetPoint(2)
+local hPoint = host and { host:GetPoint(1) } or {}
+local tc = tabKit.tabArt and tabKit.tabArt[1] and tabKit.tabArt[1].texCoord or {}
+local point = F:GetPoint(1)
+emit({
+	frameAnchor = point,
+	stripTop = p.strip:GetHeight(),
+	edgeBottom = { point = ePoint, relPt = eRelPt, y = eY },
+	hostAnchor = hPoint[1],
+	tabArtFlipped = (tc[3] or 0) > (tc[4] or 0),
+})`,
+	}).emitted;
+	assert.equal(out.frameAnchor, 'BOTTOMLEFT', 'turning Grow upward on immediately anchors the frame by its bottom edge');
+	assert.deepEqual(out.edgeBottom, { point = 'BOTTOMRIGHT', relPt = 'BOTTOMRIGHT', y = out.stripTop }, 'Forever window border insets cleanly above the bottom tab strip');
+	assert.equal(out.hostAnchor, 'TOPLEFT', 'KitTab anchors flush against the top of the bottom strip (window bottom border), not hanging at the bottom');
+	assert.equal(out.tabArtFlipped, true, 'Forever tab outline flips vertically when hanging beneath the window');
+});
