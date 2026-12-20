@@ -1313,6 +1313,7 @@ local function zoneRows(zone, p, from, direct)
 		local r = newRow(nil, kind)
 		r.label = label
 		place(r, pt, measure(from, pt, direct))
+		if pt and pt.z ~= nil then r.z = pt.z end
 		r.detail = detail(what, r.zone)
 		if side and not sideOK(side, p) then block(r, "faction", sideText(side)) end
 		r.guideable = located(r)
