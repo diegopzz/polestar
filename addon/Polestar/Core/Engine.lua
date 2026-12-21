@@ -5116,6 +5116,41 @@ function Own.recipeVendor(goal)
 	return found
 end
 
+-- Spell a `buy` or `auction` goal's recipe item teaches, from the goal
+-- itself, a `learn` goal in the same guide that uses it, or the Codex
+-- recipe record. When the character already knows that spell, a single-copy
+-- recipe buy is already satisfied (#7036).
+Own.buyLearn = setmetatable({}, { __mode = "k" })
+function Own.recipeSpell(goal)
+	if not (goal and goal.item) then return nil end
+	if type(goal.spell) == "number" then return goal.spell end
+	local cached = Own.buyLearn[goal]
+	if cached == nil and guide then
+		local mine, found = false, false
+		for _, step in ipairs(guide.steps) do
+			for _, g in ipairs(step.goals) do
+				if g == goal then
+					mine = true
+				elseif not found and g.t == "learn" and g.item == goal.item and type(g.spell) == "number" then
+					found = g.spell
+				end
+			end
+		end
+		if mine then Own.buyLearn[goal] = found; cached = found end
+	end
+	if cached then return cached end
+	local X = ns.Codex
+	local rec = X and X.IsLoaded and X.IsLoaded() and X.Item and X.Item(goal.item)
+	if rec and rec.kind == "recipe" and type(rec.spell) == "number" then return rec.spell end
+	return nil
+end
+
+function Own.recipeKnown(goal)
+	if not (goal and goal.item and (goal.count or 1) == 1) or goal.quest then return false end
+	local spell = Own.recipeSpell(goal)
+	return spell ~= nil and Compat().IsSpellKnown(spell) and true or false
+end
+
 -- map, x, y, f of the goal (the chosen candidate's when it has candidates,
 -- the chosen spawn area's when it has spots), then that area's radius in
 -- yards (none for a goal done at one NPC or object: Own.onePlace), then the
@@ -6630,6 +6665,7 @@ function Own.goalDoneLive(s, g, goal)
 		if Own.directHandInDone(s, g, goal) then return true end
 		return countState(goal)
 	elseif t == "buy" or t == "auction" then
+		if Own.recipeKnown(goal) then return true end
 		return countState(goal)
 	elseif t == "goto" then
 		-- The sewer mouth is outside the portal (#6137). Reaching it leaves the
@@ -25906,6 +25942,7 @@ ns.On("GUIDE_RELEASED", function(def, oldSteps)
 			Own.matPlaces[goal] = nil
 			Own.coverOf[goal] = nil
 			Own.recipeBuy[goal] = nil
+			Own.buyLearn[goal] = nil
 			Own.outside[goal] = nil
 			Spots.chosen[goal] = nil
 			Spots.pinned[goal] = nil
