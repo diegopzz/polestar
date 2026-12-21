@@ -303,16 +303,25 @@ fn more_exclusive_npc_sources_under_50_percent_name_top_two_and_count_6519() {
 		key_with_rare.insert("95090".to_string(), Value::Null);
 		let mut nine = eight.clone();
 		nine.insert("95088".to_string(), json!(9));
-		let seven_spread: serde_json::Map<String, Value> =
-			[("95080", json!(60)), ("95081", json!(58)), ("95082", json!(56)), ("95083", json!(55)), ("95084", json!(54)), ("95085", json!(52)), ("95091", json!(51))]
-				.into_iter()
-				.map(|(k, v)| (k.to_string(), v))
-				.collect();
+		let nine_spread: serde_json::Map<String, Value> = [
+			("95080", json!(60)),
+			("95081", json!(58)),
+			("95082", json!(56)),
+			("95083", json!(55)),
+			("95084", json!(54)),
+			("95085", json!(52)),
+			("95086", json!(51)),
+			("95087", json!(50)),
+			("95091", json!(51)),
+		]
+		.into_iter()
+		.map(|(k, v)| (k.to_string(), v))
+		.collect();
 		let items = t.get_mut("items").unwrap();
 		items["95140"] = item(95140, "Rackmore's Golden Key", Value::Object(eight));
 		items["95141"] = item(95141, "Too Many Nagas", Value::Object(nine));
 		items["95143"] = item(95143, "Rackmore's Golden Key With Rare", Value::Object(key_with_rare));
-		items["95144"] = item(95144, "Widespread Seven", Value::Object(seven_spread));
+		items["95144"] = item(95144, "Widespread Nine", Value::Object(nine_spread));
 	});
 	let data = data_from(&t, Value::Null, Value::Null);
 	let key = last_goal(&data, &["  collect 95140"]);

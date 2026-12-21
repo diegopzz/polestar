@@ -22,7 +22,7 @@ const SPAWN_CHECK_YARDS: f64 = 50.0;
 const FIND_ID_HINT: &str = "find the id with `polestar find <name>`, or give its name in quotes";
 
 /// A collect's sources are named only for an item that few creatures or objects drop.
-const MAX_NAMED_SOURCES: usize = 6;
+const MAX_NAMED_SOURCES: usize = 8;
 /// Exclusive NPC-only drops on a shared map still name their top two droppers and count extras up to this cap (#6519).
 const MAX_EXCLUSIVE_SOURCES: usize = 8;
 /// An item only one or two located sources of one kind drop is named after them when each drops it at this

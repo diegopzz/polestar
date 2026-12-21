@@ -37,7 +37,7 @@ const specChoices = () => SPECS.flat().map(([s, n]) => `${s} (${n})`).join(', ')
 
 // A collect's sources are named only for an item that few creatures or
 // objects drop (at 2% or more, with spawns); past this it drops everywhere.
-const MAX_NAMED_SOURCES = 6;
+const MAX_NAMED_SOURCES = 8;
 // Exclusive NPC-only drops on a shared map still name their top two droppers
 // and count extras up to this cap (#6519).
 const MAX_EXCLUSIVE_SOURCES = 8;

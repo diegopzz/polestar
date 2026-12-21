@@ -76,13 +76,15 @@ test('eight exclusive NPC droppers under 50% name the top two and count the rest
 		spawns: { 1411: { f: 'e', pts: [[50, 40]] } },
 	};
 	const keyWithRare = { ...eight, 95089: 100, 95090: null };
-	const sevenSpread = {
+	const nineSpread = {
 		95080: 60,
 		95081: 58,
 		95082: 56,
 		95083: 55,
 		95084: 54,
 		95085: 52,
+		95086: 51,
+		95087: 50,
 		95091: 51,
 	};
 	const scarf = { 95080: 52, 95081: 51, 95082: 10 };
@@ -92,7 +94,7 @@ test('eight exclusive NPC droppers under 50% name the top two and count the rest
 		95141: nine,
 		95142: scarf,
 		95143: keyWithRare,
-		95144: sevenSpread,
+		95144: nineSpread,
 	}, npcs);
 	const compileGoal = (itemId) => {
 		const r = compile(guideText(['step One', `  collect ${itemId}`]), data);
@@ -118,7 +120,7 @@ test('eight exclusive NPC droppers under 50% name the top two and count the rest
 	assert.equal(tooMany.from, undefined, 'more than eight droppers remains widespread');
 
 	const spread = compileGoal(95144);
-	assert.equal(spread.from, undefined, 'seven non-exclusive droppers above MAX_NAMED_SOURCES stay widespread');
+	assert.equal(spread.from, undefined, 'nine non-exclusive droppers above MAX_NAMED_SOURCES stay widespread');
 
 	const mixed = compileGoal(95142);
 	assert.equal(mixed.from, 'Slitherblade Mob 1');
