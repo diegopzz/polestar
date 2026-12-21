@@ -64,8 +64,9 @@ local pendingCb
 N.Path = {
 	IsNav3D = function() return true end,
 	TrailFloor = function() return -43.1 end,
-	FindMany = function(_, _, _, cb)
+	FindMany = function(_, _, pts, cb)
 		pendingCb = function(costs, answer) cb(costs, "no safe walking route", answer) end
+		pendingPts = pts
 		return {}
 	end,
 	Cancel = function() end,
@@ -75,7 +76,11 @@ stub.nav.place(0, 0)
 local landing = { wx = 1568.6, wy = 268, z = -43.1, chosen = true }
 W.Measure(0, 1568.6, 268, false, { { wx = 0, wy = 0, start = true }, landing }, -43.1)
 local whileRunning = W.UnpricedTransfer(0, 1568.6, 268, false, -43.1, landing)
-pendingCb({ [2] = false }, { walkChecked = true })
+local li
+for idx, p in ipairs(pendingPts or {}) do
+	if p.x == landing.wx and p.y == landing.wy then li = idx end
+end
+pendingCb({ [assert(li)] = false }, { walkChecked = true })
 local afterRefused = W.UnpricedTransfer(0, 1568.6, 268, false, -43.1, landing)
 emit({ whileRunning = whileRunning, afterRefused = afterRefused })`,
 	}).emitted;
