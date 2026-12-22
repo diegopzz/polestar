@@ -1555,12 +1555,12 @@ GF.Part(function(GF)
 		end
 		if GF.live and UI.GearPick then h, above = UI.GearPick.Measure(r, tw, h, above) end
 		if r.Sub:IsShown() then
-			-- Subline sits below r.Text / bar: once clear of the top-right buttons (or after wrapped buttons), let it use
-			-- the full row width so long localized details do not squeeze into a narrow column (#7138).
+			-- When the goal column was still < 140 px (e.g. single-line r.Text beside wide buttons), let r.Sub below the
+			-- top-right controls use the full row width; otherwise keep it aligned with r.Text's column (#7138).
 			local btnBottom = (altShown or finder) and 22 or (r.Check:IsShown() or skipShown or shareShown) and 21 or 0
 			local subRight = max(PAD, r.psRightMin or 0, r.psButtonRight or 0)
-			local subW = (not mid and not checkMid and (wrapButtons or above ~= r.Text or h + 3 >= btnBottom))
-				and max(tw, width - TEXT_X - subRight) or tw
+			local subW = (tw < 140 and not mid and not checkMid and not (c and c:IsShown()) and not (sc and sc:IsShown())
+				and (above ~= r.Text or h + 3 >= btnBottom)) and max(tw, width - TEXT_X - subRight) or tw
 			r.Sub:SetWidth(subW)
 			UI.FitCounts(r.Sub)
 			r.Sub:ClearAllPoints()
