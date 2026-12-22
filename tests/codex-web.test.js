@@ -113,6 +113,23 @@ test("the journal-quests table: class quests with inside work whose givers stand
 	}
 });
 
+// #4793: Seeking the Kor Gem (Horde Paladin, Corrupted Kor Gem 6995) and Fragments of the Past (Vial of Dire Water
+// 16973) have outdoor givers and unplaced or outdoor-shared objectives, so the journal-quests table links them to
+// Blackfathom Deeps and Dire Maul.
+test('the journal-quests table: Seeking the Kor Gem and Fragments of the Past (#4793)', () => {
+	const rows = loadJournalQuests();
+	const kor = rows.find((r) => r.quest === 95042);
+	assert.ok(kor, 'a row for Seeking the Kor Gem');
+	assert.equal(kor.instance, 'blackfathom-deeps');
+	assert.equal(kor.source.kind, 'recording');
+
+	const frag = rows.find((r) => r.quest === 5247);
+	assert.ok(frag, 'a row for Fragments of the Past');
+	assert.equal(frag.instance, 'dire-maul');
+	assert.equal(frag.source.kind, 'quest');
+	assert.equal(frag.source.edition, 'forever');
+});
+
 test('the Deadmines journal puts both outer mine quests behind the entrance (#5721)', () => {
 	const { dungeons } = buildJournal({}, {
 		instances: { deadmines: { map: 36, name: 'The Deadmines' } },
