@@ -817,19 +817,21 @@ test('saved hand-in tab stays open across reload while unfinished dungeon quests
 		stubs: ['stub_world.lua'],
 		addons: ['Polestar'],
 		saved: {
-			Polestar: `PolestarCharDB = { schema = 1, tabs = { "lookup/handin/maraudon" }, activeTab = 1, guide = "lookup/handin/maraudon" }`,
-		},
-		login: false,
-		script: `
+			Polestar: `
 ${WORLD.replace('on(7028, true)\non(7066)', 'on(7028, false)')}
-stub.login()
+PolestarCharDB = { schema = 1, tabs = { "lookup/handin/maraudon" }, activeTab = 1, guide = "lookup/handin/maraudon" }
+`,
+		},
+		login: true,
+		script: `
 local E = Polestar.Engine
 local restored = E.GetGuide() and E.GetGuide().id or false
 local tabs = #E.GetTabs()
 local note = restored and E.GetGuide().steps[1] and E.GetGuide().steps[1].goals[1] and E.GetGuide().steps[1].goals[1].text or false
 local stillNil = Polestar.Dungeons.HandinGuide("maraudon") == nil
 -- Once Twisted Evils finishes, HandinStale rebuilds the full turn-in guide in the tab.
-on(7028, true)
+QUESTS[7028].objectives[1].fulfilled = 15
+stub.world.onQuest(7028, { { text = "Theradric Crystal Carving", type = "item", required = 15, fulfilled = 15 } }, "Twisted Evils")
 stub.advance(1)
 local rebuilt = E.GetGuide() and E.GetGuide().steps[1] and E.GetGuide().steps[1].goals[1] and E.GetGuide().steps[1].goals[1].t or false
 emit({ restored = restored, tabs = tabs, note = note, stillNil = stillNil, rebuilt = rebuilt })
@@ -837,7 +839,7 @@ emit({ restored = restored, tabs = tabs, note = note, stillNil = stillNil, rebui
 	}).emitted;
 	assert.equal(out.restored, 'lookup/handin/maraudon');
 	assert.equal(out.tabs, 1);
-	assert.match(out.note, /Not finished yet: "Twisted Evils"/);
+	assert.match(out.note, /Not finished yet: “Twisted Evils”/);
 	assert.equal(out.stillNil, true, 'HandinGuide itself still returns nil while nothing is ready');
 	assert.equal(out.rebuilt, 'turnin', 'finishing a quest rebuilds the turn-in step');
 });
