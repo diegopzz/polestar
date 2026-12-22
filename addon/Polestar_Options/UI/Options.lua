@@ -148,6 +148,13 @@ local function add(spec, builtin)
 	if spec.empty then p.empty = spec.empty end
 	if spec.group then p.group = spec.group end
 	if spec.general then p.general = true end
+	if spec.lazy then
+		p.psLazy = spec.lazy
+		p.psLazySection = spec.lazySection
+		p.psLazySearch = spec.lazySearch
+		for _, name in ipairs(spec.lazyTabs or {}) do tabOf(p, name) end
+		return
+	end
 	local tab = tabOf(p, spec.tab)
 	-- tabIcon: the glyph of the tab's icon in the folder bar (Media/UI), else
 	-- one picked for it (Grouped.lua, G.TabIcon).
@@ -246,7 +253,7 @@ local function add(spec, builtin)
 		end
 	end
 	-- A page or tab already on screen picks up late registrations.
-	if win and win:IsShown() then
+	if win and win:IsShown() and not p.psLazyLoading then
 		if current == p then
 			dropViews(p)
 			O.Select(p.key, currentTab and currentTab.name)
@@ -2862,14 +2869,64 @@ function Index.get()
 	return Index.spec
 end
 
+-- Materializes a lazy page (e.g. Group Finder) on first visit or explicit
+-- lookup without allocating its sections, controls or search tokens upfront.
+function Index.lazyDirty(p)
+	local sect = p and rawget(p, "psLazySection")
+	if not sect then return true end
+	local db = ns.DB and ns.DB()
+	local root = db and db.settings
+	local node = type(root) == "table" and root[sect]
+	return type(node) == "table" and next(node) ~= nil
+end
+
+function Index.ensurePage(p)
+	local fn = p and rawget(p, "psLazy")
+	if not fn then return end
+	p.psLazy = nil
+	p.psLazySearch = nil
+	p.psLazyLoading = true
+	fn()
+	p.psLazyLoading = nil
+	Index.spec = nil
+	Index.search.dirty = true
+	p.psNewList = nil
+	if O.Grouped and O.Grouped.Invalidate then O.Grouped.Invalidate() end
+end
+
+function Index.ensureAllLazy()
+	for _, p in ipairs(pageList) do
+		if rawget(p, "psLazy") then Index.ensurePage(p) end
+	end
+end
+
+function Index.lazyForKey(key)
+	local sect = type(key) == "string" and key:match("^([^.]+)%.")
+	if not sect then return false end
+	for _, p in ipairs(pageList) do
+		if rawget(p, "psLazy") and p.psLazySection == sect then
+			Index.ensurePage(p)
+			return true
+		end
+	end
+	return false
+end
+
 -- A setting changed (live or not; "" or a section's name: every setting may
 -- have): the sections holding it work out again which of their controls are
 -- off their defaults (sectionModified).
 function O.SettingMoved(path)
-	local of = type(path) == "string" and path:find(".", 1, true) and Index.get().sections[path]
-	if of then
-		for i = 1, #of do of[i].psOff = nil end
-		return
+	if type(path) == "string" and path:find(".", 1, true) then
+		local idx = Index.get()
+		local of = idx.sections[path]
+		if of then
+			for i = 1, #of do of[i].psOff = nil end
+			return
+		end
+		local sect = path:match("^([^.]+)%.")
+		for _, p in ipairs(pageList) do
+			if rawget(p, "psLazy") and p.psLazySection == sect then return end
+		end
 	end
 	for _, p in ipairs(pageList) do
 		for _, t in ipairs(p.tabs) do
@@ -2885,6 +2942,9 @@ ns.On("SETTING_CHANGED", O.SettingMoved)
 -- Asked on every hover of a preview's part: through the index.
 function O.ControlByKey(key)
 	local list = key ~= nil and Index.get().byKey[key]
+	if not list and Index.lazyForKey(key) then
+		list = Index.get().byKey[key]
+	end
 	if not list then return nil end
 	local best, rank
 	for i = 1, #list, 3 do
@@ -3856,6 +3916,18 @@ function O.Search(q)
 	local SCOPE_FLOOR = 50
 	local nw = parseQuery(q)
 	if nw == 0 then return {}, 0 end
+	for _, lp in ipairs(pageList) do
+		local words = rawget(lp, "psLazy") and lp.psLazySearch
+		if words then
+			for i = 1, nw do
+				local m = qwords[i]
+				if not qfiller[i] and m.n >= 3 and words:find("\0" .. m.q, 1, true) then
+					Index.ensurePage(lp)
+					break
+				end
+			end
+		end
+	end
 	local page, rest = scopeOf(nw)
 	if page then
 		local rw = parseQuery(rest)
@@ -4156,7 +4228,7 @@ local function tabHasControls(t)
 end
 
 local function shownTabs(p)
-	if p.custom then return p.tabs end
+	if p.custom or rawget(p, "psLazy") then return p.tabs end
 	local out = {}
 	for _, t in ipairs(p.tabs) do
 		if tabHasControls(t) then out[#out + 1] = t end
@@ -4167,7 +4239,7 @@ end
 
 local function pageShown(p)
 	if O._lite.hidesPage(p) then return false end
-	if p.custom or p.empty then return true end
+	if p.custom or p.empty or rawget(p, "psLazy") then return true end
 	for _, t in ipairs(p.tabs) do
 		if tabHasControls(t) then return true end
 	end
@@ -4217,6 +4289,7 @@ end
 -- Only those marked new in some release can count, so they are listed once
 -- per page (p.psNewList; a registration drops it).
 function Index.newList(p)
+	if rawget(p, "psLazy") then return {} end
 	local list = p.psNewList
 	if list then return list end
 	list = {}
@@ -4255,6 +4328,7 @@ end
 
 -- The newest release among the page's settings. -> version | nil
 local function pageNewest(p)
+	if rawget(p, "psLazy") then return nil end
 	local top
 	for _, t in ipairs(p.tabs) do
 		for _, s in ipairs(t.sections) do
@@ -4268,6 +4342,10 @@ end
 
 -- Does the page hold a setting off its default?
 local function pageChanged(p)
+	if rawget(p, "psLazy") then
+		if not Index.lazyDirty(p) then return false end
+		Index.ensurePage(p)
+	end
 	for _, t in ipairs(p.tabs) do
 		for _, s in ipairs(t.sections) do
 			if sectionModified(s) then return true end
@@ -4373,6 +4451,7 @@ do
 	end
 
 	function pageKeys(p)
+		Index.ensurePage(p)
 		local keys, state = {}, {}
 		for _, t in ipairs(p.tabs) do
 			for _, s in ipairs(t.sections) do
@@ -4395,6 +4474,7 @@ end
 -- whose rows all wait on something missing (Integrations with none of its
 -- addons installed) has nothing to reset in sight.
 local function pageShowsSetting(p)
+	Index.ensurePage(p)
 	for _, t in ipairs(p.tabs) do
 		for _, s in ipairs(t.sections) do
 			for _, c in ipairs(allSettings(s)) do
@@ -5004,6 +5084,7 @@ function O.Select(key, tabName)
 	if O.Grouped and O.Grouped.Select(key, tabName) then return end
 	local p, aliasTab = pageByKey(key)
 	p = p or pageList[1]
+	Index.ensurePage(p)
 	tabName = tabName or aliasTab or tabMemory()[p.key]
 	current = p
 	W.HideMenu()
@@ -5737,6 +5818,7 @@ end
 -- with its page (c.page), tab and section (profiles: labels, validation).
 -- Homes only: a reference (Essentials) is in O.References.
 function O.AllControls()
+	Index.ensureAllLazy()
 	local out = {}
 	for _, p in ipairs(pageList) do
 		for _, t in ipairs(p.tabs) do
@@ -5750,6 +5832,7 @@ end
 
 -- Every reference (Essentials rows and section switches), in page order.
 function O.References()
+	Index.ensureAllLazy()
 	local out = {}
 	for _, p in ipairs(pageList) do
 		for _, t in ipairs(p.tabs) do
@@ -5776,6 +5859,7 @@ O.Kit = {
 	seenTable = seenTable, homeSettings = homeSettings, groupOf = groupOf, viewTables = viewTables,
 	layoutSections = layoutSections, rowOf = rowOf, introRoom = introRoom, buildView = buildView, hideViews = hideViews,
 	renderFooter = renderFooter, pageByKey = function(key) return pageByKey(key) end,
+	ensurePage = Index.ensurePage, lazyDirty = Index.lazyDirty,
 	window = function() return win end, query = function() return query end,
 	searchView = function() return searchView end,
 	pageShowsSetting = pageShowsSetting,

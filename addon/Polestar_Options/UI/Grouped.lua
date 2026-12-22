@@ -277,7 +277,7 @@ end
 -- A page in the sidebar: a custom one, one that says why it is empty, or
 -- one with a tab of rows.
 local function pageShown(p)
-	if p.custom or p.empty then return true end
+	if p.custom or p.empty or rawget(p, "psLazy") then return true end
 	for _, t in ipairs(p.tabs) do if tabVisible(t) then return true end end
 	return false
 end
@@ -392,6 +392,10 @@ end
 
 local function pageCounts(p)
 	if p.custom then return 0, 0 end
+	if rawget(p, "psLazy") then
+		if not K.lazyDirty(p) then return 0, 0 end
+		K.ensurePage(p)
+	end
 	local hit = pageCountCache[p]
 	if hit and hit[1] ~= nil then return hit[1], hit[2] end
 	local changed, fresh = 0, 0
@@ -1825,6 +1829,12 @@ function render(opts)
 		for _, gp in ipairs(g.pages) do if pageShown(gp) then p = gp break end end
 	end
 	st.group, st.page[g.key] = g.key, p.key
+	if rawget(p, "psLazy") then
+		K.ensurePage(p)
+		toggleHomes()
+		tree = G.Tree()
+		g = groupOfPage(p, tree)
+	end
 	local tabs = pageTabs(p)
 	local db = ns.DB()
 	local savedTab = type(db.optionsTab) == "table" and db.optionsTab[p.key] or nil
