@@ -98,4 +98,15 @@ test('JumpTo, keyword search and Changed with non-default Group Finder settings 
 		emit({ lazyAfterChanged = rawget(p, "psLazy") ~= nil, pages = pages })`);
 	assert.equal(dirtyOut.lazyAfterChanged, false);
 	assert.deepEqual(dirtyOut.pages, ['groupfinder']);
+
+	const homeOut = run(`
+		local p = gfPage()
+		local other = O.HomeControl("ui.shown")
+		local stillLazy = rawget(p, "psLazy") ~= nil
+		local gf = O.HomeControl("groupFinder.enabled")
+		emit({ other = other ~= nil, stillLazy = stillLazy, gf = gf ~= nil, after = rawget(p, "psLazy") ~= nil })`);
+	assert.equal(homeOut.other, true);
+	assert.equal(homeOut.stillLazy, true);
+	assert.equal(homeOut.gf, true);
+	assert.equal(homeOut.after, false);
 });

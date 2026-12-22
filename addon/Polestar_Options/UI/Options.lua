@@ -2960,7 +2960,12 @@ end
 -- The home control of setting `key` (its row on a deep tab, references
 -- aside, available or not). -> spec | nil
 function O.HomeControl(key)
-	return key ~= nil and Index.get().home[key] or nil
+	if key == nil then return nil end
+	local home = Index.get().home[key]
+	if not home and Index.lazyForKey(key) then
+		home = Index.get().home[key]
+	end
+	return home
 end
 O.LabelOf = labelOf
 
