@@ -9529,6 +9529,11 @@
 				"why": "Heroes of Darrowshire takes a group into the elite Scarlet guards at Hearthglen. The solo route stays outside the hall. Scarlet Paladins and priests are elite in the creature data, with a level 63 High Clerist beside the libram (#3144)."
 			},
 			{
+				"q": 6025,
+				"size": 2,
+				"why": "Unfinished Business part 3 (level 58, Hearthglen overlook) sends players past Hearthglen's stealth-detecting sentinels and level 55-58 elite patrols while Alliance 50-60/04 visits Kirsta Deepshadow around level 56 (#5812). Grouping lets a party take it while solo players skip Hearthglen's elite guards."
+			},
+			{
 				"q": 3906,
 				"size": 3,
 				"why": "Disharmony of Flame: Overmaster Pyron is rank 1 (elite) at level 52 at the Blackrock Depths portal; the Horde route passes him at about 52.6, at the player's level, so the kill is a group choice (an elite at or above the player's level)."
