@@ -2528,6 +2528,16 @@ GF.Part(function(GF)
 		return lk.id
 	end
 
+	-- A hand-in guide whose dungeon still has unfinished or dungeon-bound quests
+	-- in the log -> the dungeon's key and HandinPlan | nil (#5757).
+	local function handinKey(guide)
+		local lk, Dg = guide and guide.lookup, ns.Dungeons
+		if not (lk and lk.kind == "handin" and Dg and Dg.HandinPlan) then return nil end
+		local plan = Dg.HandinPlan(lk.id)
+		if not plan or (#plan.unfinished + #plan.inside + #plan.unplaced) == 0 or #plan.hand > 0 then return nil end
+		return lk.id, plan
+	end
+
 	-- A guide that is no leveling guide (a class, item or profession guide)
 	-- waiting at a `level` goal LEVEL_BACK levels or more above the character
 	-- (Brutal Armor's level 29 hold after Ruga's Bulwark at 21) leaves
@@ -2755,6 +2765,7 @@ GF.Part(function(GF)
 			local nextGuide = nextId and G and G.Get and G.Get(nextId)
 			local choiceFrom = guide and E.PendingRouteChoice and E.PendingRouteChoice()
 			local afterRun = not choiceFrom and pickupKey(guide)
+			local handinLeft, handinPlan = not choiceFrom and not afterRun and handinKey(guide)
 			empty.Title:SetText(L["Guide complete"])
 			-- "Durotar (1–12) is done.", or for a guide the catch-up passed whole with quests of it not done
 			-- (#5389): "You're past this guide" over "Durotar (1–12)" and "4 quests not done".
@@ -2789,6 +2800,26 @@ GF.Part(function(GF)
 				W.SetButtonText(empty.Secondary, L["Choose a guide"])
 				empty.Secondary.psAction = function() UI.ShowPicker() end
 				empty.Secondary:Show()
+			elseif handinLeft then
+				-- Unfinished dungeon quests still in the log (#5757): keep their
+				-- summary visible instead of saying the guide is done.
+				glyph, color = "icon-quest", "accent"
+				empty.Title:SetText(UI.GuideLabel(guide))
+				empty.Text:SetText(ns.Dungeons.HandinText(handinPlan))
+				local Dg = ns.Dungeons
+				local pplan = Dg and Dg.PickupPlan and Dg.PickupPlan(handinLeft)
+				if Dg and Dg.PickUp and pplan and (#pplan.take + #pplan.fetch + #pplan.keys) > 0 then
+					W.SetButtonText(empty.Primary, L["Pick up the quests"])
+					empty.Primary.psAction = function() Dg.PickUp(handinLeft) end
+					empty.Primary:Show()
+					W.SetButtonText(empty.Secondary, L["Choose a guide"])
+					empty.Secondary.psAction = function() UI.ShowPicker() end
+					empty.Secondary:Show()
+				else
+					W.SetButtonText(empty.Primary, L["Choose a guide"])
+					empty.Primary.psAction = function() UI.ShowPicker() end
+					empty.Primary:Show()
+				end
 			elseif nextGuide then
 				-- Play next: the next guide as a card with one Start (UI/GuideFramePlayNext.lua).
 				empty.Text:SetText(doneLine)
@@ -2809,7 +2840,7 @@ GF.Part(function(GF)
 			-- A leveling guide's end: the quests left in the log, said. Not at the
 			-- end of a side trip (a dungeon's, a hand-in, a Lookup or class guide,
 			-- #3999): its end is no time to clean up the log.
-			if guide and (guide.category or "Leveling") == "Leveling" and not afterRun then GF.EndQuestLines(guide.id) end
+			if guide and (guide.category or "Leveling") == "Leveling" and not afterRun and not handinLeft then GF.EndQuestLines(guide.id) end
 		end
 		empty.Glyph:SetTexture(Theme.Media(glyph))
 		W.Color(empty.Glyph, color)
