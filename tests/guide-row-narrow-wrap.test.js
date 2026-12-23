@@ -1,48 +1,48 @@
 'use strict';
-// Narrow guide rows with wide localized action buttons (e.g. deDE "Überspringen" + Finder + Alt + Check)
+// Narrow guide rows with wide localized action buttons (e.g. deDE "Überspringen" + Finder + Check)
 // drop the action buttons below r.Text when keeping them beside it would squeeze a multi-line goal below
 // 140 px, and let r.Sub take the full row width below the top-right controls (#7138).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
-
 test('narrow optional row drops Skip/Finder below wrapped text and expands subline width (#7138)', () => {
 	const [out] = runAddon({
-		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
+		stubs: ['stub_world.lua', 'stub_party.lua', 'stub_groupfinder.lua'],
+		addons: ['Polestar'],
+		login: true,
 		script: `
-uistub.install()
-stub.login()
 Polestar.L["Skip"] = "Überspringen"
-Polestar.Engine.SkipGoal = function() end
-Polestar.Engine.CycleCandidate = function() end
-Polestar.GroupFinder = { RowWanted = function(g) return g and g.optional end }
-local step = uistub.guides[uistub.elwynn].steps[3]
-step.goals = {
-	{ t = "kill", verb = "Kill", subject = "Kobold Vermin", subjectKind = "npc", npc = 6, quest = 7,
-		text = "Kobold Vermin", progress = { cur = 0, max = 10 }, map = 1429, x = 47.6, y = 35.1, status = "active" },
-	{ t = "collect", verb = "Collect", subject = "Wastewander Water Pouch", subjectKind = "item", item = 8483, quest = 841, optional = true,
-		alternatives = 2,
-		text = "Töte Schattenmagier der Wastewander, Streuner der Wastewander oder 2 andere für Wastewander-Wasserbeutel",
-		detail = "Überall in diesem Bereich: 19 Punkte · Droprate 49-53% · Wastewander-Wasserbeutel aus den Lagern",
-		progress = { cur = 0, max = 10 }, map = 1429, x = 47.6, y = 35.1, status = "active" },
-}
+local w = stub.world
+w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.moveTo(1429, 48.5, 42.5)
+w.accept(841, { { text = "Wastewander Water Pouch: 0/10", required = 10 } }, "Watering Hole")
+stub.advance(1)
+Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+Polestar.RegisterGuide({ id = "test/wrap", pack = "test", title = "Wrap Test", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Optional Gather", goals = {
+		{ t = "collect", quest = 841, oi = 1, item = 8483, itemName = "Wastewander-Wasserbeutel", count = 10, optional = true,
+			from = "Schattenmagier der Wastewander", fromAlso = "Streuner der Wastewander", fromMore = 2,
+			note = "Überall in diesem Bereich: Wastewander-Wasserbeutel aus den Lagern",
+			group = { kind = "group", size = 3 }, map = 1429, x = 47, y = 35 },
+	} },
+} })
+Polestar.Engine.SetGuide("test/wrap")
+Polestar.Set("groupFinder.enabled", true)
+Polestar.Set("ui.shown", true)
+stub.advance(8)
 local GF = Polestar.UI.GuideFrame
 GF.frame:SetWidth(280)
-uistub.setGuide(uistub.elwynn, 3)
-GF.Show()
-GF.Render()
-for _, r in ipairs(GF.rows or {}) do
+GF.Layout(); stub.advance(1)
+for _, r in ipairs(Polestar.Theme.GuideParts().rows or {}) do
 	if r:IsShown() and r.psGoal and r.psGoal.optional then
-		local h = GF.MeasureRow(r, 280)
+		GF.MeasureRow(r, 256)
 		local _, _, _, _, skipY = r.Skip:GetPoint(1)
 		local _, _, _, _, checkY = r.Check:GetPoint(1)
 		emit({
-			h = h,
 			textW = r.Text:GetWidth(),
 			subW = r.Sub:GetWidth(),
+			subShown = r.Sub:IsShown(),
 			skipShown = r.Skip:IsShown(),
 			finderShown = r.psFinder ~= nil and r.psFinder:IsShown(),
 			skipY = skipY,
@@ -52,6 +52,7 @@ for _, r in ipairs(GF.rows or {}) do
 end`,
 	}).emitted;
 	assert.ok(out, 'expected optional goal row to be shown and measured');
+	assert.equal(out.subShown, true, 'subline should be shown');
 	assert.equal(out.skipShown, true, 'Skip button should be shown');
 	assert.equal(out.finderShown, true, 'Group Finder button should be shown');
 	assert.ok(out.textW >= 180, `r.Text expands past wrapped buttons (got ${out.textW})`);
