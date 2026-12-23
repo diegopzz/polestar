@@ -16,11 +16,13 @@ Polestar.L["Skip"] = "Überspringen"
 local w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48.5, 42.5)
+w.accept(7, { { text = "Wastewander Bandit slain: 0/5", required = 5 } }, "Wastewander Justice")
 w.accept(841, { { text = "Wastewander Water Pouch: 0/10", required = 10 } }, "Watering Hole")
 stub.advance(1)
 Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 Polestar.RegisterGuide({ id = "test/wrap", pack = "test", title = "Wrap Test", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Optional Gather", goals = {
+		{ t = "kill", quest = 7, oi = 1, target = "Wastewander Bandit", count = 5, map = 1429, x = 47, y = 35 },
 		{ t = "collect", quest = 841, oi = 1, item = 8483, itemName = "Wastewander-Wasserbeutel", count = 10, optional = true,
 			from = "Schattenmagier der Wastewander", fromAlso = "Streuner der Wastewander", fromMore = 2,
 			note = "Überall in diesem Bereich: Wastewander-Wasserbeutel aus den Lagern",
