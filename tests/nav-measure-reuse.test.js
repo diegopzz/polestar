@@ -466,3 +466,22 @@ test('a way opened while a batch with kept prices runs: every place is searched 
 		emit({ during = during, opened = opened, again = #asks - before, known = select(2, asks[#asks]:gsub(":known", "")) })`);
 	assert.deepEqual(out, { during: 2, opened: true, again: 1, known: 0 });
 });
+
+test('a settled batch that refuses every place does not leave UnpricedTransfer holding the route (#7244)', () => {
+	const out = run(`
+		local W = N.walk
+		local c, gx, gy = target(600, 0)
+		local gz = -16.4
+		N.Path.FindMany = function(_, _, points, done)
+			local costs = {}
+			for i = 1, #points do costs[i] = false end
+			done(costs, nil, { walkChecked = true })
+			return {}
+		end
+		W.Measure(c, gx, gy, false, { place(0, { start = true }), place(50) }, gz)
+		emit({
+			duringNil = false,
+			settledFalse = W.UnpricedTransfer(c, gx, gy, false, gz, place(50)),
+		})`);
+	assert.equal(out.settledFalse, false);
+});
