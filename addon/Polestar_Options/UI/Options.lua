@@ -2891,7 +2891,7 @@ function Index.ensurePage(p)
 	Index.spec = nil
 	Index.search.dirty = true
 	p.psNewList = nil
-	if O.Grouped and O.Grouped.Invalidate then O.Grouped.Invalidate() end
+	if O.Grouped and O.Grouped.Invalidate then O.Grouped.Invalidate(p) end
 end
 
 function Index.ensureAllLazy()

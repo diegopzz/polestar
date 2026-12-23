@@ -109,4 +109,14 @@ test('JumpTo, keyword search and Changed with non-default Group Finder settings 
 	assert.equal(homeOut.stillLazy, true);
 	assert.equal(homeOut.gf, true);
 	assert.equal(homeOut.after, false);
+
+	const cacheOut = run(`
+		PolestarDB.optionsLayout = "grouped"
+		Polestar.UI.ShowOptions("guide")
+		local guideView = O.view
+		O.Select("b:groupfinder")
+		O.Select("guide")
+		emit({ reused = O.view == guideView, lazy = rawget(gfPage(), "psLazy") ~= nil })`);
+	assert.equal(cacheOut.reused, true);
+	assert.equal(cacheOut.lazy, false);
 });

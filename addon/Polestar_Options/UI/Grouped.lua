@@ -144,13 +144,32 @@ end
 
 local function win() return K.window() end
 
-local function dropViews()
-	for _, v in pairs(B.views) do
-		v:Hide()
-		local host = rawget(v, "PreviewHost")
-		if host then host:Hide() end
+local function dropViews(onlyKeys)
+	if onlyKeys == nil or onlyKeys == true then
+		for _, v in pairs(B.views) do
+			v:Hide()
+			local host = rawget(v, "PreviewHost")
+			if host then host:Hide() end
+		end
+		B.views = {}
+		return
 	end
-	B.views = {}
+	local changed = B.views.changed
+	if changed then
+		changed:Hide()
+		local host = rawget(changed, "PreviewHost")
+		if host then host:Hide() end
+		B.views.changed = nil
+	end
+	for id, v in pairs(B.views) do
+		local pk = id:match("^([^\1]+)\1")
+		if pk and onlyKeys[pk] then
+			v:Hide()
+			local host = rawget(v, "PreviewHost")
+			if host then host:Hide() end
+			B.views[id] = nil
+		end
+	end
 end
 
 -- The tree the sidebar draws, built from G.TREE and the pages registered:
@@ -287,8 +306,10 @@ end
 -- counts at its home, a row or another section's switch).
 -- { [key] = { page, tab, section } }, built again after a registration
 -- (its views too).
+local dirtyViews
 local function toggleHomes()
 	if dirty or not homes then
+		local prev = homes
 		homes = {}
 		for _, g in ipairs(G.Tree()) do
 			for _, p in ipairs(g.pages) do
@@ -301,20 +322,59 @@ local function toggleHomes()
 			end
 		end
 		dirty = false
-		dropViews()
+		local scope = prev and dirtyViews or true
+		dirtyViews = nil
+		if prev and type(scope) == "table" then
+			for k, v in pairs(prev) do
+				local now = homes[k]
+				if not now or now.section ~= v.section then
+					scope[v.page.key] = true
+					if now then scope[now.page.key] = true end
+				end
+			end
+			for k, v in pairs(homes) do
+				if not prev[k] then scope[v.page.key] = true end
+			end
+		end
+		dropViews(scope)
 	end
 	return homes
 end
 
+local function dirtyKeyOf(target)
+	if type(target) ~= "table" then return nil end
+	if target.tabs and type(target.key) == "string" then return target.key end
+	if type(target.key) == "string" then return target.key:lower():gsub("[^%w]+", "") end
+	if type(target.page) == "string" then
+		local p = K.pageByKey(target.page:lower():gsub("[^%w]+", ""))
+		if p then return p.key end
+	end
+	return nil
+end
+
 -- A registration later than the homes (a module loading late): built again.
--- G.TREE edited, or a page registered: the tree, the homes and the views
--- are built again.
+-- G.TREE edited, or a page registered: the tree, the homes and the affected
+-- page's views are built again.
 local pageCountCache = {}
-function G.Invalidate()
+function G.Invalidate(target)
+	if type(target) == "table" and target.lazy then
+		tree = nil
+		pageCountCache, pageGroupMap = {}, {}
+		return
+	end
 	dirty, tree = true, nil
 	pageCountCache, pageGroupMap = {}, {}
+	local pk = dirtyKeyOf(target)
+	if pk then
+		if dirtyViews ~= true then
+			dirtyViews = dirtyViews or {}
+			dirtyViews[pk] = true
+		end
+	else
+		dirtyViews = true
+	end
 end
-W.OnOptionsRegistered(function() G.Invalidate() end)
+W.OnOptionsRegistered(function(spec) G.Invalidate(spec) end)
 
 local function eachSetting(c, fn)
 	fn(c)

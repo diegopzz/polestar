@@ -72,9 +72,9 @@ G.ESSENTIALS_CARDS = {
 -- The tabs built, by page key; built again after a registration.
 local built = {}
 local invalidate = G.Invalidate
-function G.Invalidate()
+function G.Invalidate(...)
 	built = {}
-	return invalidate()
+	return invalidate(...)
 end
 
 -- Whether a section holds a row that is no reference (picture cards, a
