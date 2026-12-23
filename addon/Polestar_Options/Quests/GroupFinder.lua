@@ -196,14 +196,16 @@ local function build()
 	end
 end
 
-ns.RegisterOptions({
+local ok, err = ns.RegisterOptions({
 	page = PAGE,
 	key = KEY,
 	icon = "icon-group",
 	group = "guiding",
 	order = 51,
+	controls = {},
 	lazy = build,
 	lazyTabs = { GENERAL, MESSAGES },
 	lazySection = "groupFinder",
 	lazySearch = "\0group\0groupfinder\0finder\0lfg\0party\0whisper\0invite\0announce\0hello\0goodbye\0message\0channel\0languages\0players\0distance\0retry\0zone\0auto\0same\0",
 })
+if not ok and geterrorhandler then geterrorhandler()(err) end
