@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'GroupFinder/GroupFinder.xml', 'UI/UI.xml'];
+const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 
 test('narrow optional row drops Skip/Finder below wrapped text and expands subline width (#7138)', () => {
 	const [out] = runAddon({
@@ -18,7 +18,7 @@ stub.login()
 Polestar.L["Skip"] = "Überspringen"
 Polestar.Engine.SkipGoal = function() end
 Polestar.Engine.CycleCandidate = function() end
-Polestar.GroupFinder.RowWanted = function(g) return g and g.optional end
+Polestar.GroupFinder = { RowWanted = function(g) return g and g.optional end }
 local step = uistub.guides[uistub.elwynn].steps[3]
 step.goals = {
 	{ t = "kill", verb = "Kill", subject = "Kobold Vermin", subjectKind = "npc", npc = 6, quest = 7,
