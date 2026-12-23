@@ -77,12 +77,12 @@ test('Ironforge Tram + Elwynn vias drop beside Ironforge FM when Lakeshire is kn
 		local v, done, pending = settle({ tram, elwynn }, parker)
 		emit({ step = v and v.s or false, done = done, pending = pending or false })`);
 
-	// From Thelsamar, Ironforge's gates lie on the way to Ironforge's flight master: keep them.
+	// From western Dun Morogh, Ironforge's gates lie on the way to Ironforge's flight master: keep them.
 	const gates = runPick(`
 		local parker = pt(1433, 10.32, 71.38)
 		local gate = pt(1426, 53.5, 34.6, 2)
 		known(2, 5, 6)
-		stub.world.moveTo(1432, 35.5, 47.5)
+		stub.world.moveTo(1426, 35.0, 35.0)
 		local v, done, pending = settle({ gate }, parker)
 		emit({ step = v and v.s or false, done = done, pending = pending or false })`);
 
