@@ -4137,7 +4137,7 @@ end
 -- hand-in trip: Eitrigg's Wisdom from Kargath to Thrall with the hearth bound in Orgrimmar); not cached.
 -- While a quest timer runs, the player's own estimates leave out the Hearthstone and teleports, as the route does.
 --   -> seconds | nil (unknown position or unreachable) | nil, "busy" (budgeted, this frame's budget is spent)
-function Nav.EstimateTravel(from, to, budgeted, noHearth, work, later)
+function Nav.EstimateTravel(from, to, budgeted, noHearth, work, later, skip)
 	local key, fc, fwx, fwy, tc, twx, twy, timed, ghost, fz, offer = Travel.EstimateKey(from, to, noHearth)
 	if not fc then return nil end
 	-- A given point to itself: within a yard, on one floor (both heights within 2 yd, or neither known).
@@ -4147,8 +4147,11 @@ function Nav.EstimateTravel(from, to, budgeted, noHearth, work, later)
 	-- Cooperative requests belong to the background job, which keeps its own
 	-- sparse costs. They neither evict foreground cache entries nor spend the
 	-- public API's per-frame estimate allowance.
-	local hit = not work and not later and estimates[key]
-	if hit and now - hit.at < CACHE_SECONDS then return hit.seconds end
+	local hit = not skip and not work and not later and estimates[key]
+	if hit and now - hit.at < CACHE_SECONDS then
+		Travel.viaFlyFrom = hit.flyFrom
+		return hit.seconds
+	end
 	if not work and budgetFrame ~= now then budgetFrame, budgetSpent = now, 0 end
 	if not work and budgeted and budgetSpent >= ESTIMATE_MS then return nil, "busy" end
 	local clock = not work and debugprofilestop
@@ -4182,21 +4185,33 @@ function Nav.EstimateTravel(from, to, budgeted, noHearth, work, later)
 		teleports = teleports,
 		items = Travel.PortalItems(),
 		departure = departureFn(),
+		skip = skip,
 		walkOnly = ghost or timed == "escort",
 		-- The same way the plan takes (its walks through zones far above dearer).
 		walkDanger = walkDanger(fc, fwx, fwy, tc, twx, twy),
 	})
 	if t0 then budgetSpent = budgetSpent + (clock() - t0) end
-	local seconds
-	if plan then seconds = plan[1] and (plan[1].seconds + plan[1].rest) or 0 end
+	local seconds, flyFrom
+	if plan then
+		seconds = plan[1] and (plan[1].seconds + plan[1].rest) or 0
+		for _, leg in ipairs(plan) do
+			if leg.kind == "fly" and leg.from and leg.from.id then
+				flyFrom = taxi[leg.from.id] or leg.from
+				break
+			elseif leg.kind ~= "walk" then
+				break
+			end
+		end
+	end
+	Travel.viaFlyFrom = flyFrom
 	local first = plan and plan[1]
 	local hearth = not noHearth and first and (first.kind == "hearth" or first.bind) and true or false
-	if work or offer or later then return seconds end -- background, live and later-on-a-route estimates bypass the shared cache
+	if work or offer or later or skip then return seconds end -- background, live and later-on-a-route estimates bypass the shared cache
 	if not hit then
 		if #estimateOrder >= CACHE_MAX then estimates[table.remove(estimateOrder, 1)] = nil end
 		estimateOrder[#estimateOrder + 1] = key
 	end
-	estimates[key] = { at = now, seconds = seconds, hearth = hearth }
+	estimates[key] = { at = now, seconds = seconds, hearth = hearth, flyFrom = flyFrom }
 	return seconds
 end
 
@@ -4338,22 +4353,52 @@ end
 -- makes one at most (until all are in, the via stays and the second result says so: the Engine asks again); they
 -- hold while the player stays within VIA_MOVE yards of where they were made, for the same via and work, the
 -- via's own way on to the work for good. -> faster, pending
-Travel.viaVerdicts = {} -- "via>work" -> { pc, px, py, direct, a, b }
-function Travel.ViaFaster(v, to, pc, px, py)
+Travel.viaVerdicts = {} -- "via...>work" -> { pc, px, py, direct, flyFrom, skipId, a, b, hops, hopSum }
+function Travel.ViaFaster(v, to, pc, px, py, vias, idx)
 	if not (ns.Get("nav.travel") and not Nav.HandedOff()) then return false, false end
 	local tc, twx, twy = pointWorld(to)
-	local key = format("%d:%.1f:%.1f>%d:%.1f:%.1f", v.c, v.wx, v.wy, tc, twx, twy)
+	local chain = { v }
+	local extraKey = ""
+	if type(vias) == "table" and idx then
+		for j = idx + 1, #vias do
+			local u = vias[j]
+			if not u.gone and not u.detour then
+				chain[#chain + 1] = u
+				extraKey = extraKey .. format(":%d:%.1f:%.1f", u.c, u.wx, u.wy)
+			end
+		end
+	end
+	chain[#chain + 1] = to
+	local key = format("%d:%.1f:%.1f%s>%d:%.1f:%.1f", v.c, v.wx, v.wy, extraKey, tc, twx, twy)
 	local m = Travel.viaVerdicts[key]
 	if not m or yards(pc, px, py, m.pc, m.px, m.py) > Travel.VIA_MOVE then
-		m = { pc = pc, px = px, py = py, b = m and m.b }
+		m = { pc = pc, px = px, py = py, b = m and m.b, skipId = m and m.skipId }
 		Travel.viaVerdicts[key] = m
 	end
 	if m.direct == nil then
+		Travel.viaFlyFrom = nil
 		m.direct = Nav.EstimateTravel(nil, to) or false
-	elseif not v.detour and m.a == nil then
-		m.a = Nav.EstimateTravel(nil, v) or false
-	elseif not v.detour and m.b == nil then
-		m.b = Nav.EstimateTravel(v, to) or false
+		m.flyFrom = Travel.viaFlyFrom
+	elseif not v.detour then
+		local fm = m.flyFrom
+		local skipId = fm and Nav.ViaJudge(v, fm, pc, px, py) ~= "keep" and fm.id or false
+		if m.skipId ~= skipId then
+			m.skipId, m.b, m.hops, m.hopSum = skipId, nil, nil, nil
+		end
+		if m.a == nil then
+			m.a = Nav.EstimateTravel(nil, v) or false
+		elseif m.b == nil then
+			local h = (m.hops or 0) + 1
+			local skip = skipId and { spells = {}, transports = {}, taxi = { [skipId] = true } } or nil
+			local s = Nav.EstimateTravel(chain[h], chain[h + 1], nil, nil, nil, nil, skip)
+			if not s then
+				m.b = false
+			else
+				local sum = (m.hopSum or 0) + s
+				m.hops, m.hopSum = h, sum
+				if h + 1 >= #chain then m.b = sum end
+			end
+		end
 	end
 	local direct = m.direct
 	if v.detour then
@@ -4381,7 +4426,7 @@ function Nav.ViaPick(vias, to, pc, px, py)
 			local verdict = Nav.ViaJudge(v, to, pc, px, py)
 			if verdict == nil then return nil, done end
 			if verdict == "keep" then
-				local faster, pending = Travel.ViaFaster(v, to, pc, px, py)
+				local faster, pending = Travel.ViaFaster(v, to, pc, px, py, vias, i)
 				if faster then return nil, #vias end
 				return v, done, pending
 			end

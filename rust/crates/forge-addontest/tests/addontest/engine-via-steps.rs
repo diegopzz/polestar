@@ -476,3 +476,69 @@ fn skywatcher_standing_beside_a_via_in_a_fight_and_over_ten_second_ticks_the_arr
 	assert_eq!(out["still"], 0, "estimates are reused while the player stays: {out}");
 	assert!(out["worst"].as_u64().unwrap() <= 1, "{out}");
 }
+
+// #7163: Ironforge's Tram via (78.0, 51.4) + Elwynn Forest via (65.8, 74.0) before Guard Parker (Redridge 10.32, 71.38).
+// Knowing Ironforge, Stormwind and Lakeshire at level 16 beside Ironforge's flight master drops both vias right away
+// instead of walking into Tinker Town and flipping back to the flight master at the tunnel. Without Lakeshire, the
+// Tram route stays ahead across Tinker Town.
+const TRAM_TO_REDRIDGE: &str = r#"
+Polestar.RegisterGuide({ id = "test/tram", pack = "test", title = "Loch Modan, Redridge Mountains & Westfall", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Ironforge", goals = { { t = "turnin", quest = 301, title = "Report to Ironforge", npc = 1356, npcName = "Prospector Stormpike", map = 1455, x = 74.21, y = 12.43 } } },
+	{ title = "Tram to Stormwind", via = true, goals = { { t = "goto", text = "Tram to Stormwind", map = 1455, x = 78.0, y = 51.4, f = "e" } } },
+	{ title = "Elwynn Forest", via = true, goals = { { t = "goto", text = "The road east to Redridge", map = 1429, x = 65.8, y = 74.0, f = "e" } } },
+	{ title = "Three Corners", goals = { { t = "accept", quest = 244, title = "Encroaching Gnolls", npc = 464, npcName = "Guard Parker", map = 1433, x = 10.32, y = 71.38 } } },
+} })
+"#;
+
+#[test]
+fn tram_via_drops_at_ironforge_flight_master_when_flight_to_lakeshire_beats_the_via_chain_7163() {
+	let Some(lakeshire) = run(
+		"w.moveTo(1455, 58.9, 41.8)\nw.setZone(\"Ironforge\", \"The Great Forge\")",
+		"w.level = 16",
+		TRAM_TO_REDRIDGE,
+		r#"
+		local T, est = N.travel, N.EstimateTravel
+		local CALLS, WORST = 0, 0
+		N.EstimateTravel = function(...) CALLS = CALLS + 1; return est(...) end
+		local faster = T.ViaFaster
+		T.ViaFaster = function(...)
+			local before = CALLS
+			local a, b = faster(...)
+			WORST = math.max(WORST, CALLS - before)
+			return a, b
+		end
+		known(2, 5, 6)
+		stub.world.turnIn(301)
+		E.SetGuide("test/tram")
+		for _ = 1, 6 do stub.advance(0.2) end
+		local r = look()
+		r.worst = WORST
+		emit(r)
+		"#,
+	) else {
+		return;
+	};
+	assert_eq!(json!([lakeshire["step"], lakeshire["via"], lakeshire["map"]]), json!([4, false, 1433]), "drops Tram and Elwynn right at the Great Forge: {lakeshire}");
+	assert!(lakeshire["legs"].as_array().is_some_and(|l| l.iter().any(|k| k == "fly")), "plans the flight instead of the tram: {lakeshire}");
+	assert!(lakeshire["worst"].as_u64().unwrap() <= 1, "one estimate a refresh at most: {lakeshire}");
+
+	let Some(tram_only) = run(
+		"w.moveTo(1455, 58.9, 41.8)\nw.setZone(\"Ironforge\", \"The Great Forge\")",
+		"w.level = 16",
+		TRAM_TO_REDRIDGE,
+		r#"
+		known(6)
+		stub.world.turnIn(301)
+		E.SetGuide("test/tram")
+		for _ = 1, 6 do stub.advance(0.2) end
+		local forge = look()
+		stub.world.moveTo(1455, 73.8, 50.2); stub.world.setZone("Ironforge", "Tinker Town")
+		for _ = 1, 6 do stub.advance(0.2) end
+		emit({ forge = forge, tunnel = look() })
+		"#,
+	) else {
+		return;
+	};
+	assert_eq!(json!([tram_only["forge"]["step"], tram_only["forge"]["via"]]), json!([4, 2]), "without Lakeshire FP, follows the Tram via first: {tram_only}");
+	assert_eq!(json!([tram_only["tunnel"]["step"], tram_only["tunnel"]["via"]]), json!([4, 3]), "reaching Tinker Town advances along Elwynn without flipping back: {tram_only}");
+}
