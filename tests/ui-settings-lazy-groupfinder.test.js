@@ -14,7 +14,7 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script, saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved || 'PolestarDB = { schema = 1, migrations = { groupFinderOn = true }, settings = {} }' },
+		saved: { Polestar: saved || 'PolestarDB = { schema = 1, migrations = { groupFinderOn = true, skipGreyOn = true, suggestFromList = true, handinRowGone = true, materialsAskGone = true }, settings = {} }' },
 		addons: [{ name: 'Polestar', files: ALL }],
 		script: `Polestar.UI.LoadOptions()
 			uistub.install()
