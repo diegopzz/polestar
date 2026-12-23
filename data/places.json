@@ -2877,6 +2877,26 @@
 			"issue": 7266
 		},
 		{
+			"id": "7266-riverglades-fur-trade-lions",
+			"quest": 94925,
+			"objective": 1,
+			"faction": "Alliance",
+			"at": {
+				"map": 2548,
+				"x": 59.36,
+				"y": 53.84,
+				"frame": "live"
+			},
+			"note": "A Fur Trade (94925): the same Wildplains lion hunts as Horde 96109; the compile anchor was north of the trusted recording hub (58.6, 57.2 vs 59.36, 53.84). Swept with #7266 so both factions aim at the recording cluster south-east of Terral's Watch.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "players' recordings (data/recorded/quests.json 94925, trusted): objective ticks cluster at 59.36, 53.84 (48 counted)"
+				}
+			],
+			"issue": 7266
+		},
+		{
 			"id": "2694-stv-kurzen-supply-crate",
 			"quest": 97047,
 			"objective": 2,

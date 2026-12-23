@@ -976,6 +976,12 @@ test('forever/horde/40-50/01b-riverglades.guide: A Hunter\'s Quiver lion hides a
 	assert.ok(goal.map === 2548 && Math.hypot(goal.x - 59.63, goal.y - 53.44) <= 0.5, `the farm anchor is the recording hub (${goal.x},${goal.y})`);
 });
 
+test('forever/alliance/40-50/01b-riverglades.guide: A Fur Trade lion hides aim at the recorded hunts (#7266)', { skip }, () => {
+	const list = goals('forever/alliance/40-50/01b-riverglades.guide');
+	const { goal } = list[at(list, 'collect 94925.1', (g) => g.t === 'collect' && g.quest === 94925 && g.oi === 1)];
+	assert.ok(goal.map === 2548 && Math.hypot(goal.x - 59.36, goal.y - 53.84) <= 0.5, `the farm anchor is the recording hub (${goal.x},${goal.y})`);
+});
+
 
 // #3078 (PeptoBismo, 0.4.1.1): Fuzzle offers Biting the Hand from his cage (47.2,51.2), not from the middle of Sunnyglade
 // where the arrow and the tip sent players.
