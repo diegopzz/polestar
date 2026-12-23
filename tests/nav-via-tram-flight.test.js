@@ -61,34 +61,36 @@ function runPick(script) {
 }
 
 test('Ironforge Tram + Elwynn vias drop beside Ironforge FM when Lakeshire is known, stay without it, and keep gates from Thelsamar', () => {
-	const out = runPick(`
+	const drop = runPick(`
 		local tram = pt(1455, 78.0, 51.4, 2)
 		local elwynn = pt(1429, 65.8, 74.0, 3)
 		local parker = pt(1433, 10.32, 71.38)
-		local gates = pt(1426, 53.5, 34.6, 2)
-
 		known(2, 5, 6)
-		local v1, d1, p1, w1 = settle({ tram, elwynn }, parker)
+		local v, done, pending, worst = settle({ tram, elwynn }, parker)
+		emit({ step = v and v.s or false, done = done, pending = pending or false, worst = worst })`);
 
+	const keep = runPick(`
+		local tram = pt(1455, 78.0, 51.4, 2)
+		local elwynn = pt(1429, 65.8, 74.0, 3)
+		local parker = pt(1433, 10.32, 71.38)
 		known(6)
-		local v2, d2, p2 = settle({ pt(1455, 78.0, 51.4, 2), pt(1429, 65.8, 74.0, 3) }, parker)
+		local v, done, pending = settle({ tram, elwynn }, parker)
+		emit({ step = v and v.s or false, done = done, pending = pending or false })`);
 
-		-- From Thelsamar, Ironforge's gates lie on the way to Ironforge's flight master: keep them.
+	// From Thelsamar, Ironforge's gates lie on the way to Ironforge's flight master: keep them.
+	const gates = runPick(`
+		local parker = pt(1433, 10.32, 71.38)
+		local gate = pt(1426, 53.5, 34.6, 2)
 		known(2, 5, 6, 8)
 		stub.world.moveTo(1432, 35.5, 47.5)
-		local v3, d3, p3 = settle({ gates }, parker)
+		local v, done, pending = settle({ gate }, parker)
+		emit({ step = v and v.s or false, done = done, pending = pending or false })`);
 
-		emit({
-			dropStep = v1 and v1.s or false, dropDone = d1, dropPending = p1 or false, worst = w1,
-			keepStep = v2 and v2.s or false, keepDone = d2, keepPending = p2 or false,
-			gatesStep = v3 and v3.s or false, gatesDone = d3, gatesPending = p3 or false,
-		})`);
-
-	assert.equal(out.dropStep, false, 'drops Tram + Elwynn beside Ironforge FM when Lakeshire FP is known');
-	assert.equal(out.dropDone, 2);
-	assert.equal(out.dropPending, false);
-	assert.ok(out.worst <= 1, `at most one estimate per ViaPick call (${out.worst})`);
-	assert.equal(out.keepStep, 2, 'keeps Tram when Lakeshire FP is not known');
-	assert.equal(out.keepPending, false);
-	assert.equal(out.gatesStep, 2, 'keeps Ironforge gates on the walk from Thelsamar to Ironforge FM');
+	assert.equal(drop.step, false, 'drops Tram + Elwynn beside Ironforge FM when Lakeshire FP is known');
+	assert.equal(drop.done, 2);
+	assert.equal(drop.pending, false);
+	assert.ok(drop.worst <= 1, `at most one estimate per ViaPick call (${drop.worst})`);
+	assert.equal(keep.step, 2, 'keeps Tram when Lakeshire FP is not known');
+	assert.equal(keep.pending, false);
+	assert.equal(gates.step, 2, 'keeps Ironforge gates on the walk from Thelsamar to Ironforge FM');
 });
