@@ -3000,6 +3000,45 @@ emit(p.spots[1].z)
 	assert_eq!(out, vec![json!("-4:9704701:work:1"), json!([1434, "e", 47.3, 6.5, 15.2]), json!(26.8)]);
 }
 
+// #7321: a carried quest whose droppers mostly spawn elsewhere must not get an off-route line from one stray cluster.
+#[test]
+fn off_route_skips_a_lone_questdb_spawn_on_the_wrong_map_7321() {
+	let guides = r#"
+local w = stub.world
+w.addMap(1439, { name = "Darkshore", c = 0, left = 2945.833, right = -2662.5, top = 8333.333, bottom = 6666.667 })
+w.addMap(1440, { name = "Ashenvale", c = 0, left = 2708.333, right = -4062.5, top = 4166.667, bottom = 1520.833 })
+w.level, w.faction = 22, "Alliance"
+w.moveTo(1439, 37.82, 83.35, 34)
+w.onQuest(970, { { text = "Glowing Soul Gem", type = "item", required = 1, fulfilled = 0 } }, "The Tower of Althalaxx")
+Polestar.RegisterGuide({ id = "test/here", pack = "test", title = "Darkshore return", minLevel = 20, maxLevel = 30, steps = {
+	{ title = "Grove", goals = { { t = "kill", quest = 1003, oi = 1, npc = 100, target = "Bear", count = 4, map = 1439, x = 41.32, y = 80.57 } } },
+} })
+Polestar.QuestDB = {
+	UsesOnly = function() return false end,
+	IsLoaded = function() return true end,
+	GetLogQuests = function() return { 970 } end,
+	GetQuest = function(q) if q == 970 then return { title = "The Tower of Althalaxx", objectives = { {}, { kind = "item", id = 5366 } } } end end,
+	GetQuestObjectives = function(q)
+		if q == 970 then return { { text = "Glowing Soul Gem", type = "item", numRequired = 1, numFulfilled = 0, finished = false } } end
+	end,
+	GetItem = function(id) if id == 5366 then return { name = "Glowing Soul Gem", droppers = { { id = 3725 } }, objects = {} } end end,
+	GetNpc = function(id) if id == 3725 then return { id = 3725, spawns = {
+		{ map = 1439, x = 38.0, y = 82.0, z = 34 },
+		{ map = 1440, x = 30.4, y = 31.8, z = 5.7 },
+		{ map = 1440, x = 31.2, y = 31.0, z = 2.4 },
+		{ map = 1440, x = 32.0, y = 29.5, z = 0.3 },
+	} } end end,
+}
+"#;
+	let script = r#"
+Polestar.Set("behavior.whileHereRadius", 400)
+stub.advance(0.6)
+emit(cands())
+"#;
+	let out = run_guide(guides, "test/here", script);
+	assert_eq!(out, vec![json!("")], "no off-route farm pin on Darkshore from one cultist cluster: {out:?}");
+}
+
 // #4283: inside a capital city (Own.CAPITALS: Stormwind, Ironforge, Orgrimmar, Thunder Bluff, Darnassus,
 // Undercity), "While you're here" covers the entire capital map rather than stopping at HERE_TOWN / HERE_FAR,
 // while leaving outdoor zones outside the gates untouched and clearing once the player leaves the capital.
