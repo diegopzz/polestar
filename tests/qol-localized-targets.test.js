@@ -171,6 +171,19 @@ test('riding notices retain English on an English client even with a Chinese nam
 	assertRoutes(run(ridingScript(true), 'enUS'), false);
 });
 
+test('#7112: a use goal with only an item names that item in the target list', () => {
+	run(`
+		Q.AddChunk("items", 273323, 273323, "\\n273323\\t'Slimy Pinecone;1;0;0;0\\n")
+		local names, verbs, ids, _, _, info = B.TargetNames(
+			{ index = 1, goals = { { t = "use", item = 273323, status = "active" } } },
+			{ { t = "use", item = 273323, status = "active" } },
+			true, false, 8, true)
+		assert(#names == 1 and names[1] == "Slimy Pinecone")
+		assert(verbs[1] == "use" and ids[1] == false)
+		assert(info["Slimy Pinecone"].item == "Slimy Pinecone")
+	`);
+});
+
 test('Dungeon Set 2 use goals omit summoning triggers and keep the actual targets', () => {
 	run(`
 		local function targets(goals)
