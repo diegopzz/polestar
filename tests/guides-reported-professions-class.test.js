@@ -1405,6 +1405,15 @@ test('forever/class/druid/bear-form.guide: a Horde Skyborne druid on Zephras Isl
 });
 
 
+// #7210: loading the Bear Form guide far from Darnassus sent druids overland through Felwood to Moonglade instead of
+// casting Teleport: Moonglade first (same cast goto as the leveling guides' Moonglade stops).
+test('forever/class/druid/bear-form.guide: Moonglade uses Cast Teleport, not a Felwood ride (#7210)', () => {
+	const guide = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/class/druid/bear-form.guide'), 'utf8');
+	assert.equal(guide.split('goto 56.3,32.5 "Cast Teleport: Moonglade"').length - 1, 3);
+	assert.match(guide, /do not ride to Moonglade through Felwood/);
+});
+
+
 // #3346 (Bussincider): What Is Love?'s figurine is taken by throwing the lit torch onto the archaeologist's cart
 // outside the house; the steps said only where the figurine lies. Since the tip-only actions sweep the throw is the
 // Burning Torch's use, a row of its own in the figurine's step, and the tip names the cart.

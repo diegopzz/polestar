@@ -113,7 +113,8 @@ step Mathrengyl Bearwalker
 step Moonglade
   only NightElf
   zone Moonglade
-  tip Cast Teleport: Moonglade: it lands you beside the building where Dendrite Starblaze stands upstairs, past the armor vendor. The Great Bear Spirit sits in the woods to the north-west. Speak to it and go through all of its words (what it represents, the strength of the body, the strength of the heart, then ask for its blessing): the talk is the objective, there is no fight. It blends into the ground, has no quest mark and gives off a faint blue-grey glow by a group of three trees: from Nighthaven go west along the foot of the northern mountains, through the gap between the trees and the hills. If Dendrite is missing when you return, step outside and cast Teleport: Moonglade again. Learn the Moonglade flight path (Sindrayl, south of the lake) for later, then take Silva Fil'naveth's flight from the middle of Nighthaven: she flies druids straight to Rut'theran Village, no flight path needed. Take the portal up to Darnassus.
+  goto 56.3,32.5 "Cast Teleport: Moonglade"
+  tip Cast Teleport: Moonglade from anywhere (do not ride to Moonglade through Felwood): it lands you beside the building where Dendrite Starblaze stands upstairs, past the armor vendor. The Great Bear Spirit sits in the woods to the north-west. Speak to it and go through all of its words (what it represents, the strength of the body, the strength of the heart, then ask for its blessing): the talk is the objective, there is no fight. It blends into the ground, has no quest mark and gives off a faint blue-grey glow by a group of three trees: from Nighthaven go west along the foot of the northern mountains, through the gap between the trees and the hills. If Dendrite is missing when you return, step outside and cast Teleport: Moonglade again. Learn the Moonglade flight path (Sindrayl, south of the lake) for later, then take Silva Fil'naveth's flight from the middle of Nighthaven: she flies druids straight to Rut'theran Village, no flight path needed. Take the portal up to Darnassus.
   turnin 5921                           -- Dendrite Starblaze
   accept 5929
   complete 5929 @39.1,27.5              -- Speak with the Great Bear Spirit
@@ -183,7 +184,8 @@ step Turak Runetotem
 step Moonglade
   only Tauren
   zone Moonglade
-  tip Cast Teleport: Moonglade: it lands you beside the building where Dendrite Starblaze stands upstairs. The Great Bear Spirit sits in the woods to the north-west. Speak to it and go through all of its words (what it represents, the strength of the body, the strength of the heart, then ask for its blessing): the talk is the objective, there is no fight. It blends into the ground, has no quest mark and gives off a faint blue-grey glow by a group of three trees: from Nighthaven go west along the foot of the northern mountains, through the gap between the trees and the hills. If Dendrite is missing when you return, step outside and cast Teleport: Moonglade again. Learn the Moonglade flight path (Faustron, south-west of the lake); Bunthen Plainswind in Nighthaven flies druids to Thunder Bluff.
+  goto 56.3,32.5 "Cast Teleport: Moonglade"
+  tip Cast Teleport: Moonglade from anywhere (do not ride to Moonglade through Felwood): it lands you beside the building where Dendrite Starblaze stands upstairs. The Great Bear Spirit sits in the woods to the north-west. Speak to it and go through all of its words (what it represents, the strength of the body, the strength of the heart, then ask for its blessing): the talk is the objective, there is no fight. It blends into the ground, has no quest mark and gives off a faint blue-grey glow by a group of three trees: from Nighthaven go west along the foot of the northern mountains, through the gap between the trees and the hills. If Dendrite is missing when you return, step outside and cast Teleport: Moonglade again. Learn the Moonglade flight path (Faustron, south-west of the lake); Bunthen Plainswind in Nighthaven flies druids to Thunder Bluff.
   turnin 5922                           -- Dendrite Starblaze
   accept 5930
   complete 5930 @39.1,27.5              -- Speak with the Great Bear Spirit
@@ -302,7 +304,8 @@ step Sheldras Moontree
 step Dendrite Starblaze
   only Skyborne
   zone Moonglade
-  tip Cast Teleport: Moonglade: it lands you beside the building where Dendrite Starblaze stands upstairs, in Nighthaven. Learn the Moonglade flight path while you are here (Faustron for the Horde, south-west of the lake; Sindrayl for the Alliance, south of it).
+  goto 56.3,32.5 "Cast Teleport: Moonglade"
+  tip Cast Teleport: Moonglade from anywhere (do not ride to Moonglade through Felwood): it lands you beside the building where Dendrite Starblaze stands upstairs, in Nighthaven. Learn the Moonglade flight path while you are here (Faustron for the Horde, south-west of the lake; Sindrayl for the Alliance, south of it).
   turnin 94913 only Horde               -- Dendrite Starblaze
   turnin 94914 only Alliance
   getfp "Moonglade" npc 10897 only Alliance   -- Sindrayl
