@@ -50,6 +50,8 @@ needless_range_loop = "allow"
 nonminimal_bool = "allow"
 # `(a..=b).contains(&x)` is not `x < a || x > b` negated when x is NaN.
 manual_range_contains = "allow"
+# `.then(|| x)` kept as written; `then_some` rewrites are mechanical across the forge pipelines.
+unnecessary_lazy_evaluations = "allow"
 
 [profile.release]
 opt-level = 3
