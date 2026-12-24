@@ -17591,24 +17591,26 @@ end
 
 -- Theme.Media key for the group-question banner (GuideFrameBanner): the live
 -- step's goal for the quest, not always the kill sword (#7296).
-local GROUP_QUEST_BANNER_ICON = {
-	accept = "icon-accept", turnin = "icon-accept",
-	kill = "icon-kill", complete = "icon-kill",
-	collect = "icon-collect", use = "icon-use", goto = "icon-goto",
-}
-function Engine.GroupQuestionIcon(q)
-	local step = guide and computed and guide.steps[computed]
-	if not step or Own.groupPending(step) ~= q then return "icon-group" end
-	for _, goal in ipairs(step.goals) do
-		if goal.quest == q then
-			return GROUP_QUEST_BANNER_ICON[goal.t] or "icon-group"
+do
+	local groupQuestBannerIcon = {
+		accept = "icon-accept", turnin = "icon-accept",
+		kill = "icon-kill", complete = "icon-kill",
+		collect = "icon-collect", use = "icon-use", goto = "icon-goto",
+	}
+	function Engine.GroupQuestionIcon(q)
+		local step = guide and computed and guide.steps[computed]
+		if not step or Own.groupPending(step) ~= q then return "icon-group" end
+		for _, goal in ipairs(step.goals) do
+			if goal.quest == q then
+				return groupQuestBannerIcon[goal.t] or "icon-group"
+			end
 		end
+		for _, goal in ipairs(step.goals) do
+			local icon = groupQuestBannerIcon[goal.t]
+			if icon then return icon end
+		end
+		return "icon-kill"
 	end
-	for _, goal in ipairs(step.goals) do
-		local icon = GROUP_QUEST_BANNER_ICON[goal.t]
-		if icon then return icon end
-	end
-	return "icon-kill"
 end
 
 -- What an escort the player chooses (#3439) asks of them, in one line: how
