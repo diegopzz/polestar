@@ -381,6 +381,14 @@ test('a trainer visit learns every recipe of the rank the skill already allows: 
 	}
 });
 
+test('Undercity anvils use Undercity map 1458 rather than Tirisfal Glades map 1420 (#5906)', { skip }, () => {
+	const { routeGuide } = require('../tools/lib/professions/route');
+	const d = loadData();
+	const text = routeGuide('Blacksmithing', d).text;
+	assert.match(text, /goto [0-9.]+,[0-9.]+ "Anvil" map 1458 nearest only Horde/, 'Undercity anvil uses map 1458');
+	assert.doesNotMatch(text, /goto 60\.8,71\.6 "Anvil" map 1420/, 'Tirisfal projection of Undercity anvil is dropped');
+});
+
 test('fork ways tell plans apart, and the boots-only Radiant way reaches 300', { skip }, () => {
 	const steps = stepsOf(read('blacksmithing'));
 	const boots = steps.filter((s) => s.when.includes('knows 16656') && s.when.includes('!has 12713') && s.when.includes('!knows 16725'));
@@ -569,6 +577,68 @@ test('what to keep is in the craft\'s row ("· keep them for the belts"), never 
 		}
 	}
 	assert.ok(stepsOf(read('tailoring')).some((s) => s.title === 'Craft 30 Bolts of Linen Cloth · keep them for the belts'));
+});
+
+test('#5740: kept Mageweave bolts wait for the skill needed to learn Crimson Silk Vest', () => {
+	const { routeGuide } = require('../tools/lib/professions/route');
+	const expert = loadRoute('Tailoring').sections.find((s) => s.rank === 'Expert');
+	const band = expert.route.find((b) => b.recipe === 3865);
+	const trainers = { Alliance: [1346], Horde: [4576] };
+	const recipe = { spell: 3865, name: 'Bolt of Mageweave', item: 4339, reagents: [{ item: 4338, count: 5 }], source: 'trainer', learnedAt: 140 };
+	const profession = { id: 197, skillLine: 197, name: 'Tailoring', trainers, ranks: [{ name: 'Expert', trainers }], recipes: [recipe], materials: {} };
+	const data = {
+		zones: { 947: { id: 947, name: 'Azeroth', type: 1 } },
+		professions: { 197: profession },
+		npcs: { 1346: { name: 'Georgio Bolero' }, 4576: { name: 'Josef Gregorian' } },
+		items: { 4338: { id: 4338, name: 'Mageweave Cloth' }, 4339: { id: 4339, name: 'Bolt of Mageweave' } },
+	};
+	const route = { profession: 'Tailoring', materials: { 4338: ['auction'] }, sections: [{ ...expert, to: 150, route: [band] }] };
+	// Both routes use the same craft block. Run that generated block under
+	// each guide's own header, with the following section as a stop marker.
+	const { compile, writeTestPack } = require('./helpers/dsl');
+	const { Data } = require('../tools/lib/dsl/data');
+	const { runAddon } = require('./helpers/lua');
+	const draft = routeGuide('Tailoring', data, { route });
+	const bolts = draft.blocks.find((b) => b.lines.includes('  craft 3865 x23'));
+	assert.ok(bolts);
+	assert.ok(bolts.lines.includes('  skill Tailoring 150'));
+	const db = new Data(data);
+	const sources = {};
+	for (const name of ['tailoring', 'tailoring-enchanting']) {
+		const head = read(name).split(/^(?:section|step) /m)[0];
+		sources[name + '.guide'] = head + 'section Tailoring 140-150\n\n' + bolts.lines.join('\n')
+			+ '\n\nsection Tailoring 150-170\n\nstep Next recipe\n  task "Continue"\n';
+	}
+	const { guides, errors } = compile(sources, db);
+	assert.deepEqual(errors, []);
+	assert.equal(guides.length, 2);
+	const pack = writeTestPack(guides, db);
+	try {
+		const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+		for (const guide of guides) {
+			const { emitted } = runAddon({
+				stubs: ['stub_world.lua'],
+				addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+				before: `local w = stub.world
+					w.level, w.items[4339] = 40, 23
+					w.skills[197] = {name="Tailoring", rank=149, maxRank=225}`,
+				saved: { Polestar: 'PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }' },
+				script: `do local ns = {} ${loads} end
+					stub.login(); stub.advance(0.5)
+					local E = Polestar.Engine
+					E.SetGuide(${JSON.stringify(guide.id)})
+					stub.advance(1)
+					emit(E.GetStepIndex())
+					stub.world.skills[197].rank = 150
+					stub.fire("SKILL_LINES_CHANGED")
+					stub.advance(1)
+					emit(E.GetStepIndex())`,
+			});
+			assert.deepEqual(emitted, [1, 2], guide.id);
+		}
+	} finally {
+		fs.rmSync(pack.dir, { recursive: true, force: true });
+	}
 });
 
 // #5401 (Megabite): "Craft 35 Light Leather · keep it for the gloves" was done by its count alone, so 35 Light
@@ -841,4 +911,69 @@ test('a repeat of a quest\'s recipe or a trainer\'s recipe buys nothing (#5299)'
 		['Learn Potion One', ['when !knows 1001', 'tip Taught at 1, earlier in the guide.', 'learn 1001 npc 10,11']],
 		['Craft 10 Potion Ones until 50', ['craft 1001 until 50']],
 	]);
+});
+
+test('Alchemy Artisan catch-up learn steps use Artisan trainers (#5858)', { skip }, () => {
+	const text = read('alchemy');
+	const sections = new Map();
+	let sec = null;
+	for (const l of text.split('\n')) {
+		if (l.startsWith('section ')) sections.set((sec = l.slice(8)), []);
+		else if (sec) sections.get(sec).push(l.trim());
+	}
+	for (const [name, spell] of [['Alchemy 260-265', 11465], ['Alchemy 265-300', 17551]]) {
+		const lines = sections.get(name) || [];
+		const learn = lines.find((l) => l.startsWith(`learn ${spell} `));
+		assert.ok(learn, `${name}: has catch-up learn for ${spell}`);
+		assert.equal(learn, `learn ${spell} npc 7948,259585,1386`, `${name}: uses Artisan Alchemy trainers`);
+	}
+});
+
+test('Patterned Bronze Bracers sections ensure Coarse Grinding Stone is available (#5907)', { skip }, () => {
+	const text = read('blacksmithing');
+	assert.ok(text.includes('when !has 3478 x10\n  when !knows 3326'), '95-100 Patterned Bronze Bracers catches up Coarse Grinding Stone (x10)');
+	assert.ok(text.includes('craft 3326 x10'), '95-100 Patterned Bronze Bracers crafts Coarse Grinding Stone when short');
+	assert.ok(text.includes('when !has 3478 x20'), '115-125 Patterned Bronze Bracers catches up Coarse Grinding Stone (x20)');
+});
+
+test('multi-seller recipe check ignores temporary Desolace caravan vendors (#5213)', () => {
+	const { checkRoute } = require('../tools/lib/professions/route');
+	const npc = (name, faction) => ({ name, faction, spawns: { 1453: [[50, 50]] } });
+	const data = {
+		npcs: {
+			10: npc('Trainer A', 'A'),
+			11: npc('Trainer H', 'H'),
+			20: npc('Seller A1', 'A'),
+			21: npc('Seller A2', 'A'),
+			22: npc('Seller H1', 'H'),
+			23: npc('Seller H2', 'H'),
+			12245: npc('Vendor-Tron 1000', 'AH'),
+		},
+		items: {
+			4001: { name: 'Recipe: Roast Raptor', vendors: [20, 21, 22, 23, 12245] },
+			3001: { name: 'Raptor Flesh' },
+		},
+		quests: {},
+		professions: {
+			185: {
+				name: 'Cooking',
+				trainers: { Alliance: [10], Horde: [11] },
+				ranks: [{ name: 'Apprentice', trainers: { Alliance: [10], Horde: [11] } }],
+				materials: {},
+				recipes: [{ spell: 1001, name: 'Roast Raptor', item: 2001, reagents: [{ item: 3001, count: 1 }], learnedAt: 1, recipeItem: 4001, source: 'item' }],
+			},
+		},
+	};
+	const route = {
+		profession: 'Cooking',
+		tools: [],
+		materials: { 3001: ['auction'] },
+		recipes: { 4001: { Alliance: [20, 21], Horde: [22, 23] } },
+		sections: [{ rank: 'Apprentice', from: 1, to: 10, level: 1, teachers: { Alliance: [10], Horde: [11] }, route: [{ from: 1, to: 10, recipe: 1001, count: 9, mats: { 3001: 9 } }] }],
+	};
+	assert.doesNotThrow(() => checkRoute(route, data.professions[185], data));
+	// A non-caravan permanent seller missing from a multi-seller list is still caught.
+	data.npcs[24] = npc('Seller A3', 'A');
+	data.items[4001].vendors.push(24);
+	assert.throws(() => checkRoute(route, data.professions[185], data), /Seller A3 sells it to the Alliance too/);
 });
