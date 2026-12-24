@@ -3256,12 +3256,33 @@ function Dungeons.VisitFirst(plan, key)
 	return nil
 end
 
+-- Key attunement rows are whole quests (accept through turn-in). The pick-up
+-- guide folds them in after the page route; split leading accepts so ones at
+-- the same NPC can merge into one stop (Magus Wordeen's first quests, #7307).
+local function pickupKeySteps(keys)
+	local out = {}
+	for _, s in ipairs(keys) do
+		local acc, rest = {}, {}
+		for _, g in ipairs(s.goals or {}) do
+			if g.t == "accept" and #rest == 0 then acc[#acc + 1] = g
+			else rest[#rest + 1] = g end
+		end
+		if #acc > 0 and #rest > 0 then
+			out[#out + 1] = { title = s.title, goals = acc, note = s.note, when = s.when }
+			out[#out + 1] = { title = s.title, goals = rest, when = s.when }
+		else
+			out[#out + 1] = s
+		end
+	end
+	return out
+end
+
 function Dungeons.PickupGuide(key)
 	local plan, err = Dungeons.PickupPlan(key)
 	if not plan then return nil, err end
 	-- A quest the key's own steps take (Legends of Maraudon, done whole on the way to the Scepter of
 	-- Celebras' portal) is theirs: no second accept of it at its giver.
-	local keys = Dungeons.KeySteps(key)
+	local keys = pickupKeySteps(Dungeons.KeySteps(key))
 	local keyed = {}
 	for _, s in ipairs(keys) do
 		for _, g in ipairs(s.goals or {}) do if g.t == "accept" and g.quest then keyed[g.quest] = true end end
