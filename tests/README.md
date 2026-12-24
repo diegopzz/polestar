@@ -141,8 +141,11 @@ for the guide menu scenes of `preview` and `text-fit.test.js` (`preview`).
 
 Some tests read what only a maintainer's machine has. Each checks for its
 input at load time and, when it is missing, skips with the reason (for
-`data/forever`, the one `helpers/data.js` gives). On a fresh clone, and in
-CI, they skip; everything else runs.
+`data/forever`, the one `helpers/data.js` gives). On a fresh clone they
+skip, and in CI on a push; a pull request's run restores the public
+reference data that `next`'s last run built, and there the tests it
+covers run ([docs/CI.md](../docs/CI.md), "Reference data"). Everything
+else runs everywhere.
 
 | Local input | Built by | Tests that use it |
 |---|---|---|
