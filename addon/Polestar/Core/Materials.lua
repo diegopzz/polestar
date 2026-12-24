@@ -885,6 +885,24 @@ local pending -- the search out: { item, count, resent, browse (gamepad), wire (
 local waiting -- a click while one was out: { item, count, resent }
 local failed = {} -- item -> true: its search was dropped twice
 local token = 0
+local RECIPE_CLASS = 9 -- Enum.ItemClass.Recipe
+
+local function recipeItem(item)
+	if C_Item and C_Item.GetItemInfoInstant then
+		local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(item)
+		if Compat.Readable(classID) == RECIPE_CLASS then return true end
+	end
+	return false
+end
+
+local function browseItemName(name)
+	local AH = C_AuctionHouse
+	if not (AH and AH.SendBrowseQuery and type(name) == "string" and name ~= "") then return false end
+	local order = Enum and Enum.AuctionHouseSortOrder
+	AH.SendBrowseQuery({ searchString = name, sorts = { { sortOrder = order and order.Price or 0, reverseSort = false } },
+		filters = {}, itemClassFilters = {} })
+	return true
+end
 
 local function shown(frame)
 	return type(frame) == "table" and frame.IsShown and frame:IsShown()
@@ -983,6 +1001,17 @@ function send(item, count, resent)
 		searching[item], keyWait = nil, nil
 		settle()
 	end)
+	if not pending.browse and recipeItem(item) then
+		local AH = C_AuctionHouse
+		local key = AH and AH.MakeItemKey and AH.MakeItemKey(item)
+		local info = key and AH.GetItemKeyInfo(key)
+		local name = info and info.itemName or Compat.GetItemName(item)
+		if browseItemName(name) then
+			pending.browse = true
+			changed()
+			return
+		end
+	end
 	openItem(item)
 	changed()
 end
@@ -990,6 +1019,10 @@ end
 function Materials.Search(item, count)
 	if type(item) ~= "number" or not Materials.AuctionFrame() then return false end
 	count = max(1, count or 1)
+	local search, name = auctionatorSearch(), Compat.GetItemName(item)
+	if recipeItem(item) and search and name then
+		return (pcall(search, CALLER, { { searchString = name, isExact = true, quantity = count } }))
+	end
 	if nativeSearch() then
 		if pending or not ready() then
 			waiting = { item = item, count = count }
@@ -999,7 +1032,6 @@ function Materials.Search(item, count)
 		end
 		return true
 	end
-	local search, name = auctionatorSearch(), Compat.GetItemName(item)
 	if not (search and name) then return false end
 	return (pcall(search, CALLER, { { searchString = name, isExact = true, quantity = count } }))
 end
