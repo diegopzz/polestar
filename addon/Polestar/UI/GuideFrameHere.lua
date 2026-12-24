@@ -214,7 +214,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- list, which Aim and Not now go by.
 		local at = {}
 		if list and list[1] and not GF.KindHas("whileHereQuests") then
-			local strandStep = Engine.STRAND_STEP
+			local strandStep = E.STRAND_STEP
 			local kept = {}
 			for i, v in ipairs(list) do
 				-- Profession guides leave out later-step quests, but stranded hand-ins still belong here (#7130).
