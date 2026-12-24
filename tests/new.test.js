@@ -162,7 +162,8 @@ test('with an origin URL the workflow and dev container install Polestar from it
 	assert.match(b.stdout, /skipped .*pack\.yml.*\.devcontainer.*no origin remote/);
 });
 
-const skip = needs('quests.json') || (!hasLua() && 'no Lua 5.1');
+// The playtest the end-to-end test runs takes the Lua LUA names first (tools/lib/lua.js findLua), so the skip asks LUA first too.
+const skip = needs('quests.json') || (!process.env.LUA && !hasLua() && 'no Lua 5.1');
 
 test('end to end: the new pack lints clean, playtests and packs from its own folder', { skip: skip || (!cli.forgeBin() && 'no forge build (lint is forge guide lint)') }, () => {
 	const dir = path.join(tmp(), 'ann');
