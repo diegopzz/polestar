@@ -6195,5 +6195,16 @@
 			{ "kind": "in-game-check", "ref": "#6867: Great Goretusks in Redridge Mountains are level 16-17 and require at least Skinning 60" }
 		],
 		"note": "Great Goretusk (npc 547) spawns at level 16-17 in Forever, requiring Skinning 60-70. The merged data had level 15, which placed Redridge's Great Goretusks into the level 1-15 (Skinning 1-75) step where players at Skinning 50 could not skin them (#6867)."
+	},
+	"16376": {
+		"set": { "roles": [] },
+		"source": [
+			{ "kind": "in-game-check", "ref": "#7297" },
+			{
+				"kind": "recording",
+				"ref": "players' in-game recordings (vendors index to 2026-12): no merchant window from Craftsman Wilhelm (npc 16376); Duke Nicholas Zverenhoff (11039) at Light's Hope Chapel has one"
+			}
+		],
+		"note": "Craftsman Wilhelm is supposed to stand at Light's Hope Chapel for Argent Dawn hand-ins, but players sent there for repair on three layers found nobody (#7297). The vendors index has no window from him, so Nearby repair and vendor searches pass over him; a merchant window players record brings him back."
 	}
 }
