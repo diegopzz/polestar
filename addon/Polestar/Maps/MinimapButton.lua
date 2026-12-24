@@ -92,7 +92,8 @@ function Maps.ButtonTip(owner, drag)
 	if ns.Paused() then lines[#lines + 1] = { L["Polestar is paused: right-click to resume"], T.Accent() } end
 	lines[#lines + 1] = L["Right-click: menu"]
 	lines[#lines + 1] = drag
-	ns.Widgets.Tooltip(owner, "ANCHOR_LEFT", "Polestar", lines)
+	local title = (ns.LiteMode and ns.LiteMode()) and L["Polestar (Lite Mode)"] or "Polestar"
+	ns.Widgets.Tooltip(owner, "ANCHOR_LEFT", title, lines)
 end
 
 local function showTip(self)
@@ -107,6 +108,11 @@ function Maps.PaintHidden(b)
 	local hidden = ns.Hidden()
 	icon:SetDesaturated(hidden)
 	icon:SetAlpha(hidden and 0.4 or 1)
+	local hat = rawget(b, "Hat")
+	if hat then
+		hat:SetDesaturated(hidden)
+		hat:SetAlpha(hidden and 0.4 or 1)
+	end
 end
 
 -- Polestar's menu from the minimap button, the floating button or the
@@ -195,6 +201,9 @@ function Maps.PaintMinimapButton(b)
 	local mark = floor(size * 22 / 32 + 0.5)
 	b.Icon:SetSize(mark, mark)
 	paintIcon(b.Icon, ns.Get("maps.minimapButtonIcon"))
+	if ns.Widgets and ns.Widgets.SeasonalHat then
+		b.Hat = ns.Widgets.SeasonalHat(b, b.Icon, mark, rawget(b, "Hat"))
+	end
 end
 
 -- The disc, the mark and the hover on a plain Button: the live one (its

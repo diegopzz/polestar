@@ -266,6 +266,75 @@ fn more_sources_at_50_percent_beside_the_two_named_are_counted_5516() {
 	assert!(scarf.get("fromMore").is_none(), "the third under 50%: no count");
 }
 
+// #6519 (Rackmore's Golden Key): eight Slitherblade naga are its only real sources, all on one map under 50%,
+// alongside an unspawned zero-chance NPC record and a 100% rare passed over for the common droppers (#3578).
+// Naming the top two and counting the remaining ones tells the player who drops the key; a ninth normal dropper
+// past MAX_EXCLUSIVE_SOURCES stays unnamed, and a non-exclusive widespread item (> MAX_NAMED_SOURCES) stays unnamed.
+#[test]
+fn more_exclusive_npc_sources_under_50_percent_name_top_two_and_count_6519() {
+	let t = core_with(|t| {
+		let npcs = t.get_mut("npcs").unwrap();
+		for (i, (id, name)) in [
+			(95080, "Slitherblade Tidehunter"),
+			(95081, "Slitherblade Sea Witch"),
+			(95082, "Slitherblade Myrmidon"),
+			(95083, "Slitherblade Warrior"),
+			(95084, "Slitherblade Naga"),
+			(95085, "Slitherblade Sorceress"),
+			(95086, "Slitherblade Oracle"),
+			(95087, "Slitherblade Siren"),
+			(95088, "Slitherblade Royal Guard"),
+		]
+		.into_iter()
+		.enumerate()
+		{
+			npcs[id.to_string()] = json!({ "id": id, "name": name, "level": 35, "faction": null, "spawns": { "1429": { "f": "e", "pts": camp(40.0 + i as f64, 40.0) } } });
+		}
+		npcs["95089"] = json!({ "id": 95089, "name": "Accursed Slitherblade", "level": 36, "rank": 4, "faction": null, "spawns": { "1429": { "f": "e", "pts": camp(49.0, 40.0) } } });
+		npcs["95090"] = json!({ "id": 95090, "name": "Ghost Slitherblade", "level": 35, "faction": null, "spawns": {} });
+		npcs["95091"] = json!({ "id": 95091, "name": "Distant Slitherblade", "level": 35, "faction": null, "spawns": { "1411": { "f": "e", "pts": camp(50.0, 40.0) } } });
+		let eight: serde_json::Map<String, Value> =
+			[("95080", json!(25)), ("95081", json!(22)), ("95082", json!(18)), ("95083", json!(15)), ("95084", json!(14)), ("95085", json!(12)), ("95086", json!(11)), ("95087", json!(10))]
+				.into_iter()
+				.map(|(k, v)| (k.to_string(), v))
+				.collect();
+		let mut key_with_rare = eight.clone();
+		key_with_rare.insert("95089".to_string(), json!(100));
+		key_with_rare.insert("95090".to_string(), Value::Null);
+		let mut nine = eight.clone();
+		nine.insert("95088".to_string(), json!(9));
+		let nine_spread: serde_json::Map<String, Value> = [
+			("95080", json!(60)),
+			("95081", json!(58)),
+			("95082", json!(56)),
+			("95083", json!(55)),
+			("95084", json!(54)),
+			("95085", json!(52)),
+			("95086", json!(51)),
+			("95087", json!(50)),
+			("95091", json!(51)),
+		]
+		.into_iter()
+		.map(|(k, v)| (k.to_string(), v))
+		.collect();
+		let items = t.get_mut("items").unwrap();
+		items["95140"] = item(95140, "Rackmore's Golden Key", Value::Object(eight));
+		items["95141"] = item(95141, "Too Many Nagas", Value::Object(nine));
+		items["95143"] = item(95143, "Rackmore's Golden Key With Rare", Value::Object(key_with_rare));
+		items["95144"] = item(95144, "Widespread Nine", Value::Object(nine_spread));
+	});
+	let data = data_from(&t, Value::Null, Value::Null);
+	let key = last_goal(&data, &["  collect 95140"]);
+	assert_eq!(json!([key["from"], key["fromId"], key["fromAlso"], key["fromAlsoId"], key["fromMore"]]), json!(["Slitherblade Tidehunter", 95080, "Slitherblade Sea Witch", 95081, 6]));
+	let key_rare = last_goal(&data, &["  collect 95143"]);
+	assert_eq!(
+		json!([key_rare["from"], key_rare["fromId"], key_rare["fromAlso"], key_rare["fromAlsoId"], key_rare["fromMore"]]),
+		json!(["Slitherblade Tidehunter", 95080, "Slitherblade Sea Witch", 95081, 6])
+	);
+	assert!(last_goal(&data, &["  collect 95141"]).get("from").is_none(), "more than MAX_EXCLUSIVE_SOURCES remains widespread");
+	assert!(last_goal(&data, &["  collect 95144"]).get("from").is_none(), "non-exclusive item above MAX_NAMED_SOURCES remains widespread");
+}
+
 // #2275 (thmastin, Dwarf Shaman 12, Call of Fire in Loch Modan): the step read "Kill Razormane Water Seeker or
 // Razormane Thornweaver for Fire Tar", the Barrens' droppers at 75%, though the goal stood among Loch Modan's Tunnel
 // Rat Geomancers, the item's droppers there (the data has no chance for them). The goal is placed on the step's map

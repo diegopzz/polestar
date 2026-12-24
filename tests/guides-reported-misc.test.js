@@ -47,6 +47,26 @@ const {
 	forRace,
 } = require('./helpers/guides-reported');
 
+test('the shared Winter Veil route picks up both nearby chains for the character’s faction before the lore trip', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/events/winter-veil/feast-of-winter-veil.guide');
+	const diag = new Diagnostics();
+	const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const accepts = steps.flatMap((step) => step.goals.filter((goal) => goal.verb === 'accept').map((goal) => ({ step, goal })));
+	const quests = new Set([7025, 7042, 8762, 7062, 6962, 6963, 8746, 6964]);
+	for (const [faction, cookies, greench, metzen, reason] of [
+		['Alliance', 7025, 7042, 8762, 7062],
+		['Horde', 6962, 6963, 8746, 6964],
+	]) {
+		const own = accepts.filter(({ goal }) => quests.has(goal.quest) && goal.only.factions.includes(faction));
+		assert.deepEqual(own.map(({ goal }) => goal.quest), [cookies, greench, metzen, reason], faction);
+		for (const [quest, level] of [[greench, 30], [metzen, 40]]) {
+			const { step } = own.find(({ goal }) => goal.quest === quest);
+			assert.ok(step.when.some((condition) => condition.k === 'level' && condition.op === '>=' && condition.n === level), `${faction}: ${quest} requires level ${level}`);
+		}
+	}
+});
+
 test('Forever follow-ups are taken only once the quests before them are handed in', { skip }, () => {
 	for (const [guide, quest, after, optional] of [
 		[MULGORE, 99081, [99079]],
@@ -206,7 +226,7 @@ test('forever/reputation/timbermaw-hold.guide: the Blackmaw chain comes after Ne
 		const { step } = list[at(list, `accept ${q}`, is('accept', q))];
 		assert.ok(neutralGate(step), `${q}: its step shows only from Neutral with the Timbermaw`);
 	}
-	for (const [q, pre] of [[86791, 86752], [86804, 86799], [86925, 86804], [86926, 86925], [86927, 86926], [86812, 86927], [86813, 86812], [86797, 86777], [86798, 86797], [87346, 86798]]) {
+	for (const [q, pre] of [[86791, 86752], [86804, 86799], [86925, 86804], [86926, 86925], [86927, 86926], [86812, 86927], [86813, 86812], [86797, 86777], [86797, 86792], [86798, 86797], [87346, 86798]]) {
 		assert.ok(at(list, `turnin ${pre}`, is('turnin', pre)) < at(list, `accept ${q}`, is('accept', q)), `${q} after ${pre} is handed in`);
 	}
 });
@@ -239,6 +259,23 @@ test('forever/reputation/timbermaw-hold.guide: no level 58 hold before Neutral (
 	const holds = list.slice(0, neutral).filter(({ goal }) => goal.t === 'level' && goal.level > 55);
 	assert.deepEqual(holds.map(({ goal }) => goal.level), [], 'no level hold above 55 before Neutral');
 	assert.ok(at(list, 'kill 7439 quest 8464', (g) => g.t === 'kill' && g.quest === 8464) > neutral, 'Winterfall Village after Neutral');
+});
+
+// SumnDaiy (#5959, Night Elf Druid 60): Winterfall Spirit Beads (21383) are a quest item for Beads for Salfa
+// (8469, requires Winterfall Activity 8464 handed in) and do not drop while 8464 is still in the log. When #5435
+// moved Unfriendly to Neutral before Winterfall Village, it left `collect 21383` on the level 53 Neutral step
+// before `turnin 8464`. Every `collect 21383` in the guides comes only after Winterfall Activity is handed in.
+test('Winterfall Spirit Beads (21383) are collected only after Winterfall Activity (8464) is handed in (#5959)', { skip }, () => {
+	const checked = [];
+	for (const guide of allGuides()) {
+		const list = goals(guide);
+		const firstBeads = list.findIndex(({ goal }) => goal.t === 'collect' && goal.item === 21383);
+		if (firstBeads < 0) continue;
+		checked.push(guide);
+		const handIn = at(list, `${guide}: turnin 8464`, is('turnin', 8464));
+		assert.ok(handIn < firstBeads, `${guide}: Winterfall Activity (8464) is handed in before collecting 21383`);
+	}
+	assert.ok(checked.includes('forever/reputation/timbermaw-hold.guide'), 'checks Timbermaw Hold');
 });
 
 
@@ -552,10 +589,10 @@ test('flight path sweep (#972): travel tips name only flights the player can tak
 	const cases = [
 		// (Super Sticky 4504 is taken on the later Gadgetzan stop since the Alliance 40-60 order, #1228: the arrival step is found by Gaeriyan's hand-in.)
 		['alliance/40-50/07-un-goro-crater', 'turnin 2941', /From Ratchet/],
-		['alliance/50-60/02-felwood', 'turnin 5156', /Talonbranch/],
+		['alliance/50-60/03-winterspring', 'turnin 5156', /Talonbranch/],
 		['alliance/50-60/04-western-plaguelands', 'turnin 6028', /Timbermaw|Auberdine/],
 		['alliance/50-60/03-winterspring', 'turnin 5158', /^Fly to Ratchet/],
-		['alliance/50-60/03-winterspring', 'turnin 4502', /Cenarion Hold/],
+		// Volcanic Activity (4502) was dropped in the route rework.
 		['alliance/40-50/02-badlands', 'turnin 4488', /^Fly to Ratchet|Fly back to Theramore/],
 		['alliance/02-westfall', 'accept 1638', /Fly or walk/],
 		['alliance/02-westfall', 'turnin 94774', /Fly or walk/],
@@ -564,7 +601,7 @@ test('flight path sweep (#972): travel tips name only flights the player can tak
 		['horde/05-stonetalon-mountains', 'accept 95883', /Tarren Mill flight path|fly from the Undercity/],
 		['horde/07-ashenvale', 'accept 4542', /Fly from Thunder Bluff/],
 		['horde/07-ashenvale', 'turnin 1534', /Fly from Thunder Bluff/],
-		['horde/40-50/06-azshara', 'turnin 2932', /Valormok/],
+		['horde/40-50/05-the-hinterlands', 'turnin 2932', /Valormok/],
 		['horde/40-50/02-feralas', 'Alodan the Hopeful (Paladins).', /from Gadgetzan/],
 		// (Since the Horde 30-40 re-order the Druids fly from Orgrimmar and Shadowprey Village straight to Thunder Bluff.)
 		['horde/30-40/03-stranglethorn-vale', 'only Druid\n  zone Thunder Bluff\n  tip Fly from', /from Orgrimmar/],
@@ -605,7 +642,7 @@ test('Image of Archmage Modera is met at the Kirin Tor camp in Silverpine Forest
 // every guide (~/work/maintainer/kill-for-use-sweep): a kill goal whose objective is a use, tame, cure, scare or capture
 // names the action.
 test("Fyurie's report (#1458): Kodo Roundup uses the Kombobulator and counts at Smeed's camp, never 'Kill Aged Kodo'", { skip }, () => {
-	for (const guide of ['forever/alliance/30-40/02-desolace.guide', 'forever/horde/30-40/02-thousand-needles.guide']) {
+	for (const guide of ['forever/alliance/30-40/02-desolace.guide', 'forever/horde/30-40/04-dustwallow-marsh.guide']) {
 		const list = goals(guide);
 		assert.ok(!list.some(({ goal }) => goal.t === 'kill' && goal.quest === 5561), `${guide}: no kill goal for 5561`);
 		const use = at(list, 'use 13892', (g) => g.t === 'use' && g.item === 13892);
@@ -981,3 +1018,44 @@ for (const guide of ['forever/alliance/40-50/01-stranglethorn-vale.guide', 'fore
 		assert.ok(checked > 0, 'a riding trainer step');
 	});
 }
+
+test('single-pet vendor guides wait for the pet purchase at its seller (#6317)', () => {
+	const pets = [
+		['lil-timmy', 8489, 10679, [8666, 262471]],
+		['magus-tirth', 11023, 10685, [6548]],
+		['mayhoa-skyhoof', 277508, 1302196, [268745]],
+		['bitter-baitling', 276275, 1299341, [15078]],
+	];
+	for (const [guide, item, spell, vendors] of pets) {
+		const file = path.join(OFFICIAL_DIR, 'forever/collectibles/pets', `${guide}.guide`);
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const buys = ast.steps.flatMap((step) => step.goals.filter((g) => g.verb === 'buy' && g.item === item).map((goal) => ({ goal, step })));
+		assert.deepEqual(buys.map(({ goal }) => goal.npc), vendors, guide);
+		for (const { goal, step } of buys) {
+			assert.ok(!goal.optional, `${guide}: the pet purchase is required`);
+			assert.ok(!step.goals.some((g) => g.verb === 'vendor'), `${guide}: the purchase itself leads to the seller`);
+			assert.ok(step.when.some((c) => c.k === 'knows' && c.spell === spell && c.neg), `${guide}: an already learned companion needs no purchase`);
+		}
+	}
+});
+
+test('the White Kitten guide stays at an out-of-stock vendor and finishes on acquisition (#6317)', { skip }, () => {
+	for (const [faction, race, npc, step] of [['Alliance', 'Human', 8666, 1], ['Horde', 'Troll', 262471, 2]]) {
+		const who = { faction, race, raceName: race, cls: 'PRIEST', className: 'Priest', level: 24 };
+		const guide = 'forever/collectibles/pets/lil-timmy.guide';
+		const result = engineRun(guide, who, {
+			script: `local w = stub.world
+				w.merchant(${npc}, { goods = {} }); stub.advance(1)
+				local empty = E.GetLiveStep()
+				w.close(); w.addItem(8489); stub.advance(1)
+				local bought = E.GetLiveStep()
+				w.learnSpell(10679); w.removeItem(8489); stub.advance(1)
+				emit({ empty = empty, bought = bought or false, learned = E.GetLiveStep() or false })`,
+		});
+		assert.deepEqual(result, { empty: step, bought: false, learned: false }, faction);
+		const known = engineRun(guide, who, { before: 'w.learnSpell(10679)', script: 'emit({ live = E.GetLiveStep() or false })' });
+		assert.equal(known.live, false, `${faction}: a player who already knows the pet`);
+	}
+});
