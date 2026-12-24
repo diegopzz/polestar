@@ -1405,12 +1405,19 @@ test('forever/class/druid/bear-form.guide: a Horde Skyborne druid on Zephras Isl
 });
 
 
-// #7210: loading the Bear Form guide far from Darnassus sent druids overland through Felwood to Moonglade instead of
+// #7210: loading a druid class guide far from Moonglade sent druids overland through Felwood instead of
 // casting Teleport: Moonglade first (same cast goto as the leveling guides' Moonglade stops).
-test('forever/class/druid/bear-form.guide: Moonglade uses Cast Teleport, not a Felwood ride (#7210)', () => {
-	const guide = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/class/druid/bear-form.guide'), 'utf8');
-	assert.equal(guide.split('goto 56.3,32.5 "Cast Teleport: Moonglade"').length - 1, 3);
-	assert.match(guide, /do not ride to Moonglade through Felwood/);
+test('forever/class/druid: Moonglade uses Cast Teleport, not a Felwood ride (#7210)', () => {
+	const castTp = 'goto 56.3,32.5 "Cast Teleport: Moonglade"';
+	const bear = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/class/druid/bear-form.guide'), 'utf8');
+	const cat = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/class/druid/cat-form.guide'), 'utf8');
+	const aquatic = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/class/druid/aquatic-form.guide'), 'utf8');
+	assert.equal(bear.split(castTp).length - 1, 3);
+	assert.equal(cat.split(castTp).length - 1, 2);
+	assert.equal(aquatic.split(castTp).length - 1, 4);
+	for (const guide of [bear, cat, aquatic]) {
+		assert.match(guide, /do not ride to Moonglade through Felwood/);
+	}
 });
 
 

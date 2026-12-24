@@ -58,7 +58,8 @@ step The Great Cat Spirit
 step Dendrite Starblaze
   only NightElf,Skyborne,Alliance
   zone Moonglade
-  tip Cast Teleport: Moonglade. Dendrite Starblaze stands upstairs in his building in Nighthaven: go up inside, the arrow cannot tell the floors apart. No Moonglade flight path yet? Learn it from Sindrayl, south of the lake: the flight master in Nighthaven flies only Druids, from her gossip, and has none to learn.
+  goto 56.3,32.5 "Cast Teleport: Moonglade"
+  tip Cast Teleport: Moonglade from anywhere (do not ride to Moonglade through Felwood). Dendrite Starblaze stands upstairs in his building in Nighthaven: go up inside, the arrow cannot tell the floors apart. No Moonglade flight path yet? Learn it from Sindrayl, south of the lake: the flight master in Nighthaven flies only Druids, from her gossip, and has none to learn.
   turnin 98393                          -- Dendrite Starblaze
   accept 98394 only NightElf
   accept 98341 only Skyborne
@@ -116,7 +117,8 @@ step The Great Cat Spirit
 step Dendrite Starblaze
   only Tauren,Skyborne,Horde
   zone Moonglade
-  tip Cast Teleport: Moonglade. Dendrite Starblaze stands upstairs in his building in Nighthaven: go up inside, the arrow cannot tell the floors apart.
+  goto 56.3,32.5 "Cast Teleport: Moonglade"
+  tip Cast Teleport: Moonglade from anywhere (do not ride to Moonglade through Felwood). Dendrite Starblaze stands upstairs in his building in Nighthaven: go up inside, the arrow cannot tell the floors apart.
   turnin 98340                          -- Dendrite Starblaze
   accept 98405 only Tauren
   accept 98341 only Skyborne
