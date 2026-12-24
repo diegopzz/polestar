@@ -160,6 +160,8 @@ const ZONES = {
 	1419: { name: 'Blasted Lands', min: 45, max: 55, side: 'AH' },
 	1447: { name: 'Azshara', min: 45, max: 55, side: 'AH' },
 	1448: { name: 'Felwood', min: 48, max: 55, side: 'AH' },
+	// Moonglade: neutral; Lake Elune'ara gives Raw Redgill at Fishing 300 (#7291).
+	1450: { name: 'Moonglade', min: 48, max: 55, side: 'AH' },
 	1449: { name: "Un'Goro Crater", min: 48, max: 55, side: 'AH' },
 	1428: { name: 'Burning Steppes', min: 50, max: 58, side: 'AH' },
 	1422: { name: 'Western Plaguelands', min: 51, max: 58, side: 'AH' },
