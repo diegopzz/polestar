@@ -123,10 +123,10 @@ step Western Plaguelands (2/2)
   zone Western Plaguelands
   explore 53.4,65.5 "The Writhing Haunt"
   explore 68.9,75.2 "Caer Darrow"
-  explore 68.4,73.7 "Darrowmere Lake"
+  explore 69.7,73.2 "Darrowmere Lake" live
   explore 62.9,57.3 "Gahrron's Withering"
   explore 65.1,42.3 "The Weeping Cave"
-  explore 67.6,38.5 "Thondroril River"
+  explore 81,66 "Thondroril River" live
 
 step Eastern Plaguelands (1/3)
   zone Eastern Plaguelands
