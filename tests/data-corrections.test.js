@@ -760,6 +760,13 @@ test('Halligan Turner stands where players open his window at Turner\'s Logging 
 	}, 'replace the Riverglades point rather than keeping the old one as another destination');
 });
 
+// MagmaKing (#7311): Lee Brown at Crystal Lake; Fishing + Cooking step 2 Learn Fishing led to 47.51,62.50 instead of 47.61,62.32 live.
+test('Lee Brown stands at Crystal Lake where the reporter trained Fishing (#7311)', () => {
+	assert.deepEqual(corrections.npcs[1651]?.addSpawns, {
+		1429: { f: 'l', pts: [[47.61, 62.32]] },
+	});
+});
+
 // rockzors (#1235), JonnyDisco (#1250): Image of Archmage Modera offers Heart of Disruption only once the level 30 lead-in
 // is handed in to her: An Alarming Request (92432) for the Alliance, Blood in the Streets (92434) for the Horde. The data
 // had the lead-ins as optional, so the City of Dalaran pick-up guide sent level 28 characters to Silverpine for nothing.
