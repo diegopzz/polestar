@@ -6762,15 +6762,15 @@ fn rest_boosted_rest_minutes_from_the_aura_off_and_the_sleeping_bag_cooldown_fro
 		q.auras[1229451] = { spellId = 1229451, duration = 3600, expirationTime = GetTime() + 2520 }
 		stub.fire("UNIT_AURA", "target")
 		emit(line())
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		emit({ line(), math.floor(R.Left() + 0.5) })
 		stub.advance(30)
 		emit(line())
 		q.auras[1229451] = { spellId = 1229451, duration = 0, expirationTime = 0 }
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		emit(line())
 		q.auras[1229451] = nil
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		emit(line())
 		q.addItem(0, 1, 211527, 1)
 		stub.fire("BAG_UPDATE_DELAYED")
@@ -6800,7 +6800,7 @@ fn rest_a_real_change_fires_changed_and_the_minute_redraw_does_not() {
 		Polestar.On("QOL_REST_UPDATED", function(changed) seen[#seen + 1] = changed end)
 		q.auras[1229451] = { spellId = 1229451, duration = 3600, expirationTime = GetTime() + 125 }
 		stub.fire("UNIT_AURA", "player")
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		emit(#seen)
 		stub.advance(6); stub.runTimers()
 		emit({ #seen, seen[1], seen[2], QoL.Rest.Parts()[1] })
@@ -6827,7 +6827,7 @@ fn rest_splits_aura_and_bag_reads_and_ignores_subsecond_timer_jitter() {
 
 		local now = GetTime()
 		q.auras[1229451] = { spellId = 1229451, duration = 3600, expirationTime = now + 2500 }
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		local onAura = { aura = auraCalls, count = countCalls, cd = cdCalls, events = #seen, last = seen[#seen] }
 
 		auraCalls, countCalls, cdCalls = 0, 0, 0
@@ -6840,9 +6840,9 @@ fn rest_splits_aura_and_bag_reads_and_ignores_subsecond_timer_jitter() {
 		-- Sub-second float jitter on aura expirationTime and bag cooldown fires 0 extra events.
 		local beforeJitter = #seen
 		q.auras[1229451].expirationTime = now + 2500.2
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		q.auras[1229451].expirationTime = now + 2499.85
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		q.cooldowns[211527] = { now - 59.75, 780 }
 		stub.fire("BAG_UPDATE_COOLDOWN")
 		local afterJitter = #seen
@@ -6850,10 +6850,10 @@ fn rest_splits_aura_and_bag_reads_and_ignores_subsecond_timer_jitter() {
 		-- Small campfire shift (+3 s, within the same minute) keeps Left() accurate without changed=true;
 		-- a second +3 s (+6 s total from the last announced end) fires changed=true.
 		q.auras[1229451].expirationTime = now + 2503
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		local afterSmall = { events = #seen, left = math.floor(R.Left() + 0.5) }
 		q.auras[1229451].expirationTime = now + 2506
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		local afterRenew = { events = #seen, last = seen[#seen], left = math.floor(R.Left() + 0.5) }
 
 		-- Secret expirationTime in combat reads as on without an end time and never throws.
@@ -6861,7 +6861,7 @@ fn rest_splits_aura_and_bag_reads_and_ignores_subsecond_timer_jitter() {
 		local origSecret = issecretvalue
 		issecretvalue = function(v) return v == SECRET end
 		q.auras[1229451] = { spellId = 1229451, duration = 3600, expirationTime = SECRET }
-		stub.fire("UNIT_AURA", "player")
+		stub.fire("UNIT_AURA", "player"); stub.runTimers()
 		local secretState = { left = R.Left(), part = R.Parts()[1] }
 		issecretvalue = origSecret
 
