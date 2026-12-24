@@ -6195,5 +6195,17 @@
 			{ "kind": "in-game-check", "ref": "#6867: Great Goretusks in Redridge Mountains are level 16-17 and require at least Skinning 60" }
 		],
 		"note": "Great Goretusk (npc 547) spawns at level 16-17 in Forever, requiring Skinning 60-70. The merged data had level 15, which placed Redridge's Great Goretusks into the level 1-15 (Skinning 1-75) step where players at Skinning 50 could not skin them (#6867)."
+	},
+	"275062": {
+		"set": {
+			"faction": "H",
+			"level": 45,
+			"levelMax": 55
+		},
+		"source": [
+			{ "kind": "in-game-check", "ref": "#7216: Alliance travel planner sent Pip past a Horde PvP guard at Freewind Post on the walk toward Grimtotem Post" },
+			{ "kind": "recording", "ref": "forever-db spawn at Freewind Post mesa beside the Freewind Brave cluster (map 1, -5434, -2444.5)" }
+		],
+		"note": "Freewind Enforcer (275062) is a Horde guard on Freewind Post's mesa with no faction template in the merged data, so the hostile-hub layer ignored it until the codex marks it Horde (#3830 pattern, #7216)."
 	}
 }
