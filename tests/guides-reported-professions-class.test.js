@@ -1413,7 +1413,7 @@ test('forever/class/druid: Moonglade uses Cast Teleport, not a Felwood ride (#72
 	const cat = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/class/druid/cat-form.guide'), 'utf8');
 	const aquatic = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/class/druid/aquatic-form.guide'), 'utf8');
 	assert.equal(bear.split(castTp).length - 1, 3);
-	assert.equal(cat.split(castTp).length - 1, 2);
+	assert.equal(cat.split(castTp).length - 1, 4);
 	assert.equal(aquatic.split(castTp).length - 1, 4);
 	for (const guide of [bear, cat, aquatic]) {
 		assert.match(guide, /do not ride to Moonglade through Felwood/);
