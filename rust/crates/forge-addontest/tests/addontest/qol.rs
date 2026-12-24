@@ -5816,6 +5816,7 @@ fn death_resurrection_sickness_is_forever_s_ten_minutes_from_level_11_or_what_th
 		q.level = 12
 		q.auras[15007] = { spellId = 15007, duration = 120, expirationTime = 1000 }
 		stub.fire("PLAYER_UNGHOST")
+		stub.runTimers()
 		local seen = PolestarCharDB.qol.resSickness
 		emit({ seen.level, seen.seconds })
 		emit({ D.Sickness(12, seen), D.Sickness(13, seen) })

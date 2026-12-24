@@ -1,3 +1,3 @@
 ## Fixed
 
-- Boosted Rest no longer reads the player's aura on the same UNIT_AURA stack as the client's PrivateAurasUI parser, avoiding AuraUtil taint errors (#7233).
+- Boosted Rest, resurrection-sickness tracking and Lookup mouseover mount spotting no longer read auras on the same event stack as the client's PrivateAurasUI parser, avoiding AuraUtil taint errors (#7233).
