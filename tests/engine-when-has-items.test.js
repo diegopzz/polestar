@@ -293,6 +293,8 @@ test('warm bag, loot, link and merchant tooltips draw the count without allocati
 		stubs: ['stub_world.lua'], before,
 		addons: ['Polestar', 'Polestar_Guides', 'Polestar_Guides_Alliance'],
 		script: `
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 stub.login()
 local P, E = Polestar, Polestar.Engine
 assert(E.SetGuide("forever/alliance/03-darkshore"))

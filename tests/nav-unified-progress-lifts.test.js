@@ -18,6 +18,8 @@ test('Walk.LiveProgress keeps Arrow, Minimap, Sparkles and GroundTrail on the ac
 		],
 		login: true,
 		script: `
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local w, N, R, A = stub.world, Polestar.Nav, Polestar.RouteLines, stub.alloc
 local W, F = N.walk, N.follow
 local Trail = Polestar.WorldTrail.Trail

@@ -334,6 +334,9 @@ test('replacing a guide on a translated client releases the old guide and keeps 
 		before: 'GetLocale = function() return "frFR" end',
 		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
 		script: `
+-- Under LuaJIT with the JIT on, the replaced guide stayed a key of the addon's weak cache in some runs (26 of
+-- 473), with no table, upvalue or local holding it: the JIT's own state does. With the JIT off it never did.
+if jit then jit.off() end
 assert(Polestar.RegisterPack({ addon="Story", id="story", format=8, title="Story", author="A", version="1", license="MIT" }))
 local old = setmetatable({}, { __mode="v" })
 local function register(note)

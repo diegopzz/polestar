@@ -92,6 +92,8 @@ emit({ same = same, cases = cases, fitted = fitted, bad = bad })`);
 
 test('a long ride of 460 offsets is fitted in a fraction of the old work', () => {
 	const out = run(`
+-- LuaJIT's compiled code does not call the count hook as the interpreter does: with the JIT off, the count is the interpreter's.
+if jit then jit.off() end
 local route = { period = 158000, kind = "tram" }
 local samples = {}
 for i = 1, 230 do

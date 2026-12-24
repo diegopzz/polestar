@@ -349,6 +349,8 @@ test('large widget visibility walks release their scratch space after repainting
 		addons: ['Polestar'],
 		login: true,
 		script: `
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local T, W = Polestar.Theme, Polestar.Widgets
 local calls, rows = 0, {}
 local function paint() calls = calls + 1 end

@@ -113,6 +113,8 @@ test('replacing a guide refreshes its items even when the guide count stays the 
 
 test('a warm lookup of hits and misses does not allocate or list guides again', () => {
 	const [out] = run(`
+		-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+		if jit then jit.off() end
 		local calls, list = 0, Polestar.Guides.List
 		Polestar.Guides.List = function(...) calls = calls + 1 return list(...) end
 		local function hover()

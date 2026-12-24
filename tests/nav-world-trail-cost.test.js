@@ -20,6 +20,8 @@ function paint(setup) {
 		stubs: ['stub_world_trail.lua'],
 		addons: [{ name: 'Polestar', files }],
 		script: `
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local W=stub.worldTrail; W.install()
 W.engine(function(c,x,y,out) out[1],out[-1]=0,0; return 1 end)
 stub.login()

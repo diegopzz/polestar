@@ -18,6 +18,8 @@ test('Compat.MapToWorld interpolates from cached live bounds and handles non-lin
 		addons: ['Polestar'],
 		login: true,
 		script: `
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local w, C, A = stub.world, Polestar.Compat, stub.alloc
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 local calls = 0
@@ -67,6 +69,8 @@ test('Compat.GetPlayerWorldPosition uses zero-alloc UnitPosition outdoors and fa
 		addons: ['Polestar'],
 		login: true,
 		script: `
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local w, C, A = stub.world, Polestar.Compat, stub.alloc
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 40, 60, 12)

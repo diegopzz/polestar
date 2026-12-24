@@ -151,6 +151,8 @@ emit(true)`), true);
 
 test('marker placement respects rotation, centre, cropped square and round rims, and steady redraw allocates nothing', () => {
 	assert.equal(run(scene + `
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local v = {c=0,x=0,y=0,width=140,height=140,radius=70,facing=0}
 local paths = R.GetPaths()
 local list = paths[1].markers
