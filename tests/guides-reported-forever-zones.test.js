@@ -393,6 +393,25 @@ test(`Alx-Ryan's report (#363): on Zephras Isle, the watchtower quests come befo
 	}
 });
 
+// --- #7166 (deDE, Skyborne rogue): Rorian did not offer Elemental Unrest (92464) while the
+// rogue class note (92483) was still in the log before its hand-in at Akeri in the watchtower.
+test('#7166: Alliance Zephras Isle accepts Elemental Unrest at Rorian after the watchtower class hand-ins', { skip }, () => {
+	const guide = ZEPHRAS_ALLIANCE;
+	const list = goals(guide);
+	const acc = at(list, `${guide}: accept 92464`, is('accept', 92464));
+	for (const [q, label] of [
+		[92483, 'rogue'],
+		[92532, 'warrior'],
+		[92482, 'hunter'],
+		[92481, 'mage'],
+		[92485, 'druid'],
+	]) {
+		const turn = at(list, `${guide}: turnin ${q}`, is('turnin', q));
+		assert.ok(turn < acc, `${guide}: ${label} class hand-in before accept 92464`);
+		assert.equal(list[turn].s, list[acc].s, `${guide}: on Rorian's step`);
+	}
+});
+
 
 // --- The Broken Construct (𝔄𝔫𝔫𝔦𝔢, #285): the Horde Zephras Isle guide sent
 // you for the Air Construct Core and the Crystallized Lightning, but never for
