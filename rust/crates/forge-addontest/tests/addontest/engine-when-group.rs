@@ -124,6 +124,20 @@ fn unanswered_the_route_waits_at_the_group_step_and_asks_about_its_quest() {
 	assert_eq!(out[0], json!({ "at": 1, "q": 7, "title": "Kobold Camp Cleanup", "answer": false }));
 }
 
+// #7296: Dead Man's Plea and other group accepts showed the kill sword on the banner.
+#[test]
+fn group_question_banner_icon_matches_the_live_step_goal_7296() {
+	let out = run(opts(r#"emit({ accept = E.GroupQuestionIcon(7) })"#));
+	assert_eq!(out[0], json!({ "accept": "icon-accept" }));
+	let kill_guide = GROUP_GUIDE.replacen(
+		r#"{ t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 }"#,
+		r#"{ t = "kill", quest = 7, title = "Kobold Camp Cleanup", target = "Kobold Vermin", npc = 6, count = 6, map = 1429, x = 48.9, y = 41.6 }"#,
+		1,
+	);
+	let out = run(Opts { guide: &kill_guide, ..opts(r#"emit({ kill = E.GroupQuestionIcon(7) })"#) });
+	assert_eq!(out[0], json!({ "kill": "icon-kill" }));
+}
+
 // #3015 (Tilman, a German client): the group question named the quest by the guide's English title ("Gleaning Our
 // Future") while its goal line read the client's own title. The question and the Options list take the client's.
 #[test]

@@ -588,7 +588,8 @@ ns.UI.GuideFrame.Part(function(GF)
 			placeLink(banner.Later, L["Do it"], w + 10, -4)
 			banner.Close:Hide()
 		elseif kind == "group" then
-			banner.Icon:SetTexture(Theme.Media("icon-kill"))
+			local icon = E and E.GroupQuestionIcon and E.GroupQuestionIcon(n.quest) or "icon-kill"
+			banner.Icon:SetTexture(Theme.Media(icon))
 			banner.Text:SetText(string.format(L["Group quest: %s"], ns.Quoted(n.title) or "") .. "\n" .. L["It needs a group. Skip it and the guide keeps to the solo route."])
 			-- Skip is the default answer: the accent link, the banner's main action.
 			local w = placeLink(banner.Jump, L["Skip it"], 0, -4)
