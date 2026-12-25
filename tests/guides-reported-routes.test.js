@@ -855,6 +855,7 @@ test("#2882's sweep: the elites players kill in one spot have that spot", { skip
 		263615: [2548, 59.5, 29.0], // Krek the Noxious
 		272116: [1438, 51.4, 44.8], // Xethorr the Wicked
 		271458: [1437, 60.9, 22.0], // Neru
+		271460: [1437, 51.5, 17.2], // Modr
 		271462: [1437, 67.6, 71.2], // Golm
 		271338: [1437, 77.4, 47.1], // Ados
 		259897: [1421, 49.7, 87.9], // Old Fire-Eye

@@ -4004,6 +4004,32 @@
 		],
 		"note": "Ados (npc 271338), an elite, is where players kill it: 77.4,47.1 (Wetlands, map 1437). The merged data listed 37 points around it, up to 4.9 away, so the arrow and the map could lead off from it (#2882's sweep: elites whose kill spots cluster while the data's points spread; camps of several spawns and elites that walk a path were left as they are)."
 	},
+	"271460": {
+		"set": {
+			"spawns": {
+				"1437": {
+					"f": "l",
+					"pts": [
+						[
+							51.5,
+							17.2
+						]
+					]
+				}
+			}
+		},
+		"source": [
+			{
+				"kind": "recording",
+				"ref": "player recordings for quest 98310 (Gleaning our Future, objective 2 Heart of Modr): 40 players, 39 counted, trusted location 51.51,17.18 on Wetlands (map 1437); 33 voters for item 280396 across 37 windows"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#7137 (RadHaz): Modr sits at one stationary spawn (51, 18) and does not move, while spawn data lists 24 spread points across northern Dun Modr"
+			}
+		],
+		"note": "Modr (npc 271460), an elite for Gleaning our Future (98310), sits at 51.5,17.2 (Wetlands, map 1437). The spawn data listed 24 spread points across Dun Modr, leading the arrow and map astray (#7137; missed in #2882's sweep alongside Neru, Golm and Ados)."
+	},
 	"259897": {
 		"set": {
 			"spawns": {

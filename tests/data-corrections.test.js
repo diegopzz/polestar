@@ -1705,3 +1705,7 @@ test('End of the Dark Horde (84377) hands in only to Master Mathias Shaw (332) (
 	assert.equal(set.races, 4294967373);
 	assert.deepEqual(set.end, { npc: [332], object: [] });
 });
+
+test('Modr (271460) sits at one Wetlands spot for Gleaning our Future (#7137)', () => {
+	assert.deepEqual(corrections.npcs[271460]?.set?.spawns, { 1437: { f: 'l', pts: [[51.5, 17.2]] } });
+});
