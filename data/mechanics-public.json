@@ -2,6 +2,40 @@
 	"_about": "Polestar's public quest mechanics: how a quest is done beyond its objectives, in our own words, ids and positions. `forge data build --kb` merges it over the private mechanics layers by their rules, into data/forever/mechanics.json. quests: { \"<quest id>\": { kinds, params, steps, note } }. kinds: [{ kind, confidence }]: kind is one of escort, timed, summon-by-item, use-item-at-place, use-item-on-mob, object-click, vendor-buy, crafted, event-start, group/elite, item-from-other-quest, multi-step-in-one-objective, delayed-offer, other; confidence high, medium (default) or low. A kind gains the source `public`; it drives the route when it is high or another source agrees with it; a kind the server data refutes is not added. params: [{ kind, ... }]: the kind's parameters (for example delayed-offer: after, npc, sec, enter (the instance map id whose first visit opens the offer; the Codex carries it as the quest's `enterFirst`); summon-by-item: item, npc); they join a kind some layer keeps, replacing the row with the same kind and item. steps: [{ n, action, target, raises, item, count, place, fact, confidence }]: step n replaces the step with that n or is added; raises is { type, id } with type `npc`, on a step whose target is an NPC: the creature that rises where the target dies (a Darrowshire Spirit from each ghoul and flayer), which the quest database ties to the objective that asks for it, so the target is marked as the one to look for; place is { map, x, y, f } (uiMapID, map percent, f `e` for the Classic frame). note: where each fact comes from (an in-game check, a recording, a player report with its issue number, the game's data). Check an edit with `forge data check-corrections`. See docs/forge/data.md, Changing the data. Hand-checked mechanics fixes, applied over every layer and always driving the route, live in forever-db/corrections/mechanics.json.",
 	"schema": 1,
 	"quests": {
+		"4726": {
+			"kinds": [
+				{
+					"kind": "use-item-on-mob",
+					"confidence": "high"
+				}
+			],
+			"params": [
+				{
+					"kind": "use-item-on-mob",
+					"item": 12284,
+					"npcs": [
+						7047,
+						7048
+					]
+				}
+			],
+			"steps": [
+				{
+					"n": 1,
+					"action": "use-item",
+					"target": {
+						"type": "npc",
+						"id": 7047
+					},
+					"item": {
+						"id": 12284
+					},
+					"fact": "Use Tinkee Steamboil's Draco-Incarcinatrix 900 on a Black Broodling or Scalding Broodling near death, then loot the Broodling Essence it leaves; Flamescale Broodlings of the western Burning Steppes do not work.",
+					"confidence": "high"
+				}
+			],
+			"note": "Broodling Essence (4726): the device works on Black Broodlings (7047) and Scalding Broodlings (7048), not Flamescale Broodlings (7049); Steamwheedle Cartel reputation guide and player report #7353 (78.71,29.46 live beside Scalding spawns)."
+		},
 		"8746": {
 			"steps": [
 				{

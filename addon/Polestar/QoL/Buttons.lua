@@ -1936,7 +1936,8 @@ end
 -- A creature to use a quest item on before looting an object. Keep these
 -- separate from droppers so they never affect farming or loot estimates.
 TL.collectTargets = {
-	[4726] = { item = 12283, npc = 7047, name = "Black Broodling" }, -- Draco-Incarcinatrix (#6172)
+	-- Draco-Incarcinatrix (#6172, #7353): Black and Scalding Broodlings, not Flamescale.
+	[4726] = { item = 12283, npcs = { 7047, 7048 }, name = "Black Broodling" },
 }
 
 -- Dungeon Set 2 banners and braziers list summoning triggers as sources.
@@ -1993,7 +1994,11 @@ local function addGoalNames(gv, rg, qdb)
 	TL.item = (N and N.Item and N.Item(gv.item or rg.item)) or gv.itemName or rg.itemName
 	local target = TL.collectTargets[gv.quest or rg.quest]
 	if target and target.item == (gv.item or rg.item) then
-		addName((N and N.Npc(target.npc)) or target.name, target.npc)
+		local ids = target.npcs or { target.npc }
+		for i = 1, #ids do
+			local id = ids[i]
+			addName((N and N.Npc(id)) or target.name, id)
+		end
 		return
 	end
 	-- The mobs the arrow leads to come first: the farm spot the engine

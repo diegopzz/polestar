@@ -822,5 +822,5 @@ test('Broodling Essence targets the creature before the turn-in, without treatin
 		collect.status, collect.quest = "active", nil
 		targets()
 	`);
-	assert.deepEqual(rows, [['Broodling (localized)'], ['Black Broodling'], ['Tinkee Steamboil'], ['Tinkee Steamboil']]);
+	assert.deepEqual(rows, [['Broodling (localized)', 'Black Broodling'], ['Black Broodling', 'Black Broodling'], ['Tinkee Steamboil'], ['Tinkee Steamboil']]);
 });
