@@ -1635,6 +1635,15 @@ test('Alliance 01b-riverglades: Farmer Elbrim (What We Lost) comes before Claire
 	assert.ok(elbrim < claire && claire < fuzzle, `Farmer Elbrim (${elbrim}) -> Claire's cave (${claire}) -> Fuzzle (${fuzzle})`);
 });
 
+// #7327: a third trip into Claire's cave for Cut Off the Heads' accept alone.
+test('Riverglades (#7327): guide-fixes moves accept 95562 to Claire\'s cave hand-in step', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.issue === 7327 && f.at && f.at.quest === 95562 && f.at.goal === 'accept');
+	assert.ok(fix && fix.follows, 'follows record for Cut Off the Heads');
+	assert.equal(fix.follows.quest, 95643);
+	assert.equal(fix.follows.goal, 'turnin');
+});
+
 // #7012: The Ashen workstations (quest 95316, The Experimental Method) previously listed four bare goto lines before
 // a single Slimy Pinecone (273323) use at the first workstation, forcing players to revisit every workstation. Each
 // workstation now has its own step prompting Slimy Pinecone at that workstation's coordinates, with the first three
