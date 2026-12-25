@@ -26398,6 +26398,24 @@
 				}
 			],
 			"issue": 7078
+		},
+		{
+			"id": "7331-epl-orgrimmar-valormok-after-thunder-bluff",
+			"faction": "Horde",
+			"at": {
+				"guide": "forever/horde/50-60/05-eastern-plaguelands",
+				"goal": "fly",
+				"fly": "Valormok"
+			},
+			"when": "!onquest 4987,!available 1000,!onquest 1000",
+			"note": "Drasi's report (#7331, Orc Warlock 57): after a Thunder Bluff hop for Mulgris's branch and The New Frontier, the guide flew Orgrimmar to Valormok before Bluff Runner Windstrider's accept (1000), so the player was sent back to Thunder Bluff. The early Orgrimmar flight and the Thunder Bluff outbound flight now show only when none of 4987 or The New Frontier's chain are still open.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#7331: reporter at Valormok on step Bluff Runner Windstrider while the arrow pointed to npc 10881 in Thunder Bluff (6522 yd)"
+				}
+			],
+			"issue": 7331
 		}
 	]
 }
