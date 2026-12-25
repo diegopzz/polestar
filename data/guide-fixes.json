@@ -25723,15 +25723,34 @@
 				"objective": 1
 			},
 			"faction": "Horde",
-			"tip": "Careful: Volchan roams the eastern hills. Let him pass and pull broodlings away from the elite Black Dragonspawn and Black Drake.",
-			"note": "Use the full spawn area. Warn about nearby enemies without limiting the hunt to two stops.",
+			"tip": "Bring each Black or Scalding Broodling low before capturing its essence with Tinkee's device. The device does not work on Flamescale Broodlings of the western Burning Steppes.",
+			"goalNote": "Careful: Volchan roams the eastern hills. Let him pass and pull broodlings away from the elite Black Dragonspawn and Black Drake.",
+			"note": "Use the full spawn area for Black (7047) and Scalding (7048) Broodlings (#7353). Warn about nearby enemies without limiting the hunt to two stops.",
 			"source": [
 				{
 					"kind": "client",
-					"ref": "14 Black Broodling spawns (7047) in the Burning Steppes."
+					"ref": "14 Black Broodling spawns (7047) and 16 Scalding Broodling spawns (7048) in the Burning Steppes (forever-db spawn.jsonl)"
 				}
 			],
 			"issue": 7041
+		},
+		{
+			"id": "7353-broodling-scalding-sources",
+			"at": {
+				"quest": 4726,
+				"goal": "objective",
+				"objective": 1
+			},
+			"faction": "Alliance",
+			"tip": "Use the Draco-Incarcinatrix 900 on a Black or Scalding Broodling on the slopes east of Flame Crest just before it dies, then loot the essence it leaves. The device does not work on Flamescale Broodlings of the western Burning Steppes.",
+			"note": "Player report #7353: target lists and While you're here named only Black Broodlings while Scalding Broodlings beside Flame Crest also work; mechanics-public and collectTargets now name both (7047, 7048).",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever/reputation/steamwheedle-cartel.guide tip; spawn.jsonl 7047 and 7048 in map 1428"
+				}
+			],
+			"issue": 7353
 		},
 		{
 			"id": "7043-burning-steppes",
