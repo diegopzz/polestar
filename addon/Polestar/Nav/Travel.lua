@@ -3727,9 +3727,28 @@ local function plan(target, held)
 	-- and the entrance does not (Rut'theran Village under Teldrassil, #568).
 	-- Off that ground (the measure taken again finds no walk) it counts again.
 	local skip = skipped
+	-- A flight master left behind for this target stays out until the player is back at it (#4227, #1890). When the
+	-- player and the target stand on the same zone map, on-map flight masters count again: Stratholme pick-up turned
+	-- in Of Lost Honor in Eastern Plaguelands after a taxi away from Light's Hope sent the route to Aerie Peak (#6257).
+	if skipFor == target and skip.behind and target.map then
+		local pmap = playerMap()
+		if pmap and pmap == target.map then
+			local behind = {}
+			local changed = false
+			for id, v in pairs(skip.behind) do
+				local node = taxi[id]
+				if node and node.map == pmap then changed = true
+				else behind[id] = v end
+			end
+			if changed then
+				skip = { hearth = skip.hearth, spells = skip.spells, transports = skip.transports,
+					boardings = skip.boardings, taxi = skip.taxi, behind = behind, cross = skip.cross }
+			end
+		end
+	end
 	if noWalkFor == target and next(noWalk) and walkCost and type(walkCost(pc, px, py, true, pz)) == "number" then
-		skip = { hearth = skipped.hearth, spells = skipped.spells, transports = {}, boardings = skipped.boardings,
-			taxi = skipped.taxi, behind = skipped.behind, cross = skipped.cross }
+		skip = { hearth = skip.hearth, spells = skip.spells, transports = {}, boardings = skip.boardings,
+			taxi = skip.taxi, behind = skip.behind, cross = skip.cross }
 		for t in pairs(skipped.transports) do skip.transports[t] = true end
 		for t in pairs(noWalk) do skip.transports[t] = true end
 	end

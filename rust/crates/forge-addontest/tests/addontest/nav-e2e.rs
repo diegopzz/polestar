@@ -7157,3 +7157,90 @@ fn travel_6805_thalanaar_is_reached_without_the_northern_detour() {
 	assert_eq!(out["to"], 32);
 	assert!(out["seconds"].as_f64().unwrap() < 20.0, "short walk to the flight master: {out}");
 }
+
+/// #6257 (Kamioo): Stratholme pick-up step, turn in *Of Lost Honor* (5845) to Tirion Fordring (Eastern Plaguelands
+/// 5.00,35.50 live) while standing in the same zone (20.17,52.94). The travel line sent the player to Aerie Peak and
+/// walked Western Plaguelands (uiMap 1422) instead of staying in Eastern Plaguelands or flying from Light's Hope.
+#[test]
+fn travel_6257_epl_turnin_to_tirion_stays_in_the_plaguelands_not_aerie_peak() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction = "Alliance"
+		w.setLevel(59)
+		Polestar.Set("nav.routeStyle", "balanced")
+		local known = {}
+		for _, id in ipairs({ 2, 4, 5, 6, 7, 8, 12, 14, 16, 19, 43, 45, 66, 67, 68, 71, 3276 }) do known[id] = true end
+		Polestar.CharState().flags.taxi = known
+		Polestar.CharState().flags.taxiSeen = { [0] = true }
+		w.moveTo(1423, 20.17, 52.94)
+		w.z = nil
+		N.SetTarget(1423, 5.00, 35.50, "Turn in “Of Lost Honor”", "l")
+		local T = N.travel
+		local function settle()
+			T.Replan()
+			for _ = 1, 400 do stub.advance(0.05); aim() end
+			local legs, ci = N.GetRoute()
+			local list, yards = {}, {}
+			for i = ci or 1, #(legs or {}) do
+				local leg = legs[i]
+				list[#list + 1] = leg.kind .. "|" .. tostring(leg.label or "")
+			end
+			local c, _, _ = C.GetPlayerWorldPosition()
+			for _, leg in ipairs(N.GetRouteGeometry().legs) do
+				if leg.kind == "walk" then
+					for i = 2, #leg.pts do
+						local ax, ay, bx, by = leg.pts[i - 1][2], leg.pts[i - 1][3], leg.pts[i][2], leg.pts[i][3]
+						local d = dist(ax, ay, bx, by)
+						local n = math.max(1, math.ceil(d / 20))
+						for k = 0, n - 1 do
+							local s = (k + 0.5) / n
+							local z = tostring(E.ZoneAt(c, ax + (bx - ax) * s, ay + (by - ay) * s) or 0)
+							yards[z] = (yards[z] or 0) + d / n
+						end
+					end
+				end
+			end
+			for z, y in pairs(yards) do yards[z] = floor(y + 0.5) end
+			return list, yards
+		end
+		local legs, yards = settle()
+		-- After a flight away from Light's Hope and back to the lake, as during a long pick-up run (#4227 class).
+		local lhc = N.GetTaxiNode(67)
+		place(1423, lhc.wx, lhc.wy)
+		N.SetTarget(1437, 4.5, 57.2, "Menethil Harbor", "l")
+		settle()
+		T.TakeOff()
+		local menethil = N.GetTaxiNode(7)
+		place(1437, menethil.wx, menethil.wy)
+		T.Landed()
+		w.moveTo(1423, 20.17, 52.94)
+		N.SetTarget(1423, 5.00, 35.50, "Turn in “Of Lost Honor”", "l")
+		local legsAfter, yardsAfter = settle()
+		emit({ legs = legs, yards = yards, afterFlight = legsAfter, yardsAfter = yardsAfter })"#,
+		true,
+	);
+	let bad = |legs: &Value| {
+		strs(legs)
+			.iter()
+			.any(|l| l.contains("Aerie Peak") || l.contains("The Hinterlands"))
+	};
+	assert!(
+		!bad(&out["legs"]),
+		"clean session: no Aerie Peak / Hinterlands leg: {}",
+		out["legs"]
+	);
+	assert!(
+		!bad(&out["afterFlight"]),
+		"after a taxi away from Light's Hope, still no Aerie Peak / Hinterlands: {}",
+		out["afterFlight"]
+	);
+	for key in ["yards", "yardsAfter"] {
+		assert_eq!(
+			out[key]["1425"].as_f64().unwrap_or(0.0),
+			0.0,
+			"no walk through The Hinterlands (1425) in {key}: {}",
+			out[key]
+		);
+	}
+}
