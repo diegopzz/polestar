@@ -795,6 +795,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			local G = ns.Gear
 			local parts = { string.format(L["Upgrade: %s"], n.link or "") }
 			local gain = n.pct and G and G.GainText and G.GainText(n.pct)
+			if not gain and n.empty then gain = L["Empty slot"] end
 			if gain then parts[#parts + 1] = gain end
 			local slot = G and G.SlotName and G.SlotName(n.slot)
 			if slot then parts[#parts + 1] = slot end

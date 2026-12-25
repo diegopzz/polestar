@@ -51,11 +51,19 @@ local function gear()
 	local G = ns.Gear
 	if not (G and G.IsUpgrade) then return nil end
 	if G.IsEnabled and not G.IsEnabled() then return nil end
+	if G.CanScore and not G.CanScore() then return nil end
 	return G
 end
 
 local function on()
 	return QoL.On("wearOffer") and gear() ~= nil
+end
+
+local function hasManualOffer()
+	for _, o in ipairs(offers) do
+		if o.manual then return true end
+	end
+	return false
 end
 
 local function declined(id)
@@ -98,7 +106,8 @@ end
 -- was not worn a moment ago is offered when it is an upgrade; offers that
 -- no longer hold are dropped.
 function Wear.Scan()
-	if not on() then
+	local auto = on()
+	if not auto and not (hasManualOffer() and gear() ~= nil) then
 		-- Off: forget the last look, so turning it on offers nothing that came meanwhile.
 		counts = nil
 		wipe(waiting)
@@ -106,9 +115,13 @@ function Wear.Scan()
 		announce()
 		return
 	end
+	if not auto then
+		counts = nil
+		wipe(waiting)
+	end
 	local now, nowLinks = wipe(spareCounts), wipe(spareLinks)
 	local stillUnlinked = wipe(spareUnlinked)
-	local checkLogin = next(unlinked) ~= nil
+	local checkLogin = auto and next(unlinked) ~= nil
 	wipe(arrivals)
 	wipe(waiting)
 	for bag = 0, Client.NumBags() do
@@ -117,37 +130,39 @@ function Wear.Scan()
 			local id = info and info.itemID
 			if id then
 				local n, link = info.stackCount or 1, info.hyperlink
-				now[id] = (now[id] or 0) + n
+				if auto then now[id] = (now[id] or 0) + n end
 				-- Only follow a missing login link while the same item ID stays
 				-- in that slot. An explicit bag review starts with empty counts.
 				local key = (checkLogin or not link) and (bag .. ":" .. slot)
 				local baseline = checkLogin and unlinked[key] == id and counts and counts[id]
 				if link then
 					nowLinks[link] = (nowLinks[link] or 0) + n
-					if not baseline and nowLinks[link] > (links[link] or 0) then arrivals[link] = id end
-				elseif not counts or baseline then
+					if auto and not baseline and nowLinks[link] > (links[link] or 0) then arrivals[link] = id end
+				elseif auto and (not counts or baseline) then
 					stillUnlinked[key] = id
-				else
+				elseif auto then
 					waiting[id] = (waiting[id] or 0) + n
 				end
 			end
 		end
 	end
-	local before = counts
-	unlinked, spareUnlinked = stillUnlinked, unlinked
-	-- Count the login baseline even without links. For a new arrival only,
-	-- leave the increase outstanding until we have a link to score.
-	for id, missing in pairs(waiting) do
-		if before and now[id] > (before[id] or 0) and not worn[id] then
-			now[id] = math.max(before[id] or 0, now[id] - missing)
-		else
-			waiting[id] = nil
+	local before = auto and counts or nil
+	if auto then
+		unlinked, spareUnlinked = stillUnlinked, unlinked
+		-- Count the login baseline even without links. For a new arrival only,
+		-- leave the increase outstanding until we have a link to score.
+		for id, missing in pairs(waiting) do
+			if before and now[id] > (before[id] or 0) and not worn[id] then
+				now[id] = math.max(before[id] or 0, now[id] - missing)
+			else
+				waiting[id] = nil
+			end
 		end
+		spareCounts, counts = before or {}, now
 	end
-	spareCounts, spareLinks = before or {}, links
-	counts, links = now, nowLinks
+	spareLinks, links = links, nowLinks
 	local G = gear()
-	if before and G then
+	if auto and before and G then
 		for link, id in pairs(arrivals) do
 			if now[id] > (before[id] or 0) and not worn[id] and equippable(id) then
 				local dup = false
@@ -160,10 +175,10 @@ function Wear.Scan()
 	end
 	local keep = {}
 	for _, o in ipairs(offers) do
-		if G and links[o.link] and not leftAlone(o.id) then
-			local slot, pct = placed(G, o.link)
+		if G and links[o.link] and (auto or o.manual) and not leftAlone(o.id) then
+			local slot, pct, empty = placed(G, o.link)
 			if slot then
-				o.slot, o.pct = slot, pct
+				o.slot, o.pct, o.empty = slot, pct, empty
 				keep[#keep + 1] = o
 			end
 		end
@@ -178,11 +193,54 @@ function Wear.Scan()
 end
 local scanSoon = QoL.Coalesce(Wear.Scan)
 
--- The offer the banner shows: { id, link, slot, pct } or nil.
+-- Inspect items already in the bags on demand (#6851) without changing the
+-- login/loot baseline used for automatic offers. -> number of newly added offers
+function Wear.Review()
+	local G = gear()
+	if not G then return 0 end
+	local nowWorn = {}
+	for slot = 1, SLOTS do
+		local id = Client.WornID(slot)
+		if id then nowWorn[id] = true end
+	end
+	local have = {}
+	for _, o in ipairs(offers) do have[o.link] = true end
+	local found = {}
+	for bag = 0, Client.NumBags() do
+		for slot = 1, Client.NumSlots(bag) do
+			local info = Client.SlotInfo(bag, slot)
+			local id = info and info.itemID
+			local link = info and info.hyperlink
+			if id and link and not have[link] and not nowWorn[id] and equippable(id) and not leftAlone(id) then
+				local eqSlot, pct, empty = placed(G, link)
+				if eqSlot then
+					have[link] = true
+					found[#found + 1] = { id = id, link = link, slot = eqSlot, pct = pct, empty = empty, manual = true }
+				end
+			end
+		end
+	end
+	if #found > 0 then
+		table.sort(found, function(a, b)
+			local ap = a.empty and math.huge or (a.pct or 0)
+			local bp = b.empty and math.huge or (b.pct or 0)
+			if ap ~= bp then return ap > bp end
+			if a.id ~= b.id then return a.id < b.id end
+			return a.link < b.link
+		end)
+		for _, o in ipairs(found) do offers[#offers + 1] = o end
+		shown = nil
+		announce()
+	end
+	return #found
+end
+
+-- The offer the banner shows: { id, link, slot, pct, empty } or nil.
 function Wear.Offer()
 	-- QoL.Secure keeps only the last request per key. Leave the next
 	-- item in the list until the first press runs after combat (#6847).
-	return on() and not QoL.HasQueued("wearOffer") and offers[1] or nil
+	local o = offers[1]
+	return o and (on() or (o.manual and gear() ~= nil)) and not QoL.HasQueued("wearOffer") and o or nil
 end
 
 -- Wear it: the offer goes on (once combat ends, if it has to wait).

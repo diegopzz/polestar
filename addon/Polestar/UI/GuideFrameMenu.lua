@@ -215,6 +215,16 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- Gear upgrades ahead on the route (UI/Upgrades.lua, #5076), while there are any.
 		local up = not lite and UI.Upgrades and UI.Upgrades.MenuItem()
 		if up then add(up) end
+		-- On-demand review of wearable upgrades already in the bags (#6851).
+		local G = ns.Gear
+		if not lite and G and G.IsEnabled and G.IsEnabled() and G.CanScore and G.CanScore()
+			and ns.QoL and ns.QoL.Wear and ns.QoL.Wear.Review then
+			add({ text = L["Review bag upgrades"], icon = "qol-upgrade", onClick = function()
+				if ns.QoL.Wear.Review() == 0 and not ns.QoL.Wear.Offer() then
+					ns.Notice(L["No wearable upgrades found in your bags."])
+				end
+			end })
+		end
 		group()
 		-- The few settings changed mid-play (UI/QuickSettings.lua), by the button, just before Settings.
 		if UI.QuickSettings and not inHeader("QuickSettings") then
