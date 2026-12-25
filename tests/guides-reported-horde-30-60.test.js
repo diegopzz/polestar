@@ -1576,6 +1576,17 @@ test('Eastern Plaguelands (Horde 55): Orgrimmar flies through Thunder Bluff to V
 });
 
 
+// #7331: the Orgrimmar -> Valormok flight ran before The New Frontier's accept in Thunder Bluff, so players flew back.
+test('Eastern Plaguelands (Horde 55): guide-fixes gates Valormok flights until Mulgris and The New Frontier are done (#7331)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.issue === 7331 && f.at && f.at.fly === 'Valormok');
+	assert.ok(fix, 'a guide-fixes record for the Valormok flights');
+	assert.equal(fix.at.guide, 'forever/horde/50-60/05-eastern-plaguelands');
+	assert.match(fix.when, /4987/);
+	assert.match(fix.when, /1000/);
+});
+
+
 // Since the Horde 30-40 re-order Desolace is entered at 33 from the Shimmering Flats (30-40/02-thousand-needles).
 test('Desolace (Horde 33): a Shaman flies from Freewind Post straight to Sun Rock Retreat, not back to Orgrimmar first (#1191)', { skip }, () => {
 	const list = goals('forever/horde/30-40/02-thousand-needles.guide').filter(forClass('SHAMAN'));
