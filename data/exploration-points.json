@@ -10,5 +10,18 @@
 	},
 	"1447": {
 		"5343": { "x": 66.12, "y": 9.07, "source": "#5758, Jagged Reef discovered at the reported position" }
+	},
+	"1422": {
+		"5282": {
+			"x": 69.7,
+			"y": 73.2,
+			"source": "#7223, Darrowmere Lake discovered at Caer Darrow / Scholomance entrance (map 1422 @69.7,73.2 live; overlay centre is in open water)"
+		},
+		"5291": {
+			"x": 81,
+			"y": 66,
+			"outsideHitRect": true,
+			"source": "#7223, Western Plaguelands Thondroril River at the southern crossing (map 1422 @81,66 live; overlay centre is on the northern river stretch)"
+		}
 	}
 }
