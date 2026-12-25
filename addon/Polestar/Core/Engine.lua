@@ -24087,7 +24087,9 @@ function Own.objectiveGoal(q, line, o, routeGuide)
 			count[sp.map] = (count[sp.map] or 0) + 1
 			if not best or count[sp.map] > count[best] then best = sp.map end
 		end
-		local map = count[here or 0] and here or best
+		-- One stray QuestDB cluster on the player's map must not beat the real farm zone (#7321).
+		local map = best
+		if here and count[here] and (not best or count[here] >= count[best]) then map = here end
 		-- QuestDB clusters have no floor. Only borrow one from a loaded
 		-- Codex record at the same point in the same coordinate frame.
 		local X = ns.Codex
