@@ -1705,3 +1705,9 @@ test('End of the Dark Horde (84377) hands in only to Master Mathias Shaw (332) (
 	assert.equal(set.races, 4294967373);
 	assert.deepEqual(set.end, { npc: [332], object: [] });
 });
+
+test('Barkskin Matriarch (244425) stands in Deadwood Den on Mount Hyjal, not on the surface above (#6741)', () => {
+	assert.deepEqual(corrections.npcs[244425]?.set?.spawns, {
+		2482: { f: 'l', pts: [[31.43, 58.65]] },
+	});
+});
