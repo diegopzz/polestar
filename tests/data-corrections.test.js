@@ -1705,3 +1705,7 @@ test('End of the Dark Horde (84377) hands in only to Master Mathias Shaw (332) (
 	assert.equal(set.races, 4294967373);
 	assert.deepEqual(set.end, { npc: [332], object: [] });
 });
+
+test('Abigail Lawson (278088) spawns in Stormwind Cathedral Square for Delivering Closure (#7357)', () => {
+	assert.deepEqual(corrections.npcs[278088].set.spawns, { 1453: { f: 'l', pts: [[50.16, 51.52]] } });
+});

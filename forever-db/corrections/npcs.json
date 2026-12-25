@@ -2306,21 +2306,17 @@
 	"278088": {
 		"set": {
 			"name": "Abigail Lawson",
-			"level": 10
-		},
-		"addSpawns": {
-			"1453": {
-				"f": "l",
-				"pts": [
-					[
-						50.17,
-						53.19
-					],
-					[
-						51.61,
-						55.43
+			"level": 10,
+			"spawns": {
+				"1453": {
+					"f": "l",
+					"pts": [
+						[
+							50.16,
+							51.52
+						]
 					]
-				]
+				}
 			}
 		},
 		"source": [
@@ -2331,9 +2327,13 @@
 			{
 				"kind": "recording",
 				"ref": "players' recordings to 2026-11-11: quest 94893's giver or ender"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#7357 (yesdog96, Night Elf Druid 45 in Stormwind): Delivering Closure (94893) hand-in to Abigail Lawson at 50.16,51.52 live in Cathedral Square, not ~50.89,54.31"
 			}
 		],
-		"note": "Abigail Lawson, an NPC of Forever's quest 94893 missing from the merged data."
+		"note": "Abigail Lawson (94893 Delivering Closure) waits in Stormwind Cathedral Square at 50.16,51.52 live (#7357). Merged spawns and the old addSpawns pair near 50.2,53-55 placed the turn-in pin about 50 yd north-east of where players hand in."
 	},
 	"257926": {
 		"addSpawns": {

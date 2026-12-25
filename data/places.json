@@ -6325,6 +6325,30 @@
 			"issue": 6979
 		},
 		{
+			"id": "7357-delivering-closure-abigail-lawson",
+			"faction": "Alliance",
+			"quest": 94893,
+			"objective": "ender",
+			"at": {
+				"map": 1453,
+				"x": 50.16,
+				"y": 51.52,
+				"frame": "live"
+			},
+			"note": "Delivering Closure (94893): Abigail Lawson stands in Stormwind Cathedral Square at 50.16,51.52 live. Merged end coords near 50.9,54.3 put the turn-in pin about 50 yd north-east of the NPC (#7357).",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#7357 (yesdog96, Night Elf Druid 45): right spot 50.16,51.52 live while the step showed @50.89,54.31"
+				},
+				{
+					"kind": "recording",
+					"ref": "players' recordings to 2026-11-11: quest 94893 hand-ins"
+				}
+			],
+			"issue": 7357
+		},
+		{
 			"id": "7078-sunnyglade-basement",
 			"quest": 97884,
 			"objective": 1,
