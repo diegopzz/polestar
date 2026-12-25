@@ -12,7 +12,7 @@ use crate::cost::{attr, tile_key, wrng_area, ADT_SIDE};
 use crate::prune::point_in_poly_2d;
 use crate::telemetry::MapTelemetry;
 use crate::wrng::{RawTile, WrngContinent};
-use forge_nav::grid::{cell_of, flag, gunzip, Grid, Tile, CELL, TILE_CELLS};
+use forge_nav::grid::{cell_centre, cell_of, flag, gunzip, Grid, Tile, CELL, TILE_CELLS};
 use forge_nav::legs::Nav;
 use forge_nav::pack::encode::encode_zones;
 use forge_nav::pack::layers::{read_layers, road_weights, AreaTable, Frames};
@@ -161,6 +161,112 @@ pub fn newest_area_table(root: &Path) -> Option<std::path::PathBuf> {
 		std::fs::read_dir(&wago).into_iter().flatten().filter_map(|e| e.ok()?.file_name().into_string().ok()).filter(|b| wago.join(b).join("AreaTable.csv").is_file()).collect();
 	builds.sort_by_key(|b| b.split('.').map(|p| p.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>());
 	builds.pop().map(|b| wago.join(b).join("AreaTable.csv"))
+}
+
+/// Look up a road-mask bit across any continent ADT covering world `(wx, wy)`.
+fn road_cell_at(road_map: &FxHashMap<(u32, u32), Vec<u8>>, wx: f64, wy: f64) -> Option<bool> {
+	let (mc, mr, mi, mj) = cell_of(wx, wy);
+	if mc < 0 || mr < 0 {
+		return None;
+	}
+	let rm = road_map.get(&(mc as u32, mr as u32))?;
+	Some(rm[(mj as usize) * TILE_CELLS + (mi as usize)] != 0)
+}
+
+/// Test whether a dry outdoor `BODEN` polygon carries a road ribbon.
+///
+/// Recast ground polygons can be 15-40 yd wide while roads are narrow 2-4 cell
+/// (~4-8 yd) ribbons, so sampling only the centroid and vertex midpoints drops
+/// large polygons crossed by a road. Rasterize the road-mask grid inside the
+/// polygon across any overlapping ADTs, and fall back to centroid and vertex
+/// midpoints for slivers between cell centres.
+pub(crate) fn poly_on_road(t: &RawTile, orig_wx: f64, orig_wy: f64, pi: usize, c: [f64; 3], bounds: (f64, f64, f64, f64), road_map: &FxHashMap<(u32, u32), Vec<u8>>) -> bool {
+	if road_map.is_empty() {
+		return false;
+	}
+	let (x0, x1, y0, y1) = bounds;
+	let (c0, r0, i0, j0) = cell_of(x1, y1);
+	let (c1, r1, i1, j1) = cell_of(x0, y0);
+	let gi0 = c0 * TILE_CELLS as i64 + i0;
+	let gi1 = c1 * TILE_CELLS as i64 + i1;
+	let gj0 = r0 * TILE_CELLS as i64 + j0;
+	let gj1 = r1 * TILE_CELLS as i64 + j1;
+	let (gi_min, gi_max) = (gi0.min(gi1), gi0.max(gi1));
+	let (gj_min, gj_max) = (gj0.min(gj1), gj0.max(gj1));
+
+	let adt_c0 = gi_min.div_euclid(TILE_CELLS as i64);
+	let adt_c1 = gi_max.div_euclid(TILE_CELLS as i64);
+	let adt_r0 = gj_min.div_euclid(TILE_CELLS as i64);
+	let adt_r1 = gj_max.div_euclid(TILE_CELLS as i64);
+	let mut any_adt = false;
+	for ar in adt_r0..=adt_r1 {
+		if ar < 0 {
+			continue;
+		}
+		for ac in adt_c0..=adt_c1 {
+			if ac >= 0 && road_map.contains_key(&(ac as u32, ar as u32)) {
+				any_adt = true;
+				break;
+			}
+		}
+		if any_adt {
+			break;
+		}
+	}
+	if !any_adt {
+		return false;
+	}
+
+	let centroid_hit = road_cell_at(road_map, c[0], c[1]).unwrap_or(false);
+	let mut hits = 0usize;
+	let mut total = 0usize;
+	for gj in gj_min..=gj_max {
+		let mr = gj.div_euclid(TILE_CELLS as i64);
+		if mr < 0 {
+			continue;
+		}
+		let mj = gj - mr * TILE_CELLS as i64;
+		for gi in gi_min..=gi_max {
+			let mc = gi.div_euclid(TILE_CELLS as i64);
+			if mc < 0 {
+				continue;
+			}
+			let mi = gi - mc * TILE_CELLS as i64;
+			let (cx, cy) = cell_centre(mc, mr, mi, mj);
+			if !point_in_poly_2d(t, orig_wx, orig_wy, pi, cx, cy) {
+				continue;
+			}
+			total += 1;
+			if let Some(rm) = road_map.get(&(mc as u32, mr as u32)) {
+				if rm[(mj as usize) * TILE_CELLS + (mi as usize)] != 0 {
+					hits += 1;
+				}
+			}
+		}
+	}
+
+	if total == 0 {
+		if road_cell_at(road_map, c[0], c[1]).is_some() {
+			total += 1;
+			if centroid_hit {
+				hits += 1;
+			}
+		}
+		for &vi in &t.polys[pi].verts {
+			let vw = t.vert_world(orig_wx, orig_wy, vi);
+			let mx = 0.5 * (c[0] + vw[0]);
+			let my = 0.5 * (c[1] + vw[1]);
+			if let Some(on_road) = road_cell_at(road_map, mx, my) {
+				total += 1;
+				if on_road {
+					hits += 1;
+				}
+			}
+		}
+		return total > 0 && (hits * 2 >= total || (centroid_hit && hits * 3 >= total));
+	}
+
+	(centroid_hit && (hits >= 2 || total <= 6)) || hits * 3 >= total || (hits >= 4 && hits * 5 >= total) || hits >= 6
 }
 
 /// Apply all clean Polestar overlays onto `mesh` in parallel across ADTs.
@@ -373,7 +479,6 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 				}
 			}
 
-			let rmask = road_map.get(&(col, row));
 			let local_hubs = adt_hubs.get(&(col, row));
 			let mut tile_updates = Vec::new();
 
@@ -485,36 +590,12 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 						let is_city_wmo = is_city && (is_indoor || (is_wmo && wmo_area != 0));
 
 						// 3. Road bitmask test on dry outdoor ground polygons.
-						let mut is_road = false;
-						if p.area == wrng_area::BODEN && !is_indoor && !is_city_wmo {
-							if let Some(rm) = rmask {
-								let mut hits = 0usize;
-								let mut total = 0usize;
-								let mut centroid_hit = false;
-								if in_this_adt {
-									total += 1;
-									if rm[(cj as usize) * TILE_CELLS + (ci as usize)] != 0 {
-										hits += 1;
-										centroid_hit = true;
-									}
-								}
-								for &vi in &p.verts {
-									let vw = t.vert_world(orig_wx, orig_wy, vi);
-									let mx = 0.5 * (c[0] + vw[0]);
-									let my = 0.5 * (c[1] + vw[1]);
-									let (mc, mr, mi, mj) = cell_of(mx, my);
-									if mc == col as i64 && mr == row as i64 && (0..256).contains(&mi) && (0..256).contains(&mj) {
-										total += 1;
-										if rm[(mj as usize) * TILE_CELLS + (mi as usize)] != 0 {
-											hits += 1;
-										}
-									}
-								}
-								if total > 0 && (hits * 2 >= total || (centroid_hit && hits * 3 >= total)) {
-									is_road = true;
-								}
-							}
-						}
+						let is_road = if p.area == wrng_area::BODEN && !is_indoor && !is_city_wmo {
+							let (_, x0, x1, y0, y1) = poly_bounds[pi];
+							poly_on_road(t, orig_wx, orig_wy, pi, c, (x0, x1, y0, y1), &road_map)
+						} else {
+							false
+						};
 
 						// 4. Base class precedence matching Costs.lua.
 						let base = if p.area == wrng_area::WASSER {
@@ -733,4 +814,87 @@ pub fn refresh_city_covered_from_mesh(mesh: &mut WrngContinent) {
 			}
 		}
 	});
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use crate::wrng::{RawPoly, VoxelVert};
+
+	fn make_rect_tile(x0: f64, x1: f64, y0: f64, y1: f64) -> (RawTile, (f64, f64, f64, f64)) {
+		let base = 30.0 * ADT_SIDE;
+		let to_v = |wx: f64, wy: f64| VoxelVert { gx: ((wy - base) / crate::cost::VOXEL).round() as u8, gz: ((wx - base) / crate::cost::VOXEL).round() as u8, gy: 0 };
+		let verts = vec![to_v(x0, y0), to_v(x0, y1), to_v(x1, y1), to_v(x1, y0)];
+		let polys = vec![RawPoly { raw_idx: 0, verts: vec![0, 1, 2, 3], area: wrng_area::BODEN, attr: attr::NORMAL, wmo_area: 0, ext_links: Vec::new() }];
+		let tile = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, verts, polys, has_offmesh: false };
+		let mut bx0 = f64::INFINITY;
+		let mut bx1 = f64::NEG_INFINITY;
+		let mut by0 = f64::INFINITY;
+		let mut by1 = f64::NEG_INFINITY;
+		for vi in 0..4u16 {
+			let w = tile.vert_world(base, base, vi);
+			bx0 = bx0.min(w[0]);
+			bx1 = bx1.max(w[0]);
+			by0 = by0.min(w[1]);
+			by1 = by1.max(w[1]);
+		}
+		(tile, (bx0, bx1, by0, by1))
+	}
+
+	fn paint_road_cell(road_map: &mut FxHashMap<(u32, u32), Vec<u8>>, wx: f64, wy: f64) {
+		let (mc, mr, mi, mj) = cell_of(wx, wy);
+		let buf = road_map.entry((mc as u32, mr as u32)).or_insert_with(|| vec![0u8; TILE_CELLS * TILE_CELLS]);
+		buf[(mj as usize) * TILE_CELLS + (mi as usize)] = 1;
+	}
+
+	#[test]
+	fn large_flat_poly_crossed_by_narrow_road_is_marked_road() {
+		// 32 x 32 yd polygon inside one micro-tile, crossed off-centre by a 2-cell (~4.2 yd) road ribbon.
+		// Centroid + vertex-midpoint sampling missed both off-centre crossings and narrow ribbons on wide polys.
+		let base = 30.0 * ADT_SIDE;
+		let (tile, bounds) = make_rect_tile(base + 4.0, base + 36.0, base + 4.0, base + 36.0);
+		let c = tile.poly_centroid(base, base, 0);
+		let mut road_map = FxHashMap::default();
+		let mut wx = base + 5.0;
+		while wx < base + 35.0 {
+			paint_road_cell(&mut road_map, wx, base + 10.0);
+			paint_road_cell(&mut road_map, wx, base + 10.0 + CELL);
+			wx += CELL * 0.5;
+		}
+		assert!(poly_on_road(&tile, base, base, 0, c, bounds, &road_map), "wide polygon crossed by a 2-cell road ribbon must be marked ROAD");
+	}
+
+	#[test]
+	fn meadow_poly_merely_grazed_at_a_corner_stays_normal() {
+		let base = 30.0 * ADT_SIDE;
+		let (tile, bounds) = make_rect_tile(base + 4.0, base + 36.0, base + 4.0, base + 36.0);
+		let c = tile.poly_centroid(base, base, 0);
+		let mut road_map = FxHashMap::default();
+		// Paint just two corner cells inside the polygon.
+		paint_road_cell(&mut road_map, base + 5.5, base + 5.5);
+		paint_road_cell(&mut road_map, base + 5.5 + CELL, base + 5.5);
+		assert!(!poly_on_road(&tile, base, base, 0, c, bounds, &road_map), "off-road meadow polygon touching only 2 corner cells must stay NORMAL");
+	}
+
+	#[test]
+	fn road_poly_crossing_adt_boundary_reads_adjacent_adt_road_mask() {
+		// cell_of uses (32 * ADT_SIDE - w) / CELL, so ADT boundaries lie at multiples of ADT_SIDE.
+		let seam = 2.0 * ADT_SIDE;
+		let mut road_map = FxHashMap::default();
+		let mut wx = seam - 16.0;
+		while wx < seam - 2.0 {
+			paint_road_cell(&mut road_map, wx, seam + 8.0);
+			paint_road_cell(&mut road_map, wx, seam + 8.0 + CELL);
+			wx += CELL * 0.5;
+		}
+		let orig_wx = seam - 20.0;
+		let orig_wy = seam - 4.0;
+		let to_v = |wx: f64, wy: f64| VoxelVert { gx: ((wy - orig_wy) / crate::cost::VOXEL).round() as u8, gz: ((wx - orig_wx) / crate::cost::VOXEL).round() as u8, gy: 0 };
+		let verts = vec![to_v(seam - 18.0, seam - 2.0), to_v(seam - 18.0, seam + 20.0), to_v(seam + 2.0, seam + 20.0), to_v(seam + 2.0, seam - 2.0)];
+		let polys = vec![RawPoly { raw_idx: 0, verts: vec![0, 1, 2, 3], area: wrng_area::BODEN, attr: attr::NORMAL, wmo_area: 0, ext_links: Vec::new() }];
+		let tile = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, verts, polys, has_offmesh: false };
+		let bounds = (seam - 18.0, seam + 2.0, seam - 2.0, seam + 20.0);
+		let c = tile.poly_centroid(orig_wx, orig_wy, 0);
+		assert!(poly_on_road(&tile, orig_wx, orig_wy, 0, c, bounds, &road_map), "cross-ADT road polygon must sample neighbor ADT road bits");
+	}
 }
