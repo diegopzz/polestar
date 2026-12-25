@@ -1474,6 +1474,7 @@ step Choose your specialisation
   spec 9787 npc 11178 only Horde either -- Weapon recipes, then a master
   task "Not now" either
   note "Final once you finish its quest. Unlearning Blacksmithing resets it."
+  tip only Horde {npc:11176} asks whether you want armorsmith or weaponsmith before {npc:11177} or {npc:11178} offers the art quests.
 
 step Reach level 40
   when spec 9788

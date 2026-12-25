@@ -796,6 +796,7 @@ test('class quests the data left open are locked to their class, and Magma or La
 	assert.ok('classes' in lava && lava.classes === null, 'Magma or Lava?: no class limit');
 	assert.ok('races' in lava && lava.races === null, 'Magma or Lava?: no race limit');
 	assert.deepEqual(lava.end, { npc: [5497, 7825], object: [] }, 'its enders stay');
+	assert.ok(corrections.quests[5301]?.set?.classes === null, 'The Art of the Armorsmith (5301): no class limit (#7350)');
 });
 
 // #1490: The Great Outdoors' corrections gave it The Adventurer as its prerequisite, but the quest data also names The
