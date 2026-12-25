@@ -8626,6 +8626,7 @@ end
 -- second later (Own.recheckLater), and the view's follow (`look`) never
 -- stores one.
 local function latchPassed(from, to, look)
+	if not guide or not guide.steps then return false end
 	local steps = guide.steps
 	local stored = false
 	for s = from, to do
@@ -8697,6 +8698,7 @@ function Own.atLapOrigin(origin, c, x, y)
 end
 
 function Own.beginReplay(range)
+	if not guide or not guide.steps then return end
 	latchPassed(math.max(passedUpTo + 1, range.first), range.last)
 	if range.mode == "reset" then
 		Own.resetReplayMarks(range)
@@ -15632,7 +15634,7 @@ function Engine.AutomaticStepChange() return Own.automaticMove == true end
 -- Evaluate the loaded tab. Only the active tab announces step and waypoint
 -- changes; background tabs keep their state for GetTabs and automation.
 local function evaluateLoaded(active, automatic, syncTarget)
-	if not guide then
+	if not guide or not guide.steps then
 		current, computed, pin = nil, nil, nil
 		if active and waypoint ~= nil then
 			waypoint = nil
