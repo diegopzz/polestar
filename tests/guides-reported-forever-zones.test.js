@@ -969,6 +969,18 @@ test('forever/horde/40-50/01b-riverglades.guide: the Rog\'mar Scouts step names 
 });
 
 
+// #7266 (IStoleYoBike, 0.5.1): Wildplains Prized Lion Hide pins sat north of trusted recording hubs; the fix is in
+// data/places.json and lands in the generated guides on the next forge build (#1415-style: pin the record here).
+test('#7266: Riverglades lion hide places anchor Hunter\'s Quiver and Fur Trade on recording hubs', () => {
+	const horde = PLACES().find((p) => p.id === '7266-riverglades-hunters-quiver-lions');
+	const alliance = PLACES().find((p) => p.id === '7266-riverglades-fur-trade-lions');
+	assert.ok(horde && horde.quest === 96109 && horde.objective === 1 && horde.faction === 'Horde');
+	assert.ok(horde.at.map === 2548 && Math.hypot(horde.at.x - 59.63, horde.at.y - 53.44) <= 0.01);
+	assert.ok(alliance && alliance.quest === 94925 && alliance.objective === 1 && alliance.faction === 'Alliance');
+	assert.ok(alliance.at.map === 2548 && Math.hypot(alliance.at.x - 59.36, alliance.at.y - 53.84) <= 0.01);
+});
+
+
 // #3078 (PeptoBismo, 0.4.1.1): Fuzzle offers Biting the Hand from his cage (47.2,51.2), not from the middle of Sunnyglade
 // where the arrow and the tip sent players.
 for (const guide of ['forever/alliance/40-50/01b-riverglades.guide', 'forever/horde/40-50/01b-riverglades.guide']) {
@@ -1668,4 +1680,16 @@ test('Mount Hyjal (#7012): each Ashen workstation prompts Slimy Pinecone at its 
 			assert.ok(step.goals.some((g) => g.verb === 'complete' && g.quest === 95316), `${name}: finishes with complete 95316`);
 		}
 	}
+});
+
+// #7230: From Powderfuse Port (78.8,54.0), Captain Bentcoin (91.26,39.72) lies east of the Sweetberry
+// ridge (78.9,37.3) and Twilight Hollow (76.59,26.77). Hand in Smuggler's Special (95293) to Captain
+// Bentcoin first, then pick Sweetberries (94734.1) on the ridge west toward Rotflesh Mushrooms.
+test('Horde 01b-riverglades (#7230): hand in Smuggler\'s Special at Captain Bentcoin before picking Sweetberries', () => {
+	const { overrides } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-fixes.json'), 'utf8'));
+	const pair = overrides.pairs.find(
+		(p) => p.faction === 'Horde' && p.a[0] === 'turnin' && p.a[1] === 95293 && p.b[0] === 'task' && p.b[1] === 94734,
+	);
+	assert.ok(pair, 'data/route-fixes.json overrides.pairs orders turnin 95293 before task 94734 for Horde');
+	assert.equal(pair.source, '#7230');
 });

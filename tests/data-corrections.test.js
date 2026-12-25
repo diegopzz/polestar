@@ -683,6 +683,13 @@ test('dungeon quests started or handed in inside the dungeon name the NPC there,
 	assert.deepEqual(q(98824).objectives, [{ type: 'item', id: 287959, count: 1, text: 'Titan Relic' }], "Prehistoric Prism: the relic Whelgar hands over, not Lost Relic Carry's");
 });
 
+test('The Goblin Trader (93976) is offered by Kreza Darkthorn after Borrowed Blades (#7160)', () => {
+	const set = corrections.quests[93976].set;
+	assert.deepEqual(set.start.npc, [256657], "Kreza Darkthorn at Rog'mar");
+	assert.deepEqual(set.end.npc, [255897], 'Friz Frazzlespark at Powderfuse Port');
+	assert.deepEqual(blockingPrereqs({ id: 93976, start: set.start, ...set }), { all: [], any: [93788] });
+});
+
 test('Dalaran Patrols waits for both Prison Break In and Key to the City, Shrewd Negotiations for Heart of Disruption (#1837)', () => {
 	const blocks = (id) => blockingPrereqs({ id, start: { npc: [2410] }, ...corrections.quests[id].set });
 	assert.deepEqual(blocks(545), { all: [544, 93680], any: [] }, 'Magus Wordeen Voidglare: Dalaran Patrols');
@@ -1036,6 +1043,10 @@ test('Nat Pagle sells nothing (#5141)', () => {
 // Chromie only opens a merchant window after completing her opening quests, so clearing her vendor role avoids broken sell stops.
 test('Chromie is not listed as an unconditional vendor (#6267)', () => {
 	assert.deepEqual(corrections.npcs[10667].set.roles, []);
+});
+
+test('Craftsman Wilhelm at Light\'s Hope Chapel is not a repair stop (#7297)', () => {
+	assert.deepEqual(corrections.npcs[16376].set.roles, []);
 });
 
 // #3241: Lookup's step for Powering the Pylons (96018) said "Elite: group advised" at the Mana Sieve's altar. The

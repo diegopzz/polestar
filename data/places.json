@@ -2853,6 +2853,50 @@
 			"issue": 2712
 		},
 		{
+			"id": "7266-riverglades-hunters-quiver-lions",
+			"quest": 96109,
+			"objective": 1,
+			"faction": "Horde",
+			"at": {
+				"map": 2548,
+				"x": 59.63,
+				"y": 53.44,
+				"frame": "live"
+			},
+			"note": "A Hunter's Quiver (96109), step The lions: the arrow's primary point sat north-east of the Wildplains lion hunts players recorded (61.5, 48.3); the reporter said it was slightly east of the kills. The anchor is now the trusted recording hub south-east of Rog'mar where Prized Lion Hides drop.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "players' recordings (data/recorded/quests.json 96109, trusted): objective ticks cluster at 59.63, 53.44 (34 counted)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#7266 (IStoleYoBike, 0.5.1): the quest The Lions sent the arrow a little east of where the lions are"
+				}
+			],
+			"issue": 7266
+		},
+		{
+			"id": "7266-riverglades-fur-trade-lions",
+			"quest": 94925,
+			"objective": 1,
+			"faction": "Alliance",
+			"at": {
+				"map": 2548,
+				"x": 59.36,
+				"y": 53.84,
+				"frame": "live"
+			},
+			"note": "A Fur Trade (94925): the same Wildplains lion hunts as Horde 96109; the compile anchor was north of the trusted recording hub (58.6, 57.2 vs 59.36, 53.84). Swept with #7266 so both factions aim at the recording cluster south-east of Terral's Watch.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "players' recordings (data/recorded/quests.json 94925, trusted): objective ticks cluster at 59.36, 53.84 (48 counted)"
+				}
+			],
+			"issue": 7266
+		},
+		{
 			"id": "2694-stv-kurzen-supply-crate",
 			"quest": 97047,
 			"objective": 2,

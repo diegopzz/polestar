@@ -16591,6 +16591,16 @@
 	},
 	"93976": {
 		"set": {
+			"start": {
+				"npc": [
+					256657
+				]
+			},
+			"end": {
+				"npc": [
+					255897
+				]
+			},
 			"objectives": [],
 			"title": "The Goblin Trader",
 			"level": 36,
@@ -16619,9 +16629,13 @@
 			{
 				"kind": "recording",
 				"ref": "players' offer windows to 2026-11-11: 8 characters were not offered it before Borrowed Blades (93788) was handed in, and were offered it after"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#7160: after handing Borrowed Blades to Kreza Darkthorn (256657) at Rog'mar, the offer window names The Goblin Trader"
 			}
 		],
-		"note": "The Goblin Trader (93976), a Forever quest of the Riverglades: its title, levels, side, XP and objectives as the game's own quest record gives them (QuestieDB 1.0.14 agrees). It is offered only after Borrowed Blades (93788) is handed in: players were not offered it before and were offered it right after, and the quest record of the one before names it as the next quest."
+		"note": "The Goblin Trader (93976), a Forever quest of the Riverglades: its title, levels, side, XP and objectives as the game's own quest record gives them (QuestieDB 1.0.14 agrees); its giver, Kreza Darkthorn (256657), where Horde players take it after Borrowed Blades (93788) is handed in (recordings and #7160 agree); its ender, Friz Frazzlespark (255897) at Powderfuse Port (the quest's own text names it). It is offered only after Borrowed Blades (93788) is handed in."
 	},
 	"94480": {
 		"set": {

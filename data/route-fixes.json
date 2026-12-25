@@ -19190,6 +19190,19 @@
 				],
 				"faction": "Horde",
 				"why": "Silithus (50-60/06-silithus): accept Secret Communication (8318) and Dearest Natalia (8304) on the first Cenarion Hold stop so texts drop naturally during the Twilight camp clears."
+			},
+			{
+				"a": [
+					"turnin",
+					95293
+				],
+				"b": [
+					"task",
+					94734
+				],
+				"faction": "Horde",
+				"why": "Riverglades step 76 (#7230): from Powderfuse Port (78.8,54.0), Captain Bentcoin (91.26,39.72) lies east of the Sweetberry ridge (78.9,37.3) and Twilight Hollow's Rotflesh Mushrooms (76.59,26.77). Handing in Smuggler's Special (95293) first and picking the Sweetberries on the ridge west toward Twilight Hollow cuts about 247 yd of backtracking past the ridge.",
+				"source": "#7230"
 			}
 		],
 		"leftout": [
