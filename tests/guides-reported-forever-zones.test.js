@@ -203,6 +203,23 @@ test('Shen\'dralas: Mana Mania is only offered to groups after A Heart of Crysta
 	for (const k of ['group', 'turnedin']) assert.ok(steps[follow].when.some((w) => w.k === k && !w.neg && [].concat(w.q).includes(k === 'group' ? 99258 : 99257)));
 });
 
+// c0mbine's report (#7088, 0.5.0.3): Mithera stands outside on the temple's eastern side while Historian Biraxas
+// (255486, z = 147.2 inside the temple) gives A Heart of Crystal (99257). Sharing `step Mithera` left the step heading
+// naming Mithera when the arrow switched to Biraxas inside the temple.
+test('Shen\'dralas: Historian Biraxas has his own step heading for A Heart of Crystal (#7088)', () => {
+	const file = 'forever/40-50/shendralas.guide';
+	const diag = new Diagnostics();
+	const guide = parseGuide(fs.readFileSync(path.join(OFFICIAL_DIR, file), 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const mithera = guide.steps.findIndex((s) => s.goals.some((g) => g.verb === 'turnin' && g.quest === 93362));
+	const accept = guide.steps.findIndex((s) => s.goals.some((g) => g.verb === 'accept' && g.quest === 99257));
+	assert.ok(mithera >= 0 && accept === mithera + 1, 'Historian Biraxas follows Mithera on its own step');
+	assert.equal(guide.steps[mithera].title, 'Mithera');
+	assert.equal(guide.steps[accept].title, 'Historian Biraxas');
+	const tip = [].concat(guide.steps[accept].tip || []).join(' ');
+	assert.match(tip, /Historian Biraxas, inside the temple/);
+});
+
 // #4135 (gidi_, 0.4.2.2): each pylon's line of Powering the Pylons ticks on Repair and Recharge Pylon, the spell of the
 // Pile of Pylon Parts (271882) the quest hands over (players' recordings: 79 of 79 repairs; 25 with no Protector killed
 // in the minute before). The repairs were `kill` goals on the Decrepit Pylon Protectors, so While you're here offered
