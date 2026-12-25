@@ -1235,8 +1235,9 @@ local function planBody(p, S)
 		add(TARGET, tg.c, tg.wx, tg.wy, tg, tg.map, nil, targetZone)
 	end
 	-- learnV[v]: a flight master of the player's not learnt yet, on the start's or the target's continent. Talking
-	-- to it learns it and opens its flight map, so it is walked to and flown from like a known one, never flown to
-	-- (its flights go only to known ones): Ironforge's beside a player who has Menethil Harbor (#1174). Its flight
+	-- to it learns it and opens its flight map, so it is walked to and flown from like a known one; never flown to
+	-- for a target elsewhere (its flights go only to known ones): Ironforge's beside a player who has Menethil Harbor
+	-- (#1174). Flying to it when the work sits on its map is allowed: walk on from the landing (#7256).
 	-- leg reads "Learn the flight path at X, then fly to Y".
 	-- maybeV[v]: one the player may have though Polestar doesn't know it (p.maybe: on a continent no flight map
 	-- has opened on yet, p.seen, #1795, in a place the character has been), on the start's or the target's
@@ -1598,9 +1599,11 @@ local function planBody(p, S)
 			-- never searches across impassable mountain ranges for places the planner cannot use. Keep same/open-zone
 			-- places even when sealed(2) so Walk.Measure still runs for an inside start (#3449) while leg
 			-- reconstruction keeps the target's chain links straight.
-			if v ~= 2 and vc[v] == tg.c and (not sealed(v) or v == 1) and not learnV[v] and not passV[v]
+			local learnLanding = learnV[v] and vref[v] and tg.map and vref[v].map == tg.map
+			if v ~= 2 and vc[v] == tg.c and (not sealed(v) or v == 1) and (not learnV[v] or learnLanding) and not passV[v]
 				and not Travel.places[vzone[v]] and not (Travel.places[vzone[2]] and vzone[v] ~= vzone[2])
-				and (v == 1 or not covered[tg.c] or zonesWalk(vzone[v], vzone[2]) or (mapZone ~= nil and vzone[v] == mapZone)) then
+				and (v == 1 or not covered[tg.c] or zonesWalk(vzone[v], vzone[2]) or (mapZone ~= nil and vzone[v] == mapZone)
+					or learnLanding) then
 				-- Keep the player's floor and each authored landing/waypoint floor in
 				-- both the measurement request and the lookup. XY can name two decks.
 				local ref = dockEnd[v] or vref[v]
@@ -2162,7 +2165,16 @@ local function planBody(p, S)
 					along = false
 				end
 			elseif learnV[u] then
-				-- a flight master not learnt yet: flown out of only, never walked on from (#989's portal stays the way up)
+				-- Unlearnt flight master: walked on only for work on its map (#7256); else flown out of only (#989's portal).
+				if tg.map and vref[u].map == tg.map then
+					local mu = tw[u]
+					if mu then
+						walk(u, 2, mu / speed, ty[u] / speed, du, tu)
+					elseif not (stranded[u] or (nw[u] and not (u == 1 and unmeasured))) then
+						local dx, dy = vx[2] - xu, vy[2] - yu
+						straight(u, 2, sqrt(dx * dx + dy * dy) * walkRate, du, tu)
+					end
+				end
 			elseif passV[u] then
 				-- skipped or left behind: flown over only (below), never walked on from
 			elseif sealed(u) then

@@ -423,6 +423,37 @@ test('shipped crossings: from north Mulgore to Grimtotem Post the walk goes thro
 
 // Mulgore 41.13,12.75 live, on the trail to the Cozy Sleeping Bag's path into the hills.
 // The old pass is still useful farther south, but walking back to it here costs a detour.
+// #7256: goals at Zoram'gar with that flight path unlearnt routed via Sun Rock Retreat.
+test('from the Crossroads to northwest Ashenvale flies to Zoram\'gar when that path is unlearnt (#7256)', () => {
+	const out = runAddon({
+		addons: ['Polestar', 'Polestar_Nav'],
+		login: true,
+		script: `
+			local N, C = Polestar.Nav, Polestar.Compat
+			local by = {}
+			for _, n in ipairs(N.GetTravelData().taxi) do by[n.id] = n end
+			local xr = by[25]
+			local c, wx, wy = C.MapToWorld(1440, 11.52, 34.30, 'e')
+			local legs = assert(N.PlanRoute({
+				c = xr.c, wx = xr.wx, wy = xr.wy, map = xr.map,
+				target = { c = c, wx = wx, wy = wy, map = 1440, x = 11.52, y = 34.30, f = 'e', label = 'Zoram goal' },
+				faction = 2, speed = 7, level = 26,
+				known = { [22] = true, [23] = true, [25] = true, [29] = true, [77] = true, [80] = true },
+				seen = { [1] = true },
+			}))
+			local fly
+			for _, leg in ipairs(legs) do if leg.kind == 'fly' then fly = leg.label end end
+			emit({ fly = fly, route = table.concat((function()
+				local t = {}
+				for _, leg in ipairs(legs) do t[#t + 1] = leg.kind .. ':' .. (leg.label or '') end
+				return t
+			end)(), ' | ') })`,
+	}).emitted[0];
+	assert.ok(out.fly, out.route);
+	assert.match(out.fly, /Zoram/i);
+	assert.doesNotMatch(out.fly, /Sun Rock/i);
+});
+
 test('walkers on the northern trail between Mulgore and Stonetalon keep going in both directions (#6498)', () => {
 	const { emitted } = runAddon({ script: plannerLua() + `
 		local function cross(map, wx, wy, target, tx, ty)

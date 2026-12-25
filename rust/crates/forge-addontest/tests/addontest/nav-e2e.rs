@@ -1817,6 +1817,44 @@ fn ashenvale_40_70_from_the_crossroads_the_route_lands_where_the_engines_walk_is
 	assert!((f(&after["yards"]) - m_spl_yd).abs() < m_spl_yd * 0.15, "{} yd along the path, {m_spl_yd:.0} measured", after["yards"]);
 }
 
+// #7256: at the Crossroads with Zoram'gar not learnt, turn-ins at the outpost routed via Sun Rock Retreat.
+// Flying to an unlearnt landing is allowed when the goals sit on that flight master's map.
+#[test]
+fn ashenvale_from_the_crossroads_with_zoramgar_unlearnt_the_route_flies_to_zoramgar_not_sun_rock_7256() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction = "Horde"
+		w.setLevel(26)
+		Polestar.CharState().flags.taxi = { [22] = true, [23] = true, [25] = true, [29] = true, [77] = true, [80] = true }
+		Polestar.CharState().flags.taxiSeen = { [1] = true }
+		local by = {}
+		for _, n in ipairs(N.GetTravelData().taxi) do by[n.id] = n end
+		local xr = by[25]
+		place(xr.map, xr.wx, xr.wy)
+		N.SetTarget(1440, 11.52, 34.30, "Trouble in the Deeps", "e")
+		local function lands()
+			local legs = N.GetRoute()
+			if not legs then return nil end
+			for _, leg in ipairs(legs) do
+				if leg.kind == "fly" and leg.to and leg.to.name then return leg.to.name end
+			end
+			return nil
+		end
+		local r = {}
+		for _ = 1, 400 do
+			stub.advance(0.05)
+			r.after = lands()
+			if r.after and r.after:find("Zoram") then break end
+		end
+		emit(r)"#,
+		true,
+	);
+	let land = out["after"].as_str().unwrap_or("");
+	assert!(land.contains("Zoram"), "lands at Zoram'gar, not {:?}: {land}", out);
+	assert!(!land.contains("Sun Rock"), "not Sun Rock Retreat: {land}");
+}
+
 // Both Ashenvale flights are known and affordable. The ridge reverses the choice
 // made using straight lines at one marker; neither landing reaches the other.
 // Behind the ridge at the second marker no walk reaches it from anywhere: it has no height, so its landings keep

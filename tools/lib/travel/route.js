@@ -80,7 +80,7 @@ ${crossingsLua ? `assert(loadfile(${luaLiteral(crossingsLua)}))("Polestar_Travel
 // crossingsLua: Polestar_Travel's Crossings.lua (the local crossings), loaded after TravelData.lua.
 // cls: the character's class file name ("DRUID"), for a class's own flights (Nighthaven's); teleports: its class
 // teleports as Transit.Teleports gives them ({ spell, name, cast, ready, to = { name, c, wx, wy, map, x, y, f } }).
-function planRoute({ from, to, faction = 'Alliance', known = [], speed, hearth, dataDir = DATA, travelLua = path.join(NAV, 'TravelData.lua'), crossingsLua, cls, teleports }) {
+function planRoute({ from, to, faction = 'Alliance', known = [], speed, hearth, seen, level, dataDir = DATA, travelLua = path.join(NAV, 'TravelData.lua'), crossingsLua, cls, teleports }) {
 	const read = (f) => JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8'));
 	const frames = new Frames(read('map-frames.json').era, read('zones.json'));
 	const travel = read('travel.json');
@@ -109,6 +109,8 @@ function planRoute({ from, to, faction = 'Alliance', known = [], speed, hearth, 
 		hearth: inn,
 		hearthName: inn ? hearth : undefined,
 		teleports,
+		...(seen ? { seen } : {}),
+		...(level != null ? { level } : {}),
 	};
 	const expr = `
 ${plannerLua({ travelLua, crossingsLua })}
