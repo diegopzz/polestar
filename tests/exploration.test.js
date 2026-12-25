@@ -139,6 +139,7 @@ test('#6570, #6566, #5758: both factions receive the reported Kalimdor discovery
 	assert.equal(ashenvale.split('explore 71.62,49.81 "Night Run"').length - 1, 2);
 	assert.equal(ashenvale.split('explore 52.75,37.59 "The Howling Vale"').length - 1, 2);
 	assert.match(guide('kalimdor-45-60'), /explore 66\.12,9\.07 "Jagged Reef"/);
+	assert.match(guide('kalimdor-45-60'), /explore 67\.72,32\.19 "Zalashji's Den"/);
 });
 
 test('goal notes: the other faction\'s town, hazards, far-above-band levels, several names', () => {
