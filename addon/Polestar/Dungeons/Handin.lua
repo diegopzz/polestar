@@ -971,7 +971,23 @@ end
 -- plan is placed as its own guide's is (its errands, its unfinished quests' work); then every plan's hand-ins,
 -- errands and follow-ups (a quest two pages list once) are one set of stops, in one order from where the player
 -- stands, with no fixed end; the last step's notes list each dungeon's quests not handed in.
-local function handinSteps(keys)
+local function appendLeftNotes(step, merged, left, led)
+	local function note(pattern, list)
+		for _, pq in ipairs(list) do
+			if not led[pq.id] then
+				local rest = left[pq.id]
+				local text = rest and (format(L["Not finished yet: %s."], ns.Quoted(pq.title) or "") .. " " .. rest)
+					or format(pattern, ns.Quoted(pq.title) or "")
+				step.goals[#step.goals + 1] = { t = "note", text = text }
+			end
+		end
+	end
+	note(L["Not finished yet: %s"], merged.unfinished)
+	note(L["Turned in inside the dungeon: %s"], merged.inside)
+	note(L["Where it is turned in is not known: %s"], merged.unplaced)
+end
+
+local function handinSteps(keys, summary)
 	local from = startOf(keys)
 	local p = LK().PlayerInfo()
 	local merged = { hand = {}, errands = {}, unfinished = {}, inside = {}, unplaced = {} }
@@ -1038,7 +1054,15 @@ local function handinSteps(keys)
 		end
 	end
 	if not any then return nil, err or "nothing" end
-	if #merged.hand == 0 and #merged.errands == 0 then return nil, "nothing" end
+	if #merged.hand == 0 and #merged.errands == 0 then
+		if summary and (#merged.unfinished + #merged.inside + #merged.unplaced > 0) then
+			local d = #keys == 1 and Dungeons.Get(keys[1]) or nil
+			local step = { title = (d and d.name) or (#keys == 1 and keys[1]) or format(L["%d dungeons"], #keys), goals = {} }
+			appendLeftNotes(step, merged, left, led)
+			if #step.goals > 0 then return { step } end
+		end
+		return nil, "nothing"
+	end
 	local stops = stopsOf(merged, follow)
 	-- A quest done before something wears off (Mother's Milk: Ragged John
 	-- milks the player only while Mother Smolderweb's poison is on) is led
@@ -1140,20 +1164,7 @@ local function handinSteps(keys)
 		lastKey, lastAt = s.npcKey, here
 	end
 	if #steps == 0 then return nil, "nothing" end
-	local last = steps[#steps]
-	local function note(pattern, list)
-		for _, pq in ipairs(list) do
-			if not led[pq.id] then
-				local rest = left[pq.id]
-				local text = rest and (format(L["Not finished yet: %s."], ns.Quoted(pq.title) or "") .. " " .. rest)
-					or format(pattern, ns.Quoted(pq.title) or "")
-				last.goals[#last.goals + 1] = { t = "note", text = text }
-			end
-		end
-	end
-	note(L["Not finished yet: %s"], merged.unfinished)
-	note(L["Turned in inside the dungeon: %s"], merged.inside)
-	note(L["Where it is turned in is not known: %s"], merged.unplaced)
+	appendLeftNotes(steps[#steps], merged, left, led)
 	return steps
 end
 
@@ -1346,13 +1357,37 @@ if ns.Lookup and ns.Lookup.RegisterPlanner then
 	end)
 end
 
+-- Saved hand-in tab whose ready quests are gone while unfinished ones remain
+-- in the log (#5757): keep the tab registered across /reload so HandinStale
+-- rebuilds the turn-in trip once another quest finishes.
+local function handinSummaryGuide(kind, key)
+	local keys = kind == MULTI and Dungeons.PickupKeys(key) or { key }
+	if #keys == 0 then return nil end
+	local steps = handinSteps(keys, true)
+	if not steps then return nil end
+	local d = Dungeons.Get(keys[1])
+	local label = #keys == 1 and (d and d.name or keys[1]) or format(L["%d dungeons"], #keys)
+	return {
+		id = LK().GuideId(kind, key),
+		title = format(L["%s: hand in the quests"], label),
+		pack = "lookup", tier = "free", category = "Lookup", author = "Polestar", version = 1,
+		dungeon = #keys == 1 and keys[1] or nil,
+		dungeons = #keys > 1 and keys or nil,
+		zone = d and d.zone or nil,
+		zoneName = d and d.zoneName or nil,
+		kind = "handin",
+		lookup = { kind = kind, id = key },
+		steps = steps,
+	}
+end
+
 -- A saved pick-up tab is rebuilt at /reload or login (Lookup/Guide.lua, whose
 -- restore runs first); once every quest is taken there is nothing to pick up,
 -- so it builds nothing and the tab, with its end card's Hand in the quests,
 -- was dropped (#2765: the guide went back to the leveling route after the
 -- run). The hand-in guide takes its tab instead, as Dungeons.HandIn does, before
 -- the Engine reopens the saved tabs at login. With nothing to hand in either,
--- the tab stays out as before.
+-- keep the tab when unfinished quests from that dungeon remain in the log (#5757).
 ns.OnInit(function()
 	local s = ns.CharState()
 	local tabs = type(s.tabs) == "table" and s.tabs or nil
@@ -1368,6 +1403,20 @@ ns.OnInit(function()
 			if def and def.id == hid and ns.RegisterGuide(def) then
 				tabs[i], open[hid] = hid, true
 				if s.guide == gid then s.guide = hid end
+			end
+		end
+	end
+	if not (Dungeons.IsEnabled() and ns.Codex and ns.Codex.Load()) then return end
+	local ids = {}
+	for _, gid in pairs(tabs) do ids[#ids + 1] = gid end
+	if type(s.guide) == "string" then ids[#ids + 1] = s.guide end
+	for _, gid in ipairs(ids) do
+		if type(gid) == "string" and not ns.Guides.Get(gid) then
+			local kind, key = gid:match("^lookup/(" .. KIND .. ")/(.+)$")
+			if not kind then kind, key = gid:match("^lookup/(" .. MULTI .. ")/(.+)$") end
+			if kind and key then
+				local def = handinSummaryGuide(kind, key)
+				if def then ns.RegisterGuide(def) end
 			end
 		end
 	end
