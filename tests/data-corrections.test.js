@@ -1002,6 +1002,16 @@ test("Champion's Hall quartermasters sell and repair gear, but offer no inn or a
 	for (const npc of [12777, 12782]) assert.deepEqual(corrections.npcs[npc].set.roles, ['repair', 'vendor']);
 });
 
+// #7356: Stormwind's auctioneers were on the Era map frame in the Dwarven District (53.6,60.5), beside the gryphons,
+// so Nearby services' auction house from the Trade District sent players toward Dungar Longdrink instead of the AH.
+// #3168 named the live-frame spot at 61.15,70.65; compiled auction goals use the same Trade District cluster.
+test('Stormwind auctioneers stand in the Trade District on the live city map (#7356, #3168)', () => {
+	const trade = { f: 'l' };
+	assert.deepEqual(corrections.npcs[8719].addSpawns[1453], { ...trade, pts: [[61.15, 70.65]] });
+	assert.deepEqual(corrections.npcs[8670].addSpawns[1453], { ...trade, pts: [[60.85, 71.52]] });
+	assert.deepEqual(corrections.npcs[15659].addSpawns[1453], { ...trade, pts: [[61.16, 70.68]] });
+});
+
 // #3112: the Crossroads stall is an auctioneer, a banker or a mailbox by the day (Auctioneer Quickcoin 258878,
 // Steamwheedle Courier 258879 and Uninspected Shipment 258880 share their two spawn points; recordings meet both
 // the auctioneer and the banker there), so the cooking guide's Auction House goal stalled on the other days.

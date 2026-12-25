@@ -3055,6 +3055,30 @@
 		],
 		"note": "Rachelle Gothena is a Hallow's End vendor: Classic spawns them only during the event, and Forever's world has no spawn of them. The data listed them as everyday vendors, so Nearby services sent players to an empty spot (#1735). No roles, and off the lists of the items they sell; a merchant window players record brings the vendor role back."
 	},
+	"15659": {
+		"addSpawns": {
+			"1453": {
+				"f": "l",
+				"pts": [
+					[
+						61.16,
+						70.68
+					]
+				]
+			}
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#7356: Nearby services auction house from Stormwind Trade District; #3168 Stormwind Auction House live frame in the Trade District"
+			},
+			{
+				"kind": "recording",
+				"ref": "compiled Alliance auction goals list Auctioneer Jaxon (15659) at Stormwind City map 1453 61.16,70.68"
+			}
+		],
+		"note": "Auctioneer Jaxon stands in Stormwind's Trade District on the city's map as the game shows it (live frame). The merged Era frame had him at 53.6,59.8 by the Dwarven District gryphons, so Nearby services ranked him ahead of the real auction house for players in the Trade District (#7356)."
+	},
 	"15734": {
 		"set": {
 			"roles": []
@@ -3407,6 +3431,54 @@
 			}
 		],
 		"note": "NPC 8479 at the Cauldron's rim in Searing Gorge, who gives Divine Retribution, The Flawless Flame, Forging the Shaft and The Torch of Retribution, is Velarok Windblade in Forever; the merged data still had his Classic name, Kalaran Windblade, which the guides showed on his goals under steps and tips that already say Velarok (#2199 sweep: names of quest NPCs the game shows otherwise)."
+	},
+	"8670": {
+		"addSpawns": {
+			"1453": {
+				"f": "l",
+				"pts": [
+					[
+						60.85,
+						71.52
+					]
+				]
+			}
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#3168: Stormwind Auction House at map 1453 61.15,70.65 live; #7356 Nearby services sent players from the Trade District toward the Dwarven District gryphons instead"
+			},
+			{
+				"kind": "recording",
+				"ref": "compiled Alliance auction goals list Auctioneer Chilton (8670) at Stormwind City map 1453 60.85,71.52"
+			}
+		],
+		"note": "Auctioneer Chilton stands in Stormwind's Trade District with the other auctioneers on the city's map as the game shows it (live frame). The merged Era frame put him at 53.2,60.8 by the Dwarven District, so Nearby services' auction house sent players toward the gryphons (#7356, same pattern as #3168)."
+	},
+	"8719": {
+		"addSpawns": {
+			"1453": {
+				"f": "l",
+				"pts": [
+					[
+						61.15,
+						70.65
+					]
+				]
+			}
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#3168 (Pinto Bean): right spot map 1453 61.15,70.65 live; #7356 Nearby services auction house from Trade District 64.49,69.98"
+			},
+			{
+				"kind": "recording",
+				"ref": "forge judge cloth_auction_house: Stormwind's Trade District live frame 61.2,71.3; addon auction goals use Auctioneer Fitch 8719 at 61.2,70.6"
+			}
+		],
+		"note": "Auctioneer Fitch is in Stormwind's Trade District on the city's map as the game shows it (live frame). The merged Era frame had him at 53.6,60.5 in the Dwarven District, beside Dungar Longdrink's gryphons, so Nearby services' auction house pointed the wrong way (#7356, #3168)."
 	},
 	"9026": {
 		"set": {
