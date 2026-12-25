@@ -3471,6 +3471,37 @@ fn a_hearth_step_whose_hearthstone_is_bound_at_another_inn_says_so_and_walks_the
 	assert_eq!(out["unknownInn"], json!({ "line": false, "arrow": false }));
 }
 
+// #7044 (bron): placement jumped past Felwood's Orgrimmar bind while the Hearthstone was still at Gadgetzan.
+// flags.inn had mapped the bind location to Gryshka's inn, so BoundInn() matched before the bind text did.
+#[test]
+fn a_sethome_goal_stays_open_when_flags_inn_maps_the_bind_to_the_goal_inn_but_the_hearthstone_is_elsewhere_7044() {
+	let out = run1(Run {
+		guides: r#"
+			Polestar.RegisterGuide({ id = "test/bind-og", pack = "test", title = "Bind", minLevel = 1, maxLevel = 60, steps = {
+				{ goals = { { t = "sethome", location = "Orgrimmar", npc = 6929, npcName = "Innkeeper Gryshka", area = 1637 } } },
+				{ goals = { { t = "level", level = 99 } } },
+			} })
+		"#,
+		before: r#"w.bind("Gadgetzan")"#,
+		script: r#"
+			local og = { map = 1454, x = 54.1, y = 68.7, area = 1637, npc = 6929 }
+			Polestar.Nav = Polestar.Nav or {}
+			Polestar.Nav.FindInn = function(npc, name)
+				if name == "Orgrimmar" or npc == 6929 then return og end
+			end
+			Polestar.Nav.BoundInn = function() return og end
+			PolestarCharDB.flags = PolestarCharDB.flags or {}
+			PolestarCharDB.flags.inn = { gadgetzan = 6929 }
+			E.SetGuide("test/bind-og"); flush()
+			local g = E.GetStepView(1).goals[1]
+			emit({ status = g.status, step = E.GetStepIndex() })
+		"#,
+		..Default::default()
+	});
+	assert_eq!(out["status"], "open");
+	assert_eq!(out["step"], 1);
+}
+
 // A character with the riding skill (line 762), the Hearthstone bound at another inn: ride, the line and the arrow alike.
 #[test]
 fn a_hearth_step_whose_hearthstone_is_bound_at_another_inn_says_ride_to_the_inn_for_a_character_who_can_ride() {
