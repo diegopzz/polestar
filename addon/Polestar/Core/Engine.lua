@@ -17589,6 +17589,30 @@ function Engine.GroupQuestion()
 	return q, (a and questTitle(a[1].goal)) or step.title, info
 end
 
+-- Theme.Media key for the group-question banner (GuideFrameBanner): the live
+-- step's goal for the quest, not always the kill sword (#7296).
+do
+	local groupQuestBannerIcon = {
+		accept = "icon-accept", turnin = "icon-accept",
+		kill = "icon-kill", complete = "icon-kill",
+		collect = "icon-collect", use = "icon-use", goto = "icon-goto",
+	}
+	function Engine.GroupQuestionIcon(q)
+		local step = guide and computed and guide.steps[computed]
+		if not step or Own.groupPending(step) ~= q then return "icon-group" end
+		for _, goal in ipairs(step.goals) do
+			if goal.quest == q then
+				return groupQuestBannerIcon[goal.t] or "icon-group"
+			end
+		end
+		for _, goal in ipairs(step.goals) do
+			local icon = groupQuestBannerIcon[goal.t]
+			if icon then return icon end
+		end
+		return "icon-kill"
+	end
+end
+
 -- What an escort the player chooses (#3439) asks of them, in one line: how
 -- long players' runs of it take and how often they fail (the accept's
 -- compiled `escortSecs` and `escortFail`, from players' recordings), and
