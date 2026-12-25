@@ -4113,6 +4113,16 @@ test('Badlands (#6979): data/places.json and data/guide-fixes.json move Supplies
 	assert.match((tip && tip.tip) || '', /Mirage Flats/);
 });
 
+// #7329 / #7342 (0.5.1): Supplies and Studies (97663) objectives 2-3 still pinned the eastern camp (62.0,70.2)
+// while the Etched Stones for the rubbings sit in the Dustbowl (31.68,60.9 and 28.85,60.4 live).
+test('Badlands (#7329, #7342): places.json pins both Etched Stone objectives in the Dustbowl', () => {
+	const places = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'places.json'), 'utf8')).places;
+	const small = places.find((p) => p.quest === 97663 && p.objective === 2 && p.issue === 7329);
+	const large = places.find((p) => p.quest === 97663 && p.objective === 3 && p.issue === 7342);
+	assert.deepEqual(small.at, { map: 1418, x: 31.68, y: 60.9, frame: 'live' });
+	assert.deepEqual(large.at, { map: 1418, x: 28.85, y: 60.4, frame: 'live' });
+});
+
 test('Badlands (#6836, #6979) tracks the supplies and both rubbings separately', { skip }, () => {
 	const list = goals('forever/horde/30-40/06-badlands.guide').map(({ goal }) => goal).filter((g) => g.quest === 97663 && g.item === 278515);
 	assert.deepEqual(list.map((g) => [g.t, g.oi, g.map, g.x, g.y]), [

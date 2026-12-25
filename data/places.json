@@ -6325,6 +6325,54 @@
 			"issue": 6979
 		},
 		{
+			"id": "7329-supplies-and-studies-small-etching",
+			"faction": "Horde",
+			"quest": 97663,
+			"objective": 2,
+			"at": {
+				"map": 1418,
+				"x": 31.68,
+				"y": 60.9,
+				"frame": "live"
+			},
+			"note": "Supplies and Studies objective 2 (small rock rubbing) still resolved to the eastern Dustbelcher camp at 62.0,70.2 without a place pin; the Etched Stone sits in the Dustbowl near Mirage Flats (recorded and guide step at 31.68,60.9 live).",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json quest 97663 objective line 2: object at 31.68,60.9 on map 1418 (3 recorded players)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#7329 (Josh K, Troll Shaman 39): stone etchings near 28.7,58.7 live while the step showed 62.0,70.2 at 2/3"
+				}
+			],
+			"issue": 7329
+		},
+		{
+			"id": "7342-supplies-and-studies-large-etching",
+			"faction": "Horde",
+			"quest": 97663,
+			"objective": 3,
+			"at": {
+				"map": 1418,
+				"x": 28.85,
+				"y": 60.4,
+				"frame": "live"
+			},
+			"note": "Supplies and Studies objective 3 (large rock rubbing): players at the western Etched Stone reported the arrow on the far side of the zone at 62.0,70.2; the large stone is beside the small one in the Dustbowl (28.85,60.4 live, #7342 reporter at 28.27,61.17).",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json quest 97663 objective line 3: object at 28.85,60.4 on map 1418 (4 recorded players)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#7342 (Wik Proty, Scourge Warrior 39): large rock rubbing at 28.27,61.17 live, not the eastern camp"
+				}
+			],
+			"issue": 7342
+		},
+		{
 			"id": "7078-sunnyglade-basement",
 			"quest": 97884,
 			"objective": 1,
