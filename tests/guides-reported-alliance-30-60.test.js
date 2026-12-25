@@ -4108,6 +4108,12 @@ describe('alliance-40-50 route rework', () => {
 		assert.ok(holdsQuest(t1467.step, 1467), 'turnin 1467 gated with when onquest 1467');
 	});
 
+	test('Riverglades (#7357): places.json pins Delivering Closure hand-in to Abigail Lawson in Cathedral Square', () => {
+		const place = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'places.json'), 'utf8')).places
+			.find((p) => p.quest === 94893 && p.objective === 'ender' && p.issue === 7357);
+		assert.deepEqual(place.at, { map: 1453, x: 50.16, y: 51.52, frame: 'live' });
+	});
+
 	test('01b-riverglades: removes level 44 grind, promotes 94885/96081/95267 solo, defers pirate wave 2 after Western Front', { skip }, () => {
 		const list = goals('forever/alliance/40-50/01b-riverglades.guide');
 		assert.ok(!list.some(({ goal }) => goal.t === 'level' && goal.level === 44), 'no level 44 grind hold');
