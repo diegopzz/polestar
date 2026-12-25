@@ -1038,6 +1038,10 @@ test('Chromie is not listed as an unconditional vendor (#6267)', () => {
 	assert.deepEqual(corrections.npcs[10667].set.roles, []);
 });
 
+test('Craftsman Wilhelm at Light\'s Hope Chapel is not a repair stop (#7297)', () => {
+	assert.deepEqual(corrections.npcs[16376].set.roles, []);
+});
+
 // #3241: Lookup's step for Powering the Pylons (96018) said "Elite: group advised" at the Mana Sieve's altar. The
 // Codex marks an object's objective when hostile elites stand within 40 yards of it, and an elite with no side counts
 // as hostile: the altar's Pylon Protectors (level 61) have none in the merged data, yet players' recordings show them

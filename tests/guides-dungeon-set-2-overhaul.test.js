@@ -249,6 +249,16 @@ test('#7019: with tips off the rescue waypoint names the gate, timer and target'
 	assert.deepEqual(at(point).slice(0, 3), [1423, 41.6, 16]);
 });
 
+test('#7308: Scorched Ectoplasm warns that placing the distiller spends Goblin Rocket Fuel', () => {
+	const needle = 'Each distiller placement burns one Goblin Rocket Fuel';
+	for (const cls of Object.keys(sources)) {
+		const text = fs.readFileSync(path.join(OFFICIAL_DIR, guide(cls)), 'utf8');
+		const block = text.match(/step Scorched Ectoplasm[\s\S]*?(?=\nstep )/);
+		assert.ok(block, cls);
+		assert.ok(block[0].includes(needle), cls);
+	}
+});
+
 test('#7019: both gates and the Molten Span reach the Spire ledge on the shipped walking maps', { skip }, () => {
 	const { runQueries } = require('../tools/lib/nav/eval/run');
 	const frames = require('../data/forever/map-frames.json').forever;

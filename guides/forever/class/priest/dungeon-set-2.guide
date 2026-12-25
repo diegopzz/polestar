@@ -158,7 +158,7 @@ step Mux Manascrambler: the Distiller
 
 step Scorched Ectoplasm
   zone Silithus
-  tip Tortured Druids and Sentinels (level 55-57, not elite) haunt Southwind Village, and silithid can join when they die. Ectoplasm drops only from a ghost that dies inside the Distiller's glow, which lasts a few minutes.
+  tip Tortured Druids and Sentinels (level 55-57, not elite) haunt Southwind Village, and silithid can join when they die. Ectoplasm drops only from a ghost that dies inside the Distiller's glow, which lasts a few minutes. Each distiller placement burns one Goblin Rocket Fuel from Mux's bag, so carry spares.
   level 58
   use 21946 quest 8924.1 @62.8,53.2 map 1451
   collect 21937 quest 8924.1
