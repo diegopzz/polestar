@@ -149,6 +149,39 @@ fn a_search_dropped_before_it_went_out_is_sent_again_once_then_the_row_says_the_
 	assert_eq!(out["closed"], json!(false), "AUCTION_HOUSE_CLOSED clears it");
 }
 
+// #7169: a recipe's native buy view can sit on "Searching…"; browse by name ends like gamepad mode.
+#[test]
+fn a_recipe_search_uses_a_browse_query_by_name_not_the_native_buy_view() {
+	let out = core(
+		r#"
+		C_Item = { GetItemInfoInstant = function(id) if id == 3735 then return 3735, nil, nil, nil, nil, 9 end end }
+		C_AuctionHouse.GetItemKeyInfo = function(key) return { isCommodity = false, itemName = "Recipe: Hot Lion Chops" } end
+		M.Search(3735, 1)
+		r.out = { copy(selected), M.SearchWait() }
+		stub.fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
+		r.free = { copy(selected), M.SearchWait() }
+		"#,
+	);
+	assert_eq!(out["out"], json!([["Recipe: Hot Lion Chops"], true]));
+	assert_eq!(out["free"], json!([["Recipe: Hot Lion Chops"], false]));
+}
+
+#[test]
+fn with_auctionator_installed_a_recipe_search_goes_through_auctionator() {
+	let out = core(
+		r#"
+		C_Item = { GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, 9 end }
+		Polestar.Compat.GetItemName = function(id) if id == 3735 then return "Recipe: Hot Lion Chops" end end
+		Auctionator = { API = { v1 = { MultiSearchAdvanced = function(_, q) selected[#selected + 1] = q[1].searchString end } } }
+		M.Search(3735, 1)
+		r.path = copy(selected)
+		r.wait = M.SearchWait()
+		"#,
+	);
+	assert_eq!(out["path"], json!(["Recipe: Hot Lion Chops"]));
+	assert_eq!(out["wait"], json!(false));
+}
+
 #[test]
 fn a_search_unanswered_for_five_seconds_is_let_go_so_the_buttons_never_stay_locked() {
 	let out = core(
