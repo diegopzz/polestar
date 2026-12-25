@@ -325,11 +325,16 @@ end
 
 -- Where an item step happens: its NPC's or object's spawn, else (inside an
 -- instance) the instance's entrance, its wing's door where known -> point, the instance's name when inside.
+-- Key to the City (item 12382) unlocks Stratholme's Eastwall Gate (`undead`
+-- side), so collecting it without the key enters via the Main Gate (`live`,
+-- #6242).
 local function itemPoint(s, inside)
 	local who = s.npc or s.object
 	local inst = s.instance and Dungeons.Get(s.instance)
 	if located(who) then return who, inst and inst.name end
-	local e = inst and Dungeons.EntranceFor(s.instance, who and Dungeons.WingOf(s.npc and "npc" or "object", who.id), true)
+	local wing = who and Dungeons.WingOf(s.npc and "npc" or "object", who.id)
+	if s.instance == "stratholme" and s.item and s.item.id == 12382 then wing = "live" end
+	local e = inst and Dungeons.EntranceFor(s.instance, wing, true)
 	if located(e) then return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name }, inst.name end
 	local p = who and inside(s.npc and "npc" or "object", who.id)
 	if p then return p, p.name end
