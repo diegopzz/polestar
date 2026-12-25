@@ -144,10 +144,10 @@ function Quests.Has(id) return Quests.Log()[id] ~= nil end
 -- completed or ready to hand in (accepting starts the escort immediately, so
 -- players form a group first).
 function Quests.PreAccept(id)
-	if not Quests.IsEscort(id) then return false end
 	if Quests.Log()[id] ~= nil then return false end
 	if isFlaggedCompleted(id) or isReadyForTurnIn(id) then return false end
-	return true
+	if Quests.IsEscort(id) then return true end
+	return ns.PreAcceptOnStep and ns.PreAcceptOnStep(id) or false
 end
 
 -- The kind of quest `id` while it is worth a group ("g", "n", "k", "l"), nil

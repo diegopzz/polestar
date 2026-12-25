@@ -9,7 +9,7 @@
 local ns = select(2, ...).GroupFinder.Private
 local P = ns.P
 
-local stepCache, stepDirty = {}, true
+local stepCache, preAcceptOnStep, stepDirty = {}, {}, true
 
 -- Free mode and guides describe a dropper differently. Only a hostile
 -- creature can supply a rank. Object and creature ids can overlap.
@@ -69,6 +69,28 @@ local function isEscort(goal, id, E)
 	return P.EscortQuests and P.EscortQuests.IsEscort and P.EscortQuests.IsEscort(id) or false
 end
 
+-- True when the live step is only for players who chose the group way (`when group <id>`).
+local function stepGroupDo(step, id)
+	if type(step) ~= "table" or type(step.when) ~= "table" then return false end
+	local E = P.Engine
+	for _, p in ipairs(step.when) do
+		if p.k == "group" and not p.neg and p.q == id then
+			return E and E.GroupAnswer and E.GroupAnswer(id) == "do"
+		end
+	end
+	return false
+end
+
+local function preAcceptOpen(goal, vg)
+	local st = (vg and vg.status) or (type(goal) == "table" and goal.status)
+	return st ~= "done" and st ~= "skipped" and st ~= "na"
+end
+
+function ns.PreAcceptOnStep(id)
+	if stepDirty then ns.PolestarStepQuests() end
+	return preAcceptOnStep[id] == true
+end
+
 local function isCompleted(id, C)
 	if C and C.IsQuestCompleted and C.IsQuestCompleted(id) then return true end
 	if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
@@ -84,11 +106,13 @@ end
 -- The open quests of the live step (ids, in the step's order): quests in the
 -- log and not ready to hand in (skipping accept/turnin goals), plus open
 -- pre-accept escort quests (players must group before accepting, as accepting
--- immediately starts the escort NPC).
+-- immediately starts the escort NPC), and accept goals on a `when group` step
+-- after the player chose Do it with a group (#7305).
 function ns.PolestarStepQuests()
 	if not stepDirty then return stepCache end
 	stepDirty = false
 	local out = {}
+	preAcceptOnStep = {}
 	local E, C = P.Engine, P.Compat
 	local g = E.GetGuide()
 	local i = g and E.GetLiveStep()
@@ -103,22 +127,26 @@ function ns.PolestarStepQuests()
 				if onQuest and t ~= "accept" and not C.IsQuestReadyForTurnIn(id) then
 					seen[id] = true
 					out[#out + 1] = id
-				elseif not onQuest and PRE_ACCEPT_VERBS[t] and isEscort(goal, id, E)
-					and not isCompleted(id, C) and not C.IsQuestReadyForTurnIn(id)
+				elseif not onQuest and not isCompleted(id, C) and not C.IsQuestReadyForTurnIn(id)
 					and not (E.EscortSkipped and E.EscortSkipped(g, id))
 					and not (E.IsQuestSkipped and E.IsQuestSkipped(id)) then
-					if not viewLoaded then
-						viewLoaded = true
-						if E.GetStepView then
-							local ok, v = pcall(E.GetStepView, i, true, true)
-							view = ok and v or nil
+					local pre = false
+					if PRE_ACCEPT_VERBS[t] and isEscort(goal, id, E) then pre = true
+					elseif t == "accept" and stepGroupDo(step, id) then pre = true end
+					if pre then
+						if not viewLoaded then
+							viewLoaded = true
+							if E.GetStepView then
+								local ok, v = pcall(E.GetStepView, i, true, true)
+								view = ok and v or nil
+							end
 						end
-					end
-					local vg = view and view.goals and view.goals[gi]
-					local st = (vg and vg.status) or goal.status
-					if st ~= "done" and st ~= "skipped" and st ~= "na" then
-						seen[id] = true
-						out[#out + 1] = id
+						local vg = view and view.goals and view.goals[gi]
+						if preAcceptOpen(goal, vg) then
+							seen[id] = true
+							preAcceptOnStep[id] = true
+							out[#out + 1] = id
+						end
 					end
 				end
 			end

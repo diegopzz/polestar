@@ -1775,6 +1775,51 @@ emit(printed[#printed] or "")
 	assert.match(nonEscortPrint, /not open in your quest log/i);
 });
 
+test('#7305: pre-accept group accept on a when group step after choosing Do it with a group', () => {
+	const [
+		beforeAnswerStep, beforePre, afterDoStep, preAccept, pending, kind, rel, searchOk, searchList, beforeDoSearch,
+	] = run(`
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(8)
+GF.Private.PolestarStepQuests = origStepQuests
+Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+Polestar.RegisterGuide({ id = "test/group-accept", pack = "test", title = "Group Accept", minLevel = 58, maxLevel = 60, steps = {
+	{ title = "Dead Man's Plea", when = { { k = "group", q = 8945 } }, goals = {
+		{ t = "accept", quest = 8945, title = "Dead Man's Plea", npc = 1, npcName = "Anthion", map = 1423, x = 26.1, y = 11.3 },
+	} },
+} })
+Polestar.Engine.SetGuide("test/group-accept")
+stub.advance(1)
+local Q = GF.Private.Quests
+emit(#GF.Private.PolestarStepQuests())
+emit(Q.PreAccept(8945))
+Polestar.Engine.AnswerGroup(8945, "do")
+stub.advance(1)
+emit(GF.Private.PolestarStepQuests())
+emit(Q.PreAccept(8945))
+emit(Q.Pending(8945))
+emit(Q.Kind(8945) or false)
+emit(Q.Relevant())
+emit(GF.Private.Comm.Search(8945))
+local lastMsg
+for _, m in ipairs(p.sent) do if m.prefix == "PSGF" and m.chatType == "CHANNEL" and m.text:sub(1, 1) == "S" then lastMsg = m.text end end
+emit(lastMsg and lastMsg:match("|([^|]*)$") or "")
+Polestar.Engine.AnswerGroup(8945, nil)
+stub.advance(1)
+emit(GF.Private.Comm.Search(8945))
+`);
+	assert.equal(beforeAnswerStep, 0, 'group accept stays out until the player chooses Do it with a group');
+	assert.equal(beforePre, false);
+	assert.deepEqual(afterDoStep, [8945], 'group accept on the live step after choosing group');
+	assert.equal(preAccept, true);
+	assert.equal(pending, true);
+	assert.equal(kind, 'g');
+	assert.deepEqual(rel, [{ id: 8945, kind: 'g', step: true }]);
+	assert.equal(searchOk, true, 'explicit search works before the quest is in the log');
+	assert.equal(searchList, '8945:g');
+	assert.equal(beforeDoSearch, false, 'search blocked until the group choice is answered');
+});
+
 test('pre-accept escort: Matcher matches and auto-replies between pre-accept players, handles in-log peer, auto-groups within 350 yd, and ignores off-step escorts', () => {
 	const [
 		foundBoth, replyPayload, inLogProgress, offStepFound, offStepReplies,
