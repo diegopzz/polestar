@@ -21098,6 +21098,7 @@ end
 -- ahead, or handed in later). Its goal is built once per quest while the
 -- player stays on one map (Own.strandGoal), at step Own.STRAND_STEP.
 Own.STRAND_STEP = -2 -- the step of a stranded hand-in's built goal: no guide step has it
+Engine.STRAND_STEP = Own.STRAND_STEP
 Own.strandGoals, Own.strandMap = {}, nil -- quest -> goal | false (no ender on that map); the map
 
 -- Whether a step of the loaded guide from the live step on turns quest q in

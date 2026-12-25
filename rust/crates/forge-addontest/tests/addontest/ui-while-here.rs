@@ -807,3 +807,54 @@ fn a_gathering_spot_row_wears_the_tracking_chip_while_the_minimap_tracks_herbs_a
 	assert_eq!(r["on"]["h"].as_f64().unwrap() - r["off"]["h"].as_f64().unwrap(), 24.0, "the row grows by the chip and its gap: {r}");
 	assert_eq!(r["target"], json!([-3, 1, 1429, 47.6, 69, "Peacebloom can grow here"]), "a click leads the arrow to the spot");
 }
+
+// bcpardo (#7130): profession guides hide later-step quest rows in the panel, but stranded hand-ins still matter.
+const PROFESSION_GUIDE: &str = r#"
+Polestar.RegisterGuide({
+	id = "test/pro", pack = "test", title = "Fishing", minLevel = 5, maxLevel = 60, category = "Professions",
+	sections = { { skill = "Fishing", skillLine = 356, from = 1, to = 75 } },
+	steps = { { title = "Fish", goals = { { t = "collect", item = 6291, itemName = "Raw Brilliant Smallfish", count = 50, skill = 356 } } } },
+})
+"#;
+
+#[test]
+fn profession_guide_while_here_panel_lists_stranded_hand_ins_not_later_turn_ins_7130() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.into(),
+		addons: vec![Addon::name("Polestar")],
+		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/pro" }"#.into())],
+		script: [
+			TEST_PACK,
+			TEST_SOURCE,
+			PROFESSION_GUIDE,
+			"stub.login()",
+			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
+			HELPERS,
+			r#"
+			E.SetGuide("test/pro")
+			GF.Layout()
+			local strand = { step = E.STRAND_STEP, here = "turnin", t = "turnin", quest = 1444, hereText = "Hand in Return to Fel'zerul", index = 1 }
+			local later = { step = 21, here = "turnin", t = "turnin", quest = 98095, hereText = "Use Flacons", index = 2 }
+			local gather = { step = 21, here = "gather", t = "collect", hereText = "Peacebloom can grow here", index = 3 }
+			E.GetWhileHereList = function() return { strand, later, gather } end
+			GF.FillHere(E)
+			emit({
+				shown = H:IsShown(),
+				row1 = row(1).Text:GetText(),
+				row2 = row(2):IsShown() and row(2).Text:GetText() or false,
+				row3 = row(3) and row(3):IsShown() or false,
+				kind = E.GuideKind(),
+			})
+			"#,
+		]
+		.join("\n"),
+		..Default::default()
+	});
+	let r = &out[0];
+	assert_eq!(r["kind"], "profession");
+	assert_eq!(r["shown"], true);
+	assert_eq!(r["row1"], "Hand in Return to Fel'zerul");
+	assert_eq!(r["row2"], "Peacebloom can grow here");
+	assert_eq!(r["row3"], false, "a later-step turn-in stays out of the panel: {r}");
+}
