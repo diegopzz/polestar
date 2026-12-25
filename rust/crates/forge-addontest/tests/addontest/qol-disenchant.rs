@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 // names (a German one for Strange Dust); the others are not cached, so the English fallback shows.
 const ITEMS: &str = r#"
 local w = stub.world
-local function item(id, name, class, quality, ilvl, equipLoc) w.itemInfo[id] = { name = name, classID = class, quality = quality, ilvl = ilvl, subclassID = 0, equipLoc = equipLoc } end
+local function item(id, name, class, quality, ilvl, equipLoc, subclassID) w.itemInfo[id] = { name = name, classID = class, quality = quality, ilvl = ilvl, subclassID = subclassID or 0, equipLoc = equipLoc } end
 item(9001, "Test Green Vest", 4, 2, 12)
 item(9002, "Test Green Sword", 2, 2, 12)
 item(9003, "Test Blue Helm", 4, 3, 27)
@@ -21,12 +21,17 @@ item(9005, "Test White Shirt", 4, 1, 12)
 item(9006, "Test Epic Blade", 2, 4, 45)
 item(9007, "Test Green Gem", 3, 2, 12)
 item(9008, "Test Green Cloak", 4, 2, 90)
-item(9009, "Test Green Wand", 2, 2, 3)
+item(9009, "Test Green Weapon Below the Bands", 2, 2, 3)
 item(9010, "Test Green Greaves", 4, 2, 23)
 item(9011, "Test Green Hammer", 2, 2, 53)
 item(9012, "Test Blue Dagger", 2, 3, 14)
 item(9013, "Test Green Shirt", 4, 2, 20, "INVTYPE_BODY")
 item(9014, "Test Blue Tabard", 4, 3, 30, "INVTYPE_TABARD")
+-- A wand is a weapon (class 2) of subclass 19 in the ranged slot, where a gun (3) and a crossbow (18) are too.
+item(9015, "Test Green Wand", 2, 2, 15, "INVTYPE_RANGEDRIGHT", 19)
+item(9016, "Test Blue Wand", 2, 3, 40, "INVTYPE_RANGEDRIGHT", 19)
+item(9017, "Test Green Gun", 2, 2, 15, "INVTYPE_RANGEDRIGHT", 3)
+item(9018, "Test Green Crossbow", 2, 2, 15, "INVTYPE_RANGEDRIGHT", 18)
 item(10940, "Seltsamer Staub", 7, 1, 1)
 "#;
 
@@ -42,7 +47,7 @@ local function lines(id)
 	end
 	return table.concat(out, "\n")
 end
-local ids = { 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009, 9010, 9011, 9012, 9013, 9014 }
+local ids = { 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009, 9010, 9011, 9012, 9013, 9014, 9015, 9016, 9017, 9018 }
 local function all()
 	local out = {}
 	for _, id in ipairs(ids) do out[tostring(id)] = lines(id) end
@@ -94,6 +99,13 @@ fn an_enchanter_sees_what_a_green_or_blue_weapon_or_armour_disenchants_into_and_
 		assert_eq!(with[id], "", "item {id}: nothing to say");
 	}
 	assert_eq!(with["9008"], "Disenchants into: 2\u{2013}5 Illusion Dust (or 2\u{2013}3 Greater Eternal Essence)", "the top band");
+	// A green and a blue wand are weapons in a band, and Disenchant takes neither (#6196); a gun and a crossbow,
+	// weapons of the same slot, keep their line.
+	for id in ["9015", "9016"] {
+		assert_eq!(with[id], "", "item {id}: a wand is not disenchanted");
+	}
+	assert_eq!(with["9017"], "Disenchants into: 1\u{2013}2 Lesser Magic Essence (or 1\u{2013}2 Seltsamer Staub)", "a gun of the wand's slot and band");
+	assert_eq!(with["9018"], with["9017"], "a crossbow too");
 }
 
 // The Lua table in QoL/Disenchant.lua is the table in data/disenchant.json, band for band.

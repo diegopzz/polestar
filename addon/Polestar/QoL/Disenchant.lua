@@ -14,6 +14,8 @@
 --   QoL.DisenchantLoot(classID, quality, itemLevel) -> { { item, chance, min, max }, ... } | nil   -- best first
 --   QoL.DisenchantText(classID, quality, itemLevel) -> text | nil   -- the line's words, without the Enchanting check
 --   QoL.DisenchantLine(itemID, link?) -> text | nil   -- the line for this character
+--   QoL.DisenchantKind(itemID) -> 2 | 4 | nil   -- the class of a weapon or armour Disenchant takes by its kind
+--                                                -- (not a shirt, a tabard or a wand; DisenchantBag.lua asks too)
 --
 -- Client: C_Item.GetItemInfo's quality and item level, C_Item.GetItemInfoInstant's class, the Enchanting
 -- skill line (Compat.GetSkillRank).
@@ -146,14 +148,18 @@ end
 
 -- Shirts and tabards are armour (class 4) but cannot be disenchanted.
 local NOT_DISENCHANTED = { INVTYPE_BODY = true, INVTYPE_TABARD = true }
+-- A wand is a weapon (class 2) of subclass 19, and cannot be either (#6196). By its subclass, not its slot:
+-- guns and crossbows are weapons of the wand's slot (INVTYPE_RANGEDRIGHT) and are disenchanted.
+local NOT_DISENCHANTED_SUBCLASS = { [19] = true }
 
 -- An item's class (2 weapon, 4 armour) when Disenchant takes it by its kind, else nil; its quality and level are
 -- for the caller. DisenchantBag.lua asks this too.
 function QoL.DisenchantKind(itemID)
 	local C = ns.Compat
-	local classID, _, equipLoc = C.ItemKind(itemID)
+	local classID, subclassID, equipLoc = C.ItemKind(itemID)
 	if C.IsSecret(classID) or (classID ~= 2 and classID ~= 4) then return nil end
 	if NOT_DISENCHANTED[equipLoc] then return nil end
+	if classID == 2 and NOT_DISENCHANTED_SUBCLASS[subclassID] then return nil end
 	return classID
 end
 

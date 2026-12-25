@@ -109,6 +109,21 @@ emit(why)`);
 	assert.deepEqual(out[0], ['kind', 'kind', 'ok']);
 });
 
+test('a green wand is never offered: Disenchant does not take it, but a gun or crossbow of the same slot it does (#6196)', () => {
+	// The wand is a weapon (class 2) of subclass 19 in the ranged slot, where a gun (3) and a crossbow (18) are too:
+	// the slot is no test, the subclass is.
+	const out = qol(`
+q.items[123] = { name = "Lesser Magic Wand", quality = 2, classID = 2, subclassID = 19, level = 15, equipLoc = "INVTYPE_RANGEDRIGHT" }
+q.items[124] = { name = "Mage-Eye Blunderbuss", quality = 2, classID = 2, subclassID = 3, level = 31, equipLoc = "INVTYPE_RANGEDRIGHT" }
+q.items[125] = { name = "Crossbow of the Same Slot", quality = 2, classID = 2, subclassID = 18, level = 31, equipLoc = "INVTYPE_RANGEDRIGHT" }
+q.addItem(0, 12, 123); q.addItem(0, 13, 124); q.addItem(0, 14, 125)
+local why = {}
+for slot = 12, 14 do local e, reason = DB.Eligible(0, slot, 300); why[#why + 1] = reason or "ok" end
+emit({ why = why, kind = { tostring(Polestar.QoL.DisenchantKind(123)), tostring(Polestar.QoL.DisenchantKind(124)) } })`);
+	assert.deepEqual(out[0].why, ['kind', 'ok', 'ok']);
+	assert.deepEqual(out[0].kind, ['nil', '2']);
+});
+
 test('a worn green is never offered: only the bags are read', () => {
 	const out = qol(`
 -- Gloves worn (not in the bags): the client's worn slots are never read.

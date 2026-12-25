@@ -9763,7 +9763,9 @@ DisenchantBag.Macro(entry), DisenchantBag.Holds(entry)
 ```
 
 An item counts when it is in the bags (worn slots are never read), uncommon
-(green: never a blue or an epic), a weapon or armour, item level 5 or more, not a quest's and not
+(green: never a blue or an epic), a weapon or armour that Disenchant takes
+by its kind (`QoL.DisenchantKind`: not a shirt, a tabard or a wand), item
+level 5 or more, not a quest's and not
 bound to a quest, within the Enchanting skill (Classic's per-item
 requirement), and not rated an upgrade by the gear advice (`Gear.IsUpgrade`,
 `Gear.FillsEmptySlot`); a soulbound one also not when it is better than what
@@ -9946,6 +9948,7 @@ Polestar.QoL.Rest.Refresh(force)                      -- read the aura and the b
 Polestar.QoL.DisenchantLoot(classID, quality, itemLevel) -> { { item, chance, min, max }, ... } | nil   -- best first
 Polestar.QoL.DisenchantText(classID, quality, itemLevel) -> text | nil
 Polestar.QoL.DisenchantLine(itemID, link?) -> text | nil                                                 -- for this character
+Polestar.QoL.DisenchantKind(itemID) -> 2 | 4 | nil    -- the class of a weapon or armour Disenchant takes by its kind
 ```
 
 - **What** (Hooks.ItemLines owner "disenchant"): an uncommon or rare weapon
@@ -9959,6 +9962,13 @@ Polestar.QoL.DisenchantLine(itemID, link?) -> text | nil                        
   (`data/disenchant.json`; the Lua copy in QoL/Disenchant.lua is kept equal
   by a test). No Enchanting, another class or quality, or an item level no
   band covers: no line.
+- **Not taken by Disenchant** (`QoL.DisenchantKind`, which
+  `QoL/DisenchantBag` asks too): shirts and tabards, by their slot
+  (`INVTYPE_BODY`, `INVTYPE_TABARD`; #5935), and wands, by their subclass
+  (19; #6196). A wand is a weapon in the table's bands like any other, so
+  the class, the quality and the level do not tell it. By its subclass, not
+  its slot: guns (3) and crossbows (18) are weapons of the wand's slot and
+  are disenchanted.
 
 ### Items kept for later — QoL/Keep, asks the Engine
 
