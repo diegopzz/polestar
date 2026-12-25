@@ -41,7 +41,7 @@ test('release data picks up optional lines only at the corrected position and ta
 	assert.deepEqual(flags(), [[undefined, undefined], [undefined, undefined]]);
 });
 
-test('a hand-in skips an optional data objective and still checks the next line (#7097)', { skip: !hasLua }, (t) => {
+test('a hand-in skips an optional data objective and still checks the next line (#7097)', { skip: !hasLua && 'no Lua 5.1' }, (t) => {
 	const data = escortData();
 	const quest = data.quests[9700];
 	quest.escort = false;
@@ -67,7 +67,7 @@ test('a hand-in skips an optional data objective and still checks the next line 
 	}
 });
 
-test('looting a quest item puts it in bags and credits every held quest asking for it', { skip: !hasLua }, () => {
+test('looting a quest item puts it in bags and credits every held quest asking for it', { skip: !hasLua && 'no Lua 5.1' }, () => {
 	const collect = (quest, count) => ({ t: 'collect', item: 8392, itemName: 'Blasted Boar Lung', quest, oi: 1, count, map: 1429, x: 50, y: 50 });
 	const guide = { id: 'test/loot', pack: 'test', title: 'Supplies', minLevel: 1, maxLevel: 10, steps: [
 		{ goals: [collect(2581, 2)] },
@@ -87,7 +87,7 @@ test('looting a quest item puts it in bags and credits every held quest asking f
 // A goto with a height (a cellar's stairs, a raised floor, an NPC's deck) is reached only by a visit the client's
 // UnitPosition confirms on that floor (Nav.AllowGuideArrival, #3210). The simulated player stands at the goal's
 // point on its floor, as a player who walked there does; one on another floor is not there.
-test('the simulated player reaches a goto with a height on its floor: the Gallows\' End cellar stairs', { skip: !hasLua }, async (t) => {
+test('the simulated player reaches a goto with a height on its floor: the Gallows\' End cellar stairs', { skip: !hasLua && 'no Lua 5.1' }, async (t) => {
 	const guide = { id: 'test/floor', pack: 'test', title: 'Floors', minLevel: 1, maxLevel: 10, steps: [
 		{ title: 'Brill', goals: [{ t: 'goto', map: 1420, x: 10, y: 10, text: 'Brill' }] },
 		{ title: 'The cellar stairs', goals: [{ t: 'goto', map: 1420, x: 61.66, y: 51.5, z: 34.3, text: 'The cellar stairs' }] },
@@ -199,7 +199,7 @@ test('--learn takes profession names separated by commas, and not with --honest'
 	assert.match(honest.out, /--learn plays in the addon: it does not go with --honest/);
 });
 
-test('a skipped quest collect does not block the active collect beside it', { skip: !hasLua }, async (t) => {
+test('a skipped quest collect does not block the active collect beside it', { skip: !hasLua && 'no Lua 5.1' }, async (t) => {
 	const guide = { id: 'test/collects', pack: 'test', title: 'Two errands', minLevel: 1, maxLevel: 5, steps: [
 		{ goals: [{ t: 'accept', quest: 1, title: 'The Sceptre' }] },
 		{ goals: [{ t: 'accept', quest: 2, title: 'The Gem', closedBy: [1] }] },
@@ -216,7 +216,7 @@ test('a skipped quest collect does not block the active collect beside it', { sk
 	}
 });
 
-test('the simulated player earns a currency balance and a PvP rank, and a step gated on both then applies', { skip: !hasLua }, async (t) => {
+test('the simulated player earns a currency balance and a PvP rank, and a step gated on both then applies', { skip: !hasLua && 'no Lua 5.1' }, async (t) => {
 	const guide = { id: 'test/ranked', pack: 'test', title: 'Ranked', minLevel: 1, maxLevel: 60, steps: [
 		{ goals: [{ t: 'currency', currency: 1792, amount: 500, currencyName: 'Honor Points' }] },
 		{ goals: [{ t: 'pvprank', pvpRank: 2 }] },
@@ -331,7 +331,7 @@ test('the pack folder is the one argument; two folders, or a folder and --pack, 
 	assert.match(none.out, /no pack\.json in /);
 });
 
-test('inside-dungeon turn-ins after enter need no outdoor coordinates, while unlocated goals elsewhere still fail', { skip: !hasLua }, () => {
+test('inside-dungeon turn-ins after enter need no outdoor coordinates, while unlocated goals elsewhere still fail', { skip: !hasLua && 'no Lua 5.1' }, () => {
 	const dungeon = { k: 'dungeon', name: 'Shadowfang Keep', map: 33 };
 	const enter = { t: 'enter', location: dungeon.name, map: 1421, x: 44.8, y: 67.8 };
 	const turnin = { t: 'turnin', quest: 1098, title: 'Deathstalkers in Shadowfang' };

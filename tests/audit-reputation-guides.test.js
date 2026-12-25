@@ -14,7 +14,7 @@ const { validateGuides } = require('../tools/lib/dsl/validate');
 const { Diagnostics } = require('../tools/lib/dsl/diag');
 
 const REP_DIR = path.join(__dirname, '..', 'guides', 'forever', 'reputation');
-const skip = !fs.existsSync(path.join(DATA, 'professions.json'));
+const skip = needs('professions.json');
 
 let cachedData = null;
 function refData() {
