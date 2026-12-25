@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { quiet, fakeAddons } = require('./helpers/cli');
 const { tmpdir } = require('./helpers/tmp');
+const { NO_SYMLINK } = require('./helpers/symlink');
 const { TOC_MARKER } = require('../tools/lib/pack/format');
 const install = require('../tools/commands/install');
 const { detectAddonsDirs } = require('../tools/lib/addons');
@@ -116,7 +117,7 @@ test('install removes the folders 0.4.3 folded into others and leaves another sk
 	assert.deepEqual(fs.readdirSync(dest).sort(), ['Polestar', 'Polestar_Guides', 'Polestar_FreeMode', 'Polestar_Lookup', 'Polestar_Movers', 'Polestar_Nav', 'Polestar_Options', 'Polestar_Skin_Example', 'Polestar_Skin_Joes', 'OtherAddon'].sort());
 });
 
-test('--link symlinks the folders, and a later copy replaces the links without touching the sources', async () => {
+test('--link symlinks the folders, and a later copy replaces the links without touching the sources', { skip: NO_SYMLINK }, async () => {
 	const src = compiledAddons();
 	const dest = liveAddOns();
 	assert.equal((await quiet(() => install.run(['--dest', dest, '--addons', src, '--link', '--recorder'], {}))).result, 0);
@@ -284,10 +285,6 @@ test('install refuses to replace its own source, install into the source, or rep
 	const nested = await quiet(() => install.run(['--dest', path.join(src, 'Polestar'), '--addons', src, '--link'], {}));
 	assert.equal(nested.result, 1);
 	assert.match(nested.out, /is inside the source/);
-	// An AddOns folder symlinked to the source tree.
-	const linked = path.join(tmpdir(), 'AddOns');
-	fs.symlinkSync(src, linked, 'dir');
-	assert.equal((await quiet(() => install.run(['--dest', linked, '--addons', src, '--link'], {}))).result, 1);
 	// A same-named folder that is not that addon is left alone.
 	const dest = tmpdir();
 	fs.mkdirSync(path.join(dest, 'Polestar'));
@@ -297,6 +294,14 @@ test('install refuses to replace its own source, install into the source, or rep
 	assert.match(foreign.out, /has no Polestar\.toc; not an installed Polestar/);
 	assert.equal(fs.readFileSync(path.join(dest, 'Polestar', 'notes.txt'), 'utf8'), 'mine\n');
 	// Sources are untouched by all of the above.
+	for (const n of ['Polestar', 'Polestar_Guides']) assert.ok(fs.existsSync(path.join(src, n, `${n}.toc`)), n);
+});
+
+test('install refuses an AddOns folder that is a link to the source tree', { skip: NO_SYMLINK }, async () => {
+	const src = compiledAddons();
+	const linked = path.join(tmpdir(), 'AddOns');
+	fs.symlinkSync(src, linked, 'dir');
+	assert.equal((await quiet(() => install.run(['--dest', linked, '--addons', src, '--link'], {}))).result, 1);
 	for (const n of ['Polestar', 'Polestar_Guides']) assert.ok(fs.existsSync(path.join(src, n, `${n}.toc`)), n);
 });
 
@@ -450,7 +455,7 @@ test('auto-detect finds native Windows and macOS installs by .flavor.info (platf
 	assert.deepEqual(detectAddonsDirs(home, { platform: 'linux', root: macRoot }), []);
 });
 
-test('install --link of a pack links its built dist/ folder, so a later compile shows after /reload', async () => {
+test('install --link of a pack links its built dist/ folder, so a later compile shows after /reload', { skip: NO_SYMLINK }, async () => {
 	const pack = miniCopy();
 	const dest = liveAddOns();
 	const r = await quiet(() => install.run([...packArgs(pack), '--dest', dest, '--link'], {}));

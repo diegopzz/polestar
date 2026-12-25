@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { quiet } = require('./helpers/cli');
 const { tmpdir } = require('./helpers/tmp');
+const { NO_SYMLINK } = require('./helpers/symlink');
 const { command, tool } = require('./helpers/commands');
 const [doctor, skipDoctor] = command('doctor');
 
@@ -128,7 +129,7 @@ test('doctor <dir> checks that pack; two folders, or one without pack.json, are 
 	assert.match(none.lines[0], /no pack\.json in /);
 });
 
-test('our guides reached through a symlink are checked as ours', { skip: skipDoctor }, async () => {
+test('our guides reached through a symlink are checked as ours', { skip: skipDoctor || NO_SYMLINK }, async () => {
 	const { OFFICIAL_DIR } = require('../tools/lib/dsl/project');
 	const link = path.join(tmpdir(), 'guides-link');
 	fs.symlinkSync(OFFICIAL_DIR, link, 'dir');

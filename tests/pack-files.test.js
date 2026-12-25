@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { DATA_DIR } = require('./helpers/dsl');
 const { tmpdir } = require('./helpers/tmp');
+const { NO_SYMLINK } = require('./helpers/symlink');
 const { readManifest, readPackFile } = require('../tools/lib/pack/manifest');
 const { buildPack } = require('../tools/lib/pack/build');
 
@@ -45,17 +46,21 @@ function build(dir) {
 
 const messages = (r) => r.diag.list.map((d) => `${d.severity}: ${d.message}`);
 
-test('readPackFile reads a plain file of the pack folder, nothing for an absent one, and refuses a link', () => {
-	const { dir, secret } = pack();
+test('readPackFile reads a plain file of the pack folder, nothing for an absent one, and refuses a folder in a file\'s place', () => {
+	const { dir } = pack();
 	assert.equal(readPackFile(dir, 'pack.json').text, JSON.stringify(MANIFEST));
 	assert.deepEqual(readPackFile(dir, 'LICENSE'), {});
-	fs.symlinkSync(secret, path.join(dir, 'LICENSE'));
-	assert.match(readPackFile(dir, 'LICENSE').error, /^LICENSE is a link or not a plain file/);
 	fs.mkdirSync(path.join(dir, 'legs.json'));
 	assert.match(readPackFile(dir, 'legs.json').error, /^legs\.json is a link or not a plain file/);
 });
 
-test('a LICENSE, retired.json or legs.json linked out of the pack folder is an error and never read into the build', () => {
+test('readPackFile refuses a file reached through a link', { skip: NO_SYMLINK }, () => {
+	const { dir, secret } = pack();
+	fs.symlinkSync(secret, path.join(dir, 'LICENSE'));
+	assert.match(readPackFile(dir, 'LICENSE').error, /^LICENSE is a link or not a plain file/);
+});
+
+test('a LICENSE, retired.json or legs.json linked out of the pack folder is an error and never read into the build', { skip: NO_SYMLINK }, () => {
 	const { dir, secret } = pack();
 	for (const name of ['LICENSE', 'retired.json', 'legs.json']) fs.symlinkSync(secret, path.join(dir, name));
 	const r = build(dir);
@@ -73,13 +78,17 @@ test('a LICENSE, retired.json or legs.json linked out of the pack folder is an e
 	assert.equal(String(ok.files['LICENSE.txt']), 'MIT License\n');
 });
 
-test('a pack.json that is a link is refused, and one that is no JSON is reported without its contents', () => {
-	const { dir, secret } = pack();
+test('a pack.json that is a link is refused', { skip: NO_SYMLINK }, () => {
+	const { dir } = pack();
 	const linked = tmpdir('polestar-linked-');
 	fs.symlinkSync(path.join(dir, 'pack.json'), path.join(linked, 'pack.json'));
 	const refused = readManifest(linked);
 	assert.equal(refused.manifest, null);
 	assert.match(refused.diags[0].message, /^pack\.json is a link or not a plain file/);
+});
+
+test('a pack.json that is no JSON is reported without its contents, and so is a retired.json', () => {
+	const { dir, secret } = pack();
 	fs.copyFileSync(secret, path.join(dir, 'pack.json'));
 	const bad = readManifest(dir);
 	assert.equal(bad.manifest, null);
@@ -93,7 +102,7 @@ test('a pack.json that is a link is refused, and one that is no JSON is reported
 	assert.doesNotMatch(retired, /oauth|do-not-ship/);
 });
 
-test('a picture folder linked out of the pack folder holds no picture', () => {
+test('a picture folder linked out of the pack folder holds no picture', { skip: NO_SYMLINK }, () => {
 	const { dir, outside } = pack();
 	// A 64x64 TGA header: width and height at bytes 12 and 14.
 	const tga = Buffer.alloc(18);

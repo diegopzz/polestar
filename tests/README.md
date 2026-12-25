@@ -120,6 +120,7 @@ an API the stub provides: what it reports may not exist on Forever.
 | `helpers/dsl.js` | The toolchain tests' helpers: the fixture reference data (`DATA_DIR`, `fixtureData`), `compile` of guide text, `writeTestPack` |
 | `helpers/cli.js` | `polestar(args, { cwd, env, input })` runs the command line as a child process; `quiet(fn)` runs a command in-process with its output captured; `fakeAddons` lays out addon folders for pack and install tests |
 | `helpers/data.js` | `needs(...files)`: the one skip reason for a test that reads `data/forever` when those files are not built |
+| `helpers/symlink.js` | `NO_SYMLINK`: the one skip reason for a test that makes a symbolic link when the account cannot (on Windows: without Developer Mode or the symlink privilege); `false` where it can |
 | `helpers/locale.js` | `fakeLocale(locale, strings)`: Lua for `runAddon`'s `before` that makes `GetLocale()` return `locale` and fills `Polestar.L` with `strings` when `Core/Locale.lua` asks for the language folder (`C_AddOns.LoadAddOn`), as the client runs its `Interface.lua`. Fake a locale Polestar does not ship (`itIT`); a shipped one throws |
 | `helpers/tmp.js` | `tmpdir()`: a fresh temporary folder, removed when the test process exits |
 | `helpers/codex.js` | `writeCodexPack`, `sampleCodex`: a loadable `Polestar_Codex` built from a Codex object such as `fixtures/codex/sample.json` |
@@ -161,6 +162,14 @@ CI, they skip; everything else runs.
 
 `perf.test.js` also loads the local data addons when they are built.
 
+A test that makes a symbolic link needs the account's right to, as `install
+--link` does: where it is refused (on Windows, without Developer Mode or the
+symlink privilege), the test skips with the reason `helpers/symlink.js`
+gives. `doctor.test.js` (a guide folder reached through a link),
+`flow-diff.test.js` (`--base-data`), `install.test.js` (`--link`) and
+`pack-files.test.js` (a file, a folder or a picture folder reached through a
+link) do; their other tests run as before.
+
 ## Conventions
 
 - **Behaviour, not implementation.** A test drives the addon or a command the
@@ -173,5 +182,6 @@ CI, they skip; everything else runs.
   fetch; the playground tests bind `127.0.0.1` on a free port.
 - **Self-contained.** A test writes only under `tmpdir()`, never into the
   repository.
-- **Skips say why.** A test that needs local data skips with a reason naming
-  what is missing, never fails for it.
+- **Skips say why.** A test that needs local data, or a right the account
+  may lack (a symbolic link), skips with a reason naming what is missing,
+  never fails for it.

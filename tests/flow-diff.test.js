@@ -11,6 +11,7 @@ const { traced, branchesOf, playKey } = require('../tools/lib/flowdiff/play');
 const { levelOffsetLua, parseLevelOffset } = require('../tools/lib/playtest-level');
 const flowDiff = require('../tools/commands/flow-diff');
 const { quiet } = require('./helpers/cli');
+const { NO_SYMLINK } = require('./helpers/symlink');
 
 // Two zones side by side on one continent, 10 yd per map percent: map 1 "West" from x 0 to 1,000 yd, map 2 "East"
 // from 1,000 to 2,000. A place is [continent, the frame's top-to-bottom yards, left-to-right yards].
@@ -198,7 +199,7 @@ test('branches: each start race down its guides\' default `next`, experimental c
 // #3826: the weekly run compiled the last release's guides (v0.4.2.2) on today's data, which had dropped quests those
 // guides name, so the base did not compile and nothing was compared. --base-data gives the base tree the data its
 // release shipped with: a checked-out tree links it as its data/forever, with the sources beside it.
-test('--base-data: the base tree plays on its own reference data; missing data is a usage error naming it', async () => {
+test('--base-data: the base tree plays on its own reference data; missing data is a usage error naming it', { skip: NO_SYMLINK }, async () => {
 	const fs = require('node:fs');
 	const os = require('node:os');
 	const path = require('node:path');
