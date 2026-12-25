@@ -1,6 +1,8 @@
 'use strict';
 // The local reference data (data/forever) that some tests read. A fresh clone
-// (CI) has none, so those tests skip with the one message needs() gives.
+// has none, so those tests skip with the one message needs() gives. A pull
+// request's CI run restores the public data next's last run built, so there
+// they run (docs/CI.md, "Reference data"); a push's run has none.
 
 const fs = require('node:fs');
 const path = require('node:path');

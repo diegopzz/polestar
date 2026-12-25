@@ -126,6 +126,17 @@ an API the stub provides: what it reports may not exist on Forever.
 | `helpers/packs.js` | `TEST_PACK`, `TEST_SOURCE`: the Lua lines that register the test community addon and make it the suggestion source |
 | `helpers/profile.js` | `profileGuide`: plays a guide with every handler timed. Also a command: `node tests/helpers/profile.js <guide> [race] [class] --packs [--sample=1000]` |
 | `helpers/guide-engine.js` | `officialGuides()`: every guide under `guides/` compiled once with the real data (legacy left out); `stepGroups(guide, data, who, steps)`: the Engine's focus and groups of those steps for one character, with nothing done |
+| `helpers/play-guide.js` | `playGuide(lines, script, before?, saved?)`: a guide written in the test, compiled from the fixture data and played in the real Engine against the stub world by a level-5 Human Warrior. `script` runs with `w` the stub world, `E` the Engine and `snap()`, and the snapshots come back in order. `statuses(snapshot, s)`: step `s`'s goal statuses; `SAVED_ID`: the guide's id, for `saved` |
+| `helpers/playtest.js` | The playtests' `skip` (the reference data or Lua 5.1 missing: `needs`, `hasLua`), `PACKS` (the fixture packs) and `lines(out)`: a command's output as its non-empty lines |
+| `helpers/guides-reported.js` | What the `guides-reported-*.test.js` files share: `skip`; the goals of a guide compiled with the reference data (`compiled`, `goals`, `allGuides`, `at`); a goal's status in the real Engine (`engineRun`, `questGoalStatus`, `stepView`); every character's route on a side (`routes`, `chainFrom`); and our guides' paths under short names (`BARRENS`, `WESTFALL`, …) |
+| `helpers/guide-levels.js` | `guideHeaders(dir)`: our guides' headers as the level checks read them, by guide id (its levels for each faction it serves, its `next` guides, its category); `FACTIONS` |
+| `helpers/names.js` | `namesPack(locale, names)`: a language folder holding only a `Names.lua`, as `forge data names` writes it, built from a few names; its `stubLua` makes the stubbed client load it when Polestar asks (`C_AddOns.LoadAddOn`) |
+| `helpers/navscene.js` | `Scene`: a tile's synthetic client geometry for the navigation grid's tests (terrain of a height function with holes, then boxes, floors, water and areas; `geom()` gives it in the shape `tools/lib/nav/geom`'s `tileGeometry` returns). `ADT` and `QUAD`: a tile's and a quad's width in yards |
+| `helpers/skin-audit.js` | The skin audit's groups: `groups(kind, index)` names the looks, surfaces and scales of one of three parts (`tabs` by tab style, `atlas`, the rest); `check(group)` runs the audit (`tools/preview/audit.js`) over them and fails on a finding not expected. `skip` where the preview tools are not in the checkout |
+| `helpers/timing.js` | `assertTiming(within, message)`: a timing budget as an assertion, which under `POLESTAR_TIMING_BUDGETS=warn` (CI) prints a warning annotation instead of failing; `ENV` is that variable's name |
+| `helpers/commands.js` | `command(name)`: a `tools/commands` module a test drives, with the test's `skip` reason where a sparse checkout has no `tools/commands` (a require that crashes the file at load reads as a test failure); `tool(rel)`: the same for any file under `tools/` |
+| `helpers/files.js` | `filesUnder(dir, ext, skip?)`: every file under a folder, in directory order, whose name ends with `ext` and that the optional `skip` RegExp does not match |
+| `helpers/discord-fakes.js` | The bug bot's tests' in-memory Discord and GitHub, plain maps recording what was written: `fakeDiscord()`, `fakeGitHub()`, `fakeMedia()` (screenshots "copied"), `quietLog` |
 
 ## Fixtures
 
@@ -141,8 +152,11 @@ for the guide menu scenes of `preview` and `text-fit.test.js` (`preview`).
 
 Some tests read what only a maintainer's machine has. Each checks for its
 input at load time and, when it is missing, skips with the reason (for
-`data/forever`, the one `helpers/data.js` gives). On a fresh clone, and in
-CI, they skip; everything else runs.
+`data/forever`, the one `helpers/data.js` gives). On a fresh clone they
+skip, and in CI on a push; a pull request's run restores the public
+reference data that `next`'s last run built, and there the tests it
+covers run ([docs/CI.md](../docs/CI.md), "Reference data"). Everything
+else runs everywhere.
 
 | Local input | Built by | Tests that use it |
 |---|---|---|
