@@ -10,5 +10,19 @@
 	},
 	"1447": {
 		"5343": { "x": 66.12, "y": 9.07, "source": "#5758, Jagged Reef discovered at the reported position" }
+	},
+	"1423": {
+		"5062": {
+			"x": 44.9,
+			"y": 16.2,
+			"outsideHitRect": true,
+			"source": "#7278, Quel'Lithien Lodge discovery at map 1423 @44.89,16.18 live"
+		},
+		"5073": {
+			"x": 56.3,
+			"y": 16.8,
+			"outsideHitRect": true,
+			"source": "#7277, Zul'Mashar discovery at map 1423 @56.30,16.77 live (overlay centre is north-east of the troll camp)"
+		}
 	}
 }
