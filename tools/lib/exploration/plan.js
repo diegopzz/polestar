@@ -126,8 +126,11 @@ function fromPoint(ctx, from) {
 	throw new Error(`exploration spec: bad from ${JSON.stringify(from)}`);
 }
 
-function nodesOf(ctx, map) {
-	return ctx.areas[map].map((o) => ({ o, pt: ctx.project.point(map, o.x, o.y, 'e') }));
+function nodesOf(ctx, map, excludeAreas) {
+	const skip = excludeAreas && excludeAreas.length ? new Set(excludeAreas) : null;
+	return ctx.areas[map]
+		.filter((o) => !skip || !o.areas.some((a) => skip.has(a.name)))
+		.map((o) => ({ o, pt: ctx.project.point(map, o.x, o.y, 'e') }));
 }
 
 function centroid(nodes) {
@@ -188,7 +191,7 @@ function planRoute(ctx, guide, route, side) {
 	const out = [];
 	let at = null;
 	visits.forEach((v, i) => {
-		const nodes = nodesOf(ctx, v.map);
+		const nodes = nodesOf(ctx, v.map, v.excludeAreas);
 		const first = i === 0 ? route.start : v.from;
 		let start = first ? fromPoint(ctx, first) : at;
 		const pick = (name, what) => {
@@ -244,4 +247,4 @@ function planGuide(ctx, guide) {
 	return out;
 }
 
-module.exports = { context, planGuide, planRoute, goalNotes, overlayLevel, isLater, areaLabel, chunks, MAX_GOALS_PER_STEP };
+module.exports = { context, planGuide, planRoute, goalNotes, overlayLevel, isLater, areaLabel, chunks, nodesOf, MAX_GOALS_PER_STEP };

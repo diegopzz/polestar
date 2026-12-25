@@ -167,6 +167,23 @@ test('areas 10+ levels above a guide below the cap wait for a step of their own'
 	assert.equal(P.isLater(o(0), 12), false, 'no known level');
 });
 
+test('excludeAreas leaves named overlays out of a zone tour (#7273)', () => {
+	const ctx = {
+		areas: {
+			1423: [
+				{ x: 83.8, y: 65.1, areas: [{ name: 'New Avalon', level: 55 }] },
+				{ x: 71.7, y: 49.6, areas: [{ name: "Light's Hope Chapel", level: 57 }] },
+			],
+		},
+		project: { point: (map, x, y) => ({ map: Number(map), x, y, f: 'e', c: 0, wx: x, wy: y }) },
+	};
+	const all = P.nodesOf(ctx, 1423);
+	const cut = P.nodesOf(ctx, 1423, ['New Avalon']);
+	assert.equal(all.length, 2);
+	assert.equal(cut.length, 1);
+	assert.ok(cut[0].o.areas.some((a) => a.name === "Light's Hope Chapel"));
+});
+
 test('steps split evenly at no more than 8 explore goals', () => {
 	const n = (k) => Array.from({ length: k }, (_, i) => i);
 	assert.deepEqual(P.chunks(n(8)).map((c) => c.length), [8]);

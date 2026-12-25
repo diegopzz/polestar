@@ -236,6 +236,8 @@ const GUIDES = [
 					},
 					{
 						zone: 'Eastern Plaguelands',
+						// Forever-only Scarlet Enclave pocket; not on the Legacy Challenge world-map checklist (#7273).
+						excludeAreas: ['New Avalon'],
 						travel: "Eastern Plaguelands lie east of Western Plaguelands, across the Thondroril River. Light's Hope Chapel in the east has flight masters for both factions.",
 					},
 				],

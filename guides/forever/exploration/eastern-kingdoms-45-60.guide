@@ -7,7 +7,7 @@ levels 45-60
 zone map 1415
 
 # Every discoverable area of The Hinterlands, Searing Gorge, Burning Steppes,
-# Deadwind Pass, Blasted Lands, Western Plaguelands, Eastern Plaguelands (79 map
+# Deadwind Pass, Blasted Lands, Western Plaguelands, Eastern Plaguelands (78 map
 # overlays), for both factions. Each `explore` point is the centre of the area's
 # map overlay hit rect in the Forever client's tables (WorldMapOverlay,
 # UiMapXMapArt, UiMap, AreaTable via wago.tools, build 1.60.1.70338), in the
@@ -130,7 +130,7 @@ step Western Plaguelands (2/2)
 
 step Eastern Plaguelands (1/3)
   zone Eastern Plaguelands
-  tip 23 areas to discover here, levels 54-59.
+  tip 22 areas to discover here, levels 54-59.
   note "Eastern Plaguelands lie east of Western Plaguelands, across the Thondroril River. Light's Hope Chapel in the east has flight masters for both factions."
   note "Flight path here: Light's Hope Chapel (Khaelyn Steelwing)." only Alliance
   note "Flight path here: Light's Hope Chapel (Georgia)." only Horde
@@ -140,7 +140,6 @@ step Eastern Plaguelands (1/3)
   explore 44.8,68.9 "Pestilent Scar" live
   explore 53.8,74 "Lake Mereldar" live
   explore 68.4,76.4 "Tyr's Hand" live
-  explore 83.8,65.1 "New Avalon" live
   explore 84.3,41.5 "The Noxious Glade" live
 
 step Eastern Plaguelands (2/3)
