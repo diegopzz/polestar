@@ -482,6 +482,21 @@
 		],
 		"note": "Prove Your Worth rewards 875 XP on Forever, as players' hand-ins at a full-XP level show and the live server's quest record computes; the data had 840. Players can take Prove Your Worth (421) from level 9 on Forever; the data had 12."
 	},
+	"447": {
+		"set": {
+			"pre": [
+				445
+			],
+			"preAny": [
+				445
+			]
+		},
+		"source": {
+			"kind": "in-game-check",
+			"ref": "#6545 (5.0.1 Beta): a level-22 Orc Mage arriving in Silverpine Forest without Delivery to Silverpine Forest (445) was offered A Recipe For Death (447) in While here, and Apothecary Renferrel (1937) did not offer the quest; both Horde leveling guides turn in 445 at Renferrel right before accepting 447"
+		},
+		"note": "A Recipe For Death (447, Apothecary Renferrel at The Sepulcher) requires Delivery to Silverpine Forest (445) first. Without that prerequisite, While here offered 447 to Orc, Troll, Tauren, and Skyborne characters arriving from Ashenvale or Stonetalon without having run Tirisfal or Brill (#6545)."
+	},
 	"465": {
 		"set": {
 			"pre": [

@@ -1705,3 +1705,11 @@ test('End of the Dark Horde (84377) hands in only to Master Mathias Shaw (332) (
 	assert.equal(set.races, 4294967373);
 	assert.deepEqual(set.end, { npc: [332], object: [] });
 });
+
+// #6545: A Recipe For Death (447, Apothecary Renferrel) requires Delivery to Silverpine Forest (445) first.
+test('A Recipe For Death (447) requires Delivery to Silverpine Forest (445) (#6545)', () => {
+	const set = corrections.quests[447]?.set;
+	assert.deepEqual(set.pre, [445]);
+	assert.deepEqual(set.preAny, [445]);
+	assert.deepEqual(blockingPrereqs({ id: 447, ...set }), { all: [], any: [445] });
+});
