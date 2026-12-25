@@ -822,6 +822,19 @@ test('Kolbi on Discord (#1695): Helcular\'s Rod is farmed on the Foothill Cavern
 	assert.ok(Math.abs(list[at(list, 'turnin 552', is('turnin', 552))].s - list[at(list, 'turnin 539', is('turnin', 539))].s) <= 1, 'handed in on the mine trip\'s Tarren Mill stop (Darthalia\'s hand-in a step of its own)');
 });
 
+test("#7245: Valuable Vantages' western vial waits until Helcular's Rod is ready to hand in", () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const rec = fixes.find((f) => f.issue === 7245 && f.at?.quest === 98095 && f.at?.objective === 1);
+	assert.ok(rec, 'the western vial gate is a guide-fixes record');
+	assert.equal(rec.when, 'complete 552');
+	assert.equal(rec.at.guide, 'forever/horde/30-40/01-hillsbrad-foothills');
+	const list = goals(HILLSBRAD_3040);
+	const rod = at(list, 'collect 552.1', (g) => g.t === 'collect' && g.quest === 552);
+	const west = at(list, 'use 98095.1', (g) => g.t === 'use' && g.quest === 98095 && g.oi === 1);
+	assert.ok(rod >= 0 && west >= 0, 'both goals are on the route');
+	assert.ok(rod < west, 'the western vial stays after the rod farm');
+});
+
 
 test('Danger at the spot (#1575, #1695): the Syndicate missives fallback comes when the Syndicate are under you', { skip }, () => {
 	// 32-35 Syndicate; recordings: 4 people died there at about 32. Zero-combat Valik stout (533/535) is done at 30-31;

@@ -8852,6 +8852,25 @@
 			}
 		},
 		{
+			"id": "7245-helcular-western-vial-after-rod",
+			"faction": "Horde",
+			"at": {
+				"quest": 98095,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/30-40/01-hillsbrad-foothills"
+			},
+			"when": "complete 552",
+			"note": "#7245: Valuable Vantages' western vial sits on the Alterac ridge beside the Foothill Caverns. While Helcular's Rod (552) was still in the log, standing on that ridge made the arrow point at the vial use instead of the rod farm at the yeti caves.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#7245 Pierre Anken: Polestar report on guide step Helcular's Rod at map 1416 @38.70,94.84 while the arrow showed Use Apothecary Flasks"
+				}
+			],
+			"issue": 7245
+		},
+		{
 			"id": "horde-3040-dalaran-guard-levels",
 			"faction": "Horde",
 			"at": {
