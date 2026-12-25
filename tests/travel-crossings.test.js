@@ -705,3 +705,41 @@ test('Feathermoon Stronghold islands area matches TravelData.lua and routes acro
 	assert.equal(out.zorbinBeach, 1444);
 	assert.equal(out.courierZone, 1444);
 });
+
+test('Booty Bay flies to Stonard when no measured walk reaches an off-mesh Swamp of Sorrows target (#7244)', () => {
+	const { emitted: [out] } = runAddon({ script: plannerLua() + `
+		local N = Polestar.Nav
+		local bb, st = N.GetTaxiNode(18), N.GetTaxiNode(56)
+		local target = { c = 0, map = 1435, wx = -11136.2, wy = -3959.3, z = -16.4, label = "Sawtooth Snapper" }
+		local known = { [18] = true, [56] = true }
+		local function desc(legs)
+			local res = {}
+			for _, l in ipairs(legs or {}) do
+				res[#res + 1] = l.kind .. (l.kind == "fly" and ":" .. l.to.id or "")
+			end
+			return res
+		end
+		local dryLegs = N.PlanRoute({
+			c = 0, map = 1434, wx = bb.wx, wy = bb.wy,
+			target = target, faction = 2, level = 45, speed = 7, known = known,
+			walkCost = function(c, wx, wy)
+				if c == 0 and (wx - target.wx)^2 + (wy - target.wy)^2 <= 3000 * 3000 then
+					return false, nil, true
+				end
+			end,
+		})
+		-- Once another place measures a real walk to the target, a refused vertex remains blocked.
+		local oneReach = N.PlanRoute({
+			c = 0, map = 1434, wx = bb.wx, wy = bb.wy,
+			target = target, faction = 2, level = 45, speed = 7, known = known,
+			walkCost = function(c, wx, wy, start)
+				if start then return 12000, 12000, true end
+				if c == 0 and math.abs(wx - st.wx) < 2 and math.abs(wy - st.wy) < 2 then return false, nil, true end
+				return 6000, 6000, true
+			end,
+		})
+		emit({ dry = desc(dryLegs), oneReach = desc(oneReach) })
+	` });
+	assert.deepEqual(out.dry, ['walk', 'fly:56', 'walk']);
+	assert.ok(out.oneReach.length >= 1 && !out.oneReach.includes('fly:56'));
+});

@@ -1656,6 +1656,14 @@ local function planBody(p, S)
 			end
 		end
 	end
+	-- A target no measured walk reaches from anywhere (e.g. underwater or off-mesh with a target height): keep
+	-- straight last-stretch estimates from landings instead of blocking every nearby flight master while unmeasured
+	-- approaches remain open (#7244). Portals and the player's own noDirect/off-mesh guard keep nw.
+	if not next(tw) then
+		for v = 3, keys do
+			if not portalV[v] then nw[v] = nil end
+		end
+	end
 	-- Intermediate walk legs whose real paths were measured after an earlier plan (p.walkLegs, Travel.WalkedLegs),
 	-- e.g. walking around Nethergarde Keep's cliffs to the Swamp of Sorrows crossing (#6424): stored per (u, v) so
 	-- Dijkstra prices them at their measured yards instead of straight-line x1.25.
