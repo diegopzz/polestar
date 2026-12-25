@@ -23,7 +23,11 @@ local NO_ACTIVE = {}
 
 local function prefill(t, fromIdx, toIdx, val)
 	local P = ns.Path
-	local cp = (toIdx - fromIdx >= 2048) and P and P.Checkpoint and coroutine and coroutine.running and coroutine.running() and P.Checkpoint or nil
+	-- Inside a coroutine only: a checkpoint on the main thread could not yield. Lua 5.1's coroutine.running returns
+	-- nothing there; Lua 5.2's returns the thread and true, as a LuaJIT built for 5.2 does.
+	local running, isMain
+	if coroutine and coroutine.running then running, isMain = coroutine.running() end
+	local cp = (toIdx - fromIdx >= 2048) and P and P.Checkpoint and running and not isMain and P.Checkpoint or nil
 	if cp then
 		local n = 0
 		for i = fromIdx, toIdx do
