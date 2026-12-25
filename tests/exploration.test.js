@@ -141,6 +141,25 @@ test('#6570, #6566, #5758: both factions receive the reported Kalimdor discovery
 	assert.match(guide('kalimdor-45-60'), /explore 66\.12,9\.07 "Jagged Reef"/);
 });
 
+test('#7223: Western Plaguelands Darrowmere Lake and Thondroril River use recorded discovery points', () => {
+	const guide = fs.readFileSync(path.join(ROOT, 'guides', 'forever', 'exploration', 'eastern-kingdoms-45-60.guide'), 'utf8');
+	assert.match(guide, /explore 69\.7,73\.2 "Darrowmere Lake" live/);
+	assert.match(guide, /explore 81,66 "Thondroril River" live/);
+	const points = require('../data/exploration-points.json');
+	assert.equal(points['1422']['5282'].x, 69.7);
+	assert.equal(points['1422']['5291'].y, 66);
+});
+
+test('#7282: Eastern Plaguelands Blackwood Lake discovery at the reported position', () => {
+	const guide = fs.readFileSync(path.join(ROOT, 'guides', 'forever', 'exploration', 'eastern-kingdoms-45-60.guide'), 'utf8');
+	assert.match(guide, /explore 44\.34,43\.75 "Blackwood Lake"/);
+});
+
+test('#7286: Eastern Plaguelands The Fungal Vale discovery at the reported position', () => {
+	const guide = fs.readFileSync(path.join(ROOT, 'guides', 'forever', 'exploration', 'eastern-kingdoms-45-60.guide'), 'utf8');
+	assert.match(guide, /explore 31\.11,47\.13 "The Fungal Vale"/);
+});
+
 test('goal notes: the other faction\'s town, hazards, far-above-band levels, several names', () => {
 	const o = (names, level = 10) => ({ areas: names.map((name, i) => ({ id: i + 1, name, level })) });
 	assert.deepEqual(P.goalNotes(o(['Razor Hill']), 'Horde', 30), []);

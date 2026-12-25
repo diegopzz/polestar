@@ -123,10 +123,10 @@ step Western Plaguelands (2/2)
   zone Western Plaguelands
   explore 53.4,65.5 "The Writhing Haunt"
   explore 68.9,75.2 "Caer Darrow"
-  explore 68.4,73.7 "Darrowmere Lake"
+  explore 69.7,73.2 "Darrowmere Lake" live
   explore 62.9,57.3 "Gahrron's Withering"
   explore 65.1,42.3 "The Weeping Cave"
-  explore 67.6,38.5 "Thondroril River"
+  explore 81,66 "Thondroril River" live
 
 step Eastern Plaguelands (1/3)
   zone Eastern Plaguelands
@@ -156,8 +156,8 @@ step Eastern Plaguelands (2/3)
 
 step Eastern Plaguelands (3/3)
   zone Eastern Plaguelands
-  explore 51.9,49.8 "Blackwood Lake" live
-  explore 40.4,52 "The Fungal Vale" live
+  explore 44.34,43.75 "Blackwood Lake" live
+  explore 31.11,47.13 "The Fungal Vale" live
   explore 33.8,62.3 "Crown Guard Tower" live
   explore 20.5,54.3 "The Marris Stead" live
   explore 17.7,32.2 "Terrordale" live
