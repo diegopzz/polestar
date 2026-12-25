@@ -7091,9 +7091,16 @@ function Own.goalDoneLive(s, g, goal)
 		-- language; last, as its English location.
 		local nav = ns.Nav
 		local want = nav and nav.FindInn and nav.FindInn(goal.npc, goal.location)
-		if want and nav.BoundInn and nav.BoundInn() == want then return true end
 		local loc, areaName = C.GetBindLocation(), C.GetAreaName
-		if areaName and (same(loc, areaName(want and want.area)) or same(loc, areaName(goal.area))) then return true end
+		if want and nav.BoundInn and nav.BoundInn() == want then
+			-- flags.inn can map a bind location to the wrong innkeeper; the
+			-- client's bind location must still read as this goal (#7044).
+			if not loc or loc == "" then return true end
+			if same(loc, goal.location) then return true end
+			if areaName and (same(loc, areaName(want.area)) or same(loc, areaName(goal.area))) then return true end
+		elseif areaName and (same(loc, areaName(want and want.area)) or same(loc, areaName(goal.area))) then
+			return true
+		end
 		return same(loc, goal.location)
 	elseif t == "enter" then
 		-- In the zone or area: its zone or subzone text (inPlace), on the
