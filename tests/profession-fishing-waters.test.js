@@ -18,6 +18,14 @@ const { DATA, needs } = require('./helpers/data');
 
 const DIR = path.join(__dirname, '..', 'guides', 'forever', 'professions');
 const skip = needs('npcs.json', 'items.json', 'zones.json', 'map-frames.json', 'objects.json');
+
+test('Moonglade is an open-world fishing zone for both factions (#7291)', () => {
+	const { ZONES } = require('../tools/lib/professions/gathering/tables');
+	const FW = require('../tools/lib/professions/gathering/fish-waters');
+	assert.equal(ZONES[1450].name, 'Moonglade');
+	assert.equal(ZONES[1450].side, 'AH');
+	assert.ok(FW.sideOf(1450).includes('A') && FW.sideOf(1450).includes('H'), 'Alliance and Horde may fish there');
+});
 const LURES = { 6529: 25, 6530: 50, 6532: 75, 6533: 100 };
 
 // A guide's steps: { title, section, only, lure (the bonus of the step's lure row, `use <lure> optional lure`: the

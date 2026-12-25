@@ -6139,7 +6139,17 @@ keepLive = function(old, i, progress, fresh, target, pc, px, py)
 	for _, w in ipairs(ways) do
 		if w.seconds > cost and w.c == pc and yards(pc, px, py, w.c, w.x, w.y) <= keep.NEAR and sameWay(fresh, 1, w.legs, w.i) then cost = w.seconds end
 	end
-	if cost > left - keep.SAVES then return true end
+	-- Standing within LEARN_FP yards of a flight master whose flight the fresh
+	-- plan boards immediately, take any strictly faster route without holding
+	-- the old cross-zone walk behind keep.SAVES (#7235, #7243).
+	local atFlight = fresh[1].kind == "fly"
+		or (fresh[1].kind == "walk" and not fresh[1].crossing and fresh[2] and fresh[2].kind == "fly"
+			and fresh[1].to and yards(pc, px, py, fresh[1].to.c, fresh[1].to.wx, fresh[1].to.wy) <= LEARN_FP)
+	if atFlight then
+		if cost >= left then return true end
+	elseif cost > left - keep.SAVES then
+		return true
+	end
 	if #ways >= keep.MAX then table.remove(ways, 1) end
 	ways[#ways + 1] = { legs = old, i = i, seconds = left, c = pc, x = px, y = py }
 	keep.switched = GetTime()

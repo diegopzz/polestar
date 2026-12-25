@@ -822,3 +822,32 @@ test('a late walking price cannot replace the last checked climb with a longer t
 test('a zone event near the end of a checked climb keeps the same protection as a new price', () => {
 	finishClimb('stub.fire("ZONE_CHANGED_NEW_AREA")');
 });
+
+test('standing beside a flight master switches off a slower live walk to Nighthaven even under keep.SAVES (#7235, #7243)', () => {
+	const [inside, outside] = replay(`
+		local function testAt(nx, ny)
+			nav.faction, nav.level, nav.class = "Alliance", 17, "DRUID"
+			local flags = Polestar.CharState().flags
+			flags.taxi = { [49] = true, [26] = true, [27] = true }
+			local p = { c = 1, map = 1450, wx = 7880, wy = -2680, z = 462 }
+			nav.player = p
+			target = { c = 1, map = 1438, wx = 8643.6, wy = 841, z = 23.3, label = "Rut'theran Village" }
+			N.walk.Progress, N.walk.Left = nil, nil
+			T.Replan()
+			local legs = assert(N.GetRoute())
+			assert(legs[1].kind == "walk" and legs[2] and legs[2].kind == "fly" and legs[2].stops[1].id == 62,
+				"initial route walks to Nighthaven (62)")
+			N.walk.Progress = function() return 100, 1.5 end
+			N.walk.Left = function() return 680 end
+			p.wx, p.wy = nx, ny
+			stub.fire("ZONE_CHANGED_NEW_AREA")
+			local after = assert(N.GetRoute())
+			return after[2] and after[2].stops and after[2].stops[1] and after[2].stops[1].id or nil
+		end
+		-- 47.85,65.99 (~17 yd from node 49 at 7458.5,-2487.2): switches immediately to 49 -> 26 -> 27.
+		-- 75 yd away (> LEARN_FP): still obeys keep.SAVES (20 s) so small straight-line jitter stays quiet.
+		emit({ testAt(7475, -2485), testAt(7533.5, -2487.2) })
+	`);
+	assert.equal(inside, 49);
+	assert.equal(outside, 62);
+});

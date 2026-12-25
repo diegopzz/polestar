@@ -1905,7 +1905,8 @@ end
 -- A goal the target button names mobs for: a kill, a collect, or a `use`
 -- whose item works on creatures the guide's data names (`fromNpcs`, #1614).
 local function mobGoal(gv, rg, qdb)
-	return gv.t == "kill" or gv.t == "collect" or (gv.t == "use" and type((rg or gv).fromNpcs) == "table")
+	return gv.t == "kill" or gv.t == "collect"
+		or (gv.t == "use" and (type((rg or gv).fromNpcs) == "table" or (gv.item or rg.item)))
 		or TL.raisedMobs(gv, rg, qdb) ~= nil
 end
 
@@ -1976,6 +1977,16 @@ local function addGoalNames(gv, rg, qdb)
 		for i = 1, type(src) == "table" and #src or 0 do
 			local e = src[i]
 			if type(e) == "table" and not TL.summonTriggers[e.npc] then addSource(e, rg) end
+		end
+		-- A workstation or ground use with no fromNpcs still names the item in
+		-- the target list (Mount Hyjal Slimy Pinecone, #7112).
+		if #(goalNames[goalCount] or {}) == 0 then
+			local item = gv.item or rg.item
+			local itemName = (N and N.Item and N.Item(item)) or gv.itemName or rg.itemName
+			if itemName then
+				TL.item = itemName
+				addName(itemName, nil)
+			end
 		end
 		return
 	end
