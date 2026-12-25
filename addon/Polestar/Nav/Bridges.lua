@@ -330,14 +330,23 @@ local function ourPin()
 	return at and samePin(at[1], at[2], at[3], at)
 end
 
+-- The game map pin Polestar set and still holds: uiMapID, x, y (0-1), or nil.
+function Bridges.OwnPin()
+	if blizzardSet and ourPin() then
+		local at = blizzardAt
+		return at[1], at[2], at[3]
+	end
+	if wuiSet then
+		local p = wuiLast
+		if ourNavigation(waypointUI()) then return p.map, p.x / 100, p.y / 100 end
+	end
+	return nil
+end
+
 -- Whether the game's map pin is one Polestar set and still holds. The ground trail reads the tilt of the
 -- view from that pin's marker, whose place Polestar knows, and from no other (Polestar_GroundTrail/Render.lua).
 function Bridges.OwnsPin()
-	if blizzardSet then return ourPin() end
-	if wuiSet then
-		return ourNavigation(waypointUI()) and true or false
-	end
-	return false
+	return Bridges.OwnPin() ~= nil
 end
 
 -- selfPin: the pin is one Polestar sets on its own, for the ground trail or the game's marker (not the player's
@@ -416,8 +425,12 @@ local function syncBlizzard(target, W, on, stop, map, x, y, q, refresh, atStop)
 			end
 			local point = makePoint(pm, px / 100, py / 100)
 			if point then
-				if not pcall(C_Map.SetUserWaypoint, point) then return end
+				local prevSet, prevAt = blizzardSet, blizzardAt
 				blizzardSet, blizzardAt = true, { pm, px / 100, py / 100 }
+				if not pcall(C_Map.SetUserWaypoint, point) then
+					blizzardSet, blizzardAt = prevSet, prevAt
+					return
+				end
 				if (not markerOn or markerRestricted) and ns.Get("nav.followBlizzard") then ourPin() end
 				trackOurPin(track)
 				return

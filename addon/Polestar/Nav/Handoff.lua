@@ -152,6 +152,22 @@ end
 -- combat: the question waits for its end. While a leftover journey's cancel,
 -- or the cancel of Polestar's journey after the hand-off was turned off,
 -- waits for it too, that journey may still guide: Polestar steps aside.
+-- Shortest Path Forever's "Route to your map pin" starts a journey of its own
+-- when Polestar sets the game's map pin (for the ground trail, the game's
+-- marker, or the player's pin setting). Do not treat that echo journey as a
+-- foreign journey to yield to, or the trail and arrow vanish (#7140).
+local function ownPinJourney(A)
+	local B = Nav.bridges
+	if not (B and B.OwnPin and type(A.Journey) == "function") then return false end
+	local pm, px, py = B.OwnPin()
+	if not pm then return false end
+	local ok, j = pcall(A.Journey)
+	if not (ok and type(j) == "table" and j.owner == nil and type(j.goal) == "table") then return false end
+	local g = j.goal
+	return g.map == pm and type(g.x) == "number" and type(g.y) == "number"
+		and math.abs(g.x - px) < 1e-4 and math.abs(g.y - py) < 1e-4
+end
+
 local function look()
 	local A = api()
 	if not A or engaged() then
@@ -184,7 +200,7 @@ local function look()
 				local ok2, stop = pcall(A.CurrentStop, OWNER)
 				mine = ok2 and stop ~= nil
 			end
-			on = not mine
+			on = not mine and not ownPinJourney(A)
 		end
 	end
 	setYielding(on)
@@ -531,6 +547,7 @@ function Handoff.ClickTaken()
 		local ok2, stop = pcall(A.CurrentStop, OWNER)
 		if ok2 and stop ~= nil then return false end
 	end
+	if ownPinJourney(A) then return false end
 	return true
 end
 

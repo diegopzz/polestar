@@ -148,3 +148,49 @@ emit({ trailOff = trailOff, trailOn = trailOn, keptTheirs = keptTheirs })`);
 	assert.deepEqual(out.trailOn, { map: 9000, x: 0.05, tracking: true, owns: true });
 	assert.equal(out.keptTheirs, true);
 });
+
+test('Shortest Path Forever routing to the ground trail\'s own map pin does not make Polestar step aside (#7140)', () => {
+	const spfPre = `
+local sub, journey
+ShortestPathForever = {
+	API = {
+		version = 1, minor = 3,
+		Navigate = function() return false end,
+		Cancel = function() return false end,
+		Active = function() return journey ~= nil and journey.guided ~= false end,
+		CurrentStop = function() return nil, "none" end,
+		Journey = function() if not journey then return nil, "none" end return journey end,
+		Subscribe = function(cb) sub = cb; return function() end end,
+	}
+}
+local setPin = C_Map.SetUserWaypoint
+function C_Map.SetUserWaypoint(p)
+	setPin(p)
+	local x, y = p.position:GetXY()
+	journey = { owner = nil, goal = { map = p.uiMapID, x = x, y = y, title = "Zone" }, guided = true }
+	if sub then sub({ started = true }) end
+end
+function spfSetForeign(map, x, y)
+	game.pin = { uiMapID = map, position = CreateVector2D(x, y) }
+	journey = { owner = nil, goal = { map = map, x = x, y = y, title = "Player pin" }, guided = true }
+	if sub then sub({ started = true }) end
+end`;
+	const [out] = run(`
+nav.place(0, 0)
+Polestar.Set("nav.worldTrail", true)
+target(100)
+local ownTrail = {
+	handedOff = N.HandedOff(),
+	owns = N.bridges.OwnsPin(),
+	clickTaken = N.handoff.ClickTaken(),
+}
+spfSetForeign(9000, 0.2, 0.3)
+local foreignPin = {
+	handedOff = N.HandedOff(),
+	owns = N.bridges.OwnsPin(),
+	clickTaken = N.handoff.ClickTaken(),
+}
+emit({ ownTrail = ownTrail, foreignPin = foreignPin })`, undefined, spfPre);
+	assert.deepEqual(out.ownTrail, { handedOff: false, owns: true, clickTaken: false });
+	assert.deepEqual(out.foreignPin, { handedOff: true, owns: false, clickTaken: true });
+});

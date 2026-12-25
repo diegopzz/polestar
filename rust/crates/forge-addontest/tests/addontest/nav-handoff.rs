@@ -1724,3 +1724,32 @@ fn spf_yield_switch_keeps_its_value_during_handoff_and_waits_for_a_pending_cance
 	assert_eq!(out["pending"], json!([false, true, 0]));
 	assert_eq!(out["after"], json!([false, 1, false]));
 }
+
+#[test]
+fn ground_trail_pin_echo_in_shortest_path_forever_does_not_make_polestar_step_aside() {
+	let out = run(
+		r#"
+		local pin
+		function C_Map.GetUserWaypoint() return pin end
+		function C_Map.SetUserWaypoint(p)
+			pin = p
+			local x, y = p.position:GetXY()
+			spf.owner, spf.stops, spf.index, spf.guided = "ShortestPathForever", { { map = p.uiMapID, x = x, y = y, title = "Zone" } }, 1, true
+			spf.changed("started")
+		end
+		function C_Map.ClearUserWaypoint() pin = nil end
+		Polestar.Set("nav.worldTrail", true)
+		nav.setWaypoint(copy(FARLAND))
+		stub.runTimers()
+		local ownTrail = { N.HandedOff(), arrowShown(), N.bridges.OwnsPin(), N.handoff.ClickTaken() }
+		pin = { uiMapID = 9000, position = CreateVector2D(0.1, 0.1) }
+		spf.replace("ShortestPathForever")
+		stub.runTimers()
+		local foreignPin = { N.HandedOff(), arrowShown(), N.bridges.OwnsPin(), N.handoff.ClickTaken() }
+		emit({ ownTrail = ownTrail, foreignPin = foreignPin })
+	"#,
+		Opts { saved: FRESH, ..Default::default() },
+	);
+	assert_eq!(out["ownTrail"], json!([false, true, true, false]));
+	assert_eq!(out["foreignPin"], json!([true, false, false, true]));
+}
