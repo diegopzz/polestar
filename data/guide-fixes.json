@@ -26398,6 +26398,31 @@
 				}
 			],
 			"issue": 7078
+		},
+		{
+			"id": "7327-claire-cut-off-heads-accept-in-cave",
+			"faction": "Alliance",
+			"at": {
+				"quest": 95562,
+				"goal": "accept",
+				"guide": "forever/alliance/40-50/01b-riverglades"
+			},
+			"follows": {
+				"quest": 95643,
+				"goal": "turnin"
+			},
+			"note": "Vajayson's report (#7327): the guide sent players into Claire's cave for Abominable Magics and Indiscriminate Purge, back out for the Sunnyglade cult sweep, then down again only to accept Cut Off the Heads (95562). The accept now sits with her two hand-ins on the second cave visit; the Cut Off the Heads step keeps the ogre kills and hand-in outside.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#7327: step 43 accept 95562 at the cave after turnins 95642 and 95643 were split across a surface grind"
+				},
+				{
+					"kind": "questie",
+					"ref": "guide header comment: Cut Off the Heads after both of Claire's first quests"
+				}
+			],
+			"issue": 7327
 		}
 	]
 }
