@@ -46,7 +46,6 @@ step Rorian the Dayseeker
   accept 92483 only Rogue                     -- Rorian the Dayseeker: read the Simple Note
   accept 92481 only Mage                      -- Rorian the Dayseeker: A Student of the Arcane
   accept 92485 only Druid                     -- Rorian: A Student of Nature
-  accept 92464
   accept 92597                                -- Falorne Fallwind
   turnin 92462                                -- Elatrell Featherlight
   accept 92463
@@ -55,6 +54,7 @@ step Rorian the Dayseeker
   turnin 92483 only Rogue                     -- Akeri Duskblade, in the watchtower
   turnin 92481 only Mage                      -- Dorii Brightwhisper, the mage trainer: read the Glowing Recall Crystal first
   turnin 92485 only Druid                     -- Xyton Silverwind, the druid trainer, on the ground floor of the tree behind Rorian
+  accept 92464                                -- Rorian: only after the watchtower class notes are handed in
   train class                                 -- The class trainers stand together in the grove
   accept 93552                                -- Dalia the Collector
 

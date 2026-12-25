@@ -188,9 +188,10 @@ test('forever/40-50/shendralas.guide: the western pylon is repaired from its qui
 	assert.match(tips, /Necrokhan/, 'names the Necrokhans');
 	const journalStep = steps.find((s) => s.goals.some(is('accept', 93644)));
 	const collect = journalStep.goals.find((g) => g.t === 'collect' && g.item === 260347);
-	assert.deepEqual(collect.spots.filter((s) => !s.alt).map(({ x, y }) => [x, y]), [[27.30, 23.95], [26.59, 27.52]]);
 	assert.equal(collect.npc, 11559, 'target Outcasts, not Magram');
 	assert.match(journalStep.note, /Take it from the Outcast Necromancers and leave the Magram alone/, 'the journal keeps the Magram neutral');
+	assert.match(journalStep.note, /drop the journal when you kill them/, 'the journal is a mob drop, not a ground spawn (#7262)');
+	assert.ok(!journalStep.goals.some((g) => g.t === 'goto'), 'no patrol gotos that look like ground spawn pins (#7262)');
 	const village = steps.find((s) => s.goals.some((g) => g.t === 'collect' && g.item === 255656)).note || '';
 	assert.match(village, /pick the fragment up without a fight/, 'so does the fragment');
 });
@@ -390,6 +391,25 @@ test(`Alx-Ryan's report (#363): on Zephras Isle, the watchtower quests come befo
 		const cast = at(list, `${guide}: complete 92474`, is('complete', 92474));
 		assert.ok(cast < harmony, `${guide}: Walk on Air before Rorian's hand-ins`);
 		assert.ok(Math.hypot(list[cast].goal.x - 43.7, list[cast].goal.y - 24.1) < 1, `${guide}: on the tower's top (${list[cast].goal.x},${list[cast].goal.y})`);
+	}
+});
+
+// --- #7166 (deDE, Skyborne rogue): Rorian did not offer Elemental Unrest (92464) while the
+// rogue class note (92483) was still in the log before its hand-in at Akeri in the watchtower.
+test('#7166: Alliance Zephras Isle accepts Elemental Unrest at Rorian after the watchtower class hand-ins', { skip }, () => {
+	const guide = ZEPHRAS_ALLIANCE;
+	const list = goals(guide);
+	const acc = at(list, `${guide}: accept 92464`, is('accept', 92464));
+	for (const [q, label] of [
+		[92483, 'rogue'],
+		[92532, 'warrior'],
+		[92482, 'hunter'],
+		[92481, 'mage'],
+		[92485, 'druid'],
+	]) {
+		const turn = at(list, `${guide}: turnin ${q}`, is('turnin', q));
+		assert.ok(turn < acc, `${guide}: ${label} class hand-in before accept 92464`);
+		assert.equal(list[turn].s, list[acc].s, `${guide}: on Rorian's step`);
 	}
 });
 
