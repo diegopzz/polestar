@@ -33,6 +33,24 @@
 		},
 		"note": "Deathguard Terrence (npc 1738), giver of The Argent Emissary (96895), stands at Tirisfal 61.4,53.4 (map 1420), by a player's in-game report. Replaces the map's existing spawns."
 	},
+	"1651": {
+		"addSpawns": {
+			"1429": {
+				"f": "l",
+				"pts": [
+					[
+						47.61,
+						62.32
+					]
+				]
+			}
+		},
+		"source": {
+			"kind": "in-game-check",
+			"ref": "#7311: reporter at Lee Brown (Fishing trainer) at 47.61,62.32 live on map 1429; guide led to 47.51,62.50"
+		},
+		"note": "Lee Brown (npc 1651), the Fishing trainer at Crystal Lake in Elwynn Forest, stands at 47.61,62.32 in the live map frame (map 1429). The Fishing + Cooking guide's Learn Fishing step led to 47.51,62.50, about 10 yd off (#7311). Replaces the map's existing points."
+	},
 	"1756": {
 		"set": {
 			"rank": 1
