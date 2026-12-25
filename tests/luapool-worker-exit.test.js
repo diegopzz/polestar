@@ -32,7 +32,8 @@ for (const outcome of ['success', 'error', 'exit', 'signal']) {
 			let stdout = '';
 			worker.proc.stdout.on('data', (data) => {
 				stdout += data;
-				if (!active && stdout.includes('POOL_ACTIVE\n')) {
+				// A line of the worker's output ends as the platform writes it (`\r\n` on Windows).
+				if (!active && /POOL_ACTIVE\r?\n/.test(stdout)) {
 					active = true;
 					worker.proc.kill('SIGTERM');
 				}

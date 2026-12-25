@@ -18,10 +18,11 @@ w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top 
 w.moveTo(1429, 41.23, 65.47, 12)
 local reads = 0
 -- The readout's own readings (other modules read the position too).
+-- A source names its file with the platform's separator (a backslash on Windows): it is read alike.
 local C = Polestar.Compat
 local pos = C.GetPlayerMapPosition
 C.GetPlayerMapPosition = function(...)
-	if debug.getinfo(2, "S").source:find("Maps/Coords.lua", 1, true) then reads = reads + 1 end
+	if (debug.getinfo(2, "S").source:gsub("\\92", "/")):find("Maps/Coords.lua", 1, true) then reads = reads + 1 end
 	return pos(...)
 end
 Polestar.Set("maps.minimapCoords", true)

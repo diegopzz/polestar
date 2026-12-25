@@ -59,7 +59,8 @@ function active(worker) {
 		let output = '';
 		function data(chunk) {
 			output += chunk;
-			if (output.includes('POOL_ACTIVE\n')) {
+			// A line of the worker's output ends as the platform writes it (`\r\n` on Windows).
+			if (/POOL_ACTIVE\r?\n/.test(output)) {
 				worker.proc.stdout.removeListener('data', data);
 				resolve();
 			}

@@ -208,11 +208,12 @@ local QG = Polestar.QuestGuides
 Polestar.Set("qol.questGuides", false)
 stub.login()
 Polestar.Set("qol.questGuides", true)
--- The guide sources the index compiles, by frame.
+-- The guide sources the index compiles, by frame. A traceback names a file with the platform's separator
+-- (a backslash on Windows): both are read alike.
 local compiled, frameNo = {}, 0
 local load = loadstring
 loadstring = function(src, name, ...)
-	if debug.traceback():find("Quests/QuestGuides.lua", 1, true) then
+	if (debug.traceback():gsub("\\92", "/")):find("Quests/QuestGuides.lua", 1, true) then
 		compiled[#compiled + 1] = { id = name, bytes = #src, frame = frameNo,
 			wanted = (src:find("quest =", 1, true) or src:find("quest=", 1, true)) ~= nil }
 	end

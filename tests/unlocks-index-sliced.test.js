@@ -38,15 +38,16 @@ function allLines()
 	return out
 end
 -- The guides the index reads (Guides.ReadSteps from Unlocks), and the guide sources it compiles, by frame.
+-- A traceback names a file with the platform's separator (a backslash on Windows): both are read alike.
 reads, compiled, frameNo = 0, {}, 0
 local readSteps = P.Guides.ReadSteps
 P.Guides.ReadSteps = function(...)
-	if debug.traceback():find("Core/Unlocks.lua", 1, true) then reads = reads + 1 end
+	if (debug.traceback():gsub("\\92", "/")):find("Core/Unlocks.lua", 1, true) then reads = reads + 1 end
 	return readSteps(...)
 end
 local load = loadstring
 loadstring = function(src, name, ...)
-	if debug.traceback():find("Core/Unlocks.lua", 1, true) then
+	if (debug.traceback():gsub("\\92", "/")):find("Core/Unlocks.lua", 1, true) then
 		compiled[#compiled + 1] = { id = name, bytes = #src, frame = frameNo,
 			wanted = (src:find('"accept"', 1, true) or src:find('"turnin"', 1, true)) ~= nil }
 	end

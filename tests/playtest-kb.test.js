@@ -55,7 +55,8 @@ test('the playtest library reports a missing explicit knowledge base as a diagno
 	const r = await playtest({ dir, official: true, data: fixtureData(), classes: ['MAGE'], honest: true, kb: missing });
 	assert.equal(r.diag.hasErrors(), true);
 	assert.match(JSON.stringify(r.diag.errors), /knowledge base/i);
-	assert.ok(JSON.stringify(r.diag.errors).includes(missing));
+	// JSON writes a backslash of a Windows path twice: look for the path as JSON has it.
+	assert.ok(JSON.stringify(r.diag.errors).includes(JSON.stringify(missing).slice(1, -1)));
 });
 
 test('an explicit knowledge base still reports a required action omitted by the guide', async () => {
