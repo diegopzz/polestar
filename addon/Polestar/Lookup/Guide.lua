@@ -1940,6 +1940,18 @@ local function openTab(guideId, rebuilt)
 	return nil, "tabs"
 end
 
+-- Lookup's dungeon row is only the entrance; Dungeons' pick-up guide is what
+-- players expect from Guide me (#7217).
+local function dungeonPickupGuide(key)
+	local D = ns.Dungeons
+	if not (D and D.IsEnabled and D.IsEnabled() and planners.pickup) then return nil end
+	if D.Load then
+		local ok = D.Load()
+		if ok == false then return nil end
+	end
+	return Lookup.BuildGuide("pickup", key)
+end
+
 function Lookup.Guide(kind, id, index)
 	local planned = planners[kind] ~= nil
 	if not (planned or enabled()) then return nil, "disabled" end
@@ -1959,6 +1971,19 @@ function Lookup.Guide(kind, id, index)
 		local spell = C.Spell(id)
 		if not (spell and spell.item) then return nil, "noguide" end
 		kind, id = (C.Item(spell.item) or {}).kind or "item", spell.item
+	end
+	if kind == "instance" and index == nil then
+		local pickup = dungeonPickupGuide(id)
+		if pickup then
+			local ok, regErr = register(pickup)
+			if not ok then return nil, regErr end
+			local st = ns.CharState and ns.CharState()
+			if st then
+				if st.manual then st.manual[pickup.id] = nil end
+				if st.skipped then st.skipped[pickup.id] = nil end
+			end
+			return openTab(pickup.id, true)
+		end
 	end
 	local def, err = Lookup.BuildGuide(kind, id, index)
 	if not def then return nil, err end
