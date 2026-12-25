@@ -164,8 +164,20 @@ local function apply(e, b, force)
 	nextMinute()
 end
 
+local auraDefer
 local function refreshAura()
 	apply(enabled() and readAura() or nil, bagEnds, false)
+end
+
+-- Read Boosted Rest on the next frame so we are not on the UNIT_AURA stack with
+-- the client's PrivateAurasUI / AuraUtil work (#7233).
+local function scheduleAuraRefresh()
+	if auraDefer then return end
+	auraDefer = true
+	ns.After(0, function()
+		auraDefer = nil
+		refreshAura()
+	end)
 end
 
 local function refreshBag()
@@ -186,7 +198,7 @@ end
 Rest.Refresh = refresh
 
 QoL.WhileOn("boostedRest", "UNIT_AURA", function(_, unit)
-	if unit == "player" then refreshAura() end
+	if unit == "player" then scheduleAuraRefresh() end
 end, "player")
 QoL.WhileOn("boostedRest", "BAG_UPDATE_COOLDOWN", refreshCooldown)
 QoL.WhileOn("boostedRest", "BAG_UPDATE_DELAYED", refreshBag)

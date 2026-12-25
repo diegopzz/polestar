@@ -542,7 +542,8 @@ local function alive()
 		state.diedIn, state.diedAt, state.resurrectNoted = nil, nil, nil
 	end
 	if not QoL.On("deathHelper") or isGhost() then return end
-	readSickness()
+	-- Read resurrection sickness off the revive event stack (#7233).
+	ns.After(0, readSickness)
 	if C_Timer and C_Timer.After then ns.After(1, readSickness) end
 end
 

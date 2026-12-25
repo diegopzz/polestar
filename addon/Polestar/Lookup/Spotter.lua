@@ -241,9 +241,17 @@ end
 ns.RegisterEvent("PLAYER_TARGET_CHANGED", function() spot("target") end)
 -- Mouseover comes many times a second and the scan reads the unit's auras: only while something listens, asked at
 -- each event (a community addon can subscribe with Polestar.On at any time). The unit tooltip and /polestar mount
--- read the mount on their own.
+-- read the mount on their own. Defer the aura walk so it does not share the UPDATE_MOUSEOVER_UNIT stack with the
+-- client's PrivateAurasUI / AuraUtil work (#7233).
+local mouseMountPending
 ns.RegisterEvent("UPDATE_MOUSEOVER_UNIT", function()
-	if ns.HasListener("MOUNT_SPOTTED") then spot("mouseover") end
+	if not ns.HasListener("MOUNT_SPOTTED") then return end
+	if mouseMountPending then return end
+	mouseMountPending = true
+	ns.After(0, function()
+		mouseMountPending = nil
+		spot("mouseover")
+	end)
 end)
 
 local function isPlayer(unit)
