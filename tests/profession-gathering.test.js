@@ -950,3 +950,29 @@ test('Fishing + Cooking Expert ranks emit vendor Buy steps before labelled Read 
 		['Read Expert Fishing - The Bass and You', ['tip Old Man Heming sells it; it needs level 20.', 'label read-expert-fishing', 'level 20', 'train Fishing Expert "Read Expert Fishing - The Bass and You (Expert Fishing)"']],
 	]);
 });
+
+test('Mining + Engineering and Mining + Blacksmithing match the Mining guide\'s 65-125 copper and tin areas (#7199)', () => {
+	const { parseGuide } = require('../tools/lib/dsl/parse');
+	const { Diagnostics } = require('../tools/lib/dsl/diag');
+	const profDir = path.join(ROOT, 'guides', 'forever', 'professions');
+	const areaKey = (a) => {
+		const z = a.zone.map ? `map:${a.zone.map}` : a.zone.name;
+		return `${z}|${a.name}|${a.lvl}${a.near ? '|near' : ''}`;
+	};
+	const nodesKey = (names) => (names || []).join(',');
+	const areasFor = (file) => {
+		const diag = new Diagnostics();
+		const g = parseGuide(fs.readFileSync(path.join(profDir, file), 'utf8'), file, diag);
+		assert.equal(diag.hasErrors(), false, file);
+		const step = g.steps.find((s) => s.title && /^Mine Copper and Tin until/.test(s.title));
+		assert.ok(step, file);
+		return Object.fromEntries((step.areas || []).map((a) => [areaKey(a), nodesKey(a.nodes)]));
+	};
+	const canon = areasFor('mining.guide');
+	for (const file of ['mining-engineering.guide', 'mining-blacksmithing.guide']) {
+		const areas = areasFor(file);
+		for (const [k, nodes] of Object.entries(canon)) {
+			assert.equal(areas[k], nodes, `${file} ${k}`);
+		}
+	}
+});
