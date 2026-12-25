@@ -6195,5 +6195,57 @@
 			{ "kind": "in-game-check", "ref": "#6867: Great Goretusks in Redridge Mountains are level 16-17 and require at least Skinning 60" }
 		],
 		"note": "Great Goretusk (npc 547) spawns at level 16-17 in Forever, requiring Skinning 60-70. The merged data had level 15, which placed Redridge's Great Goretusks into the level 1-15 (Skinning 1-75) step where players at Skinning 50 could not skin them (#6867)."
+	},
+	"259051": {
+		"set": { "faction": "A" },
+		"source": [
+			{ "kind": "in-game-check", "ref": "#7232: Horde Riverglades route sent players through PvP-flagged Alliance guards near Southern Watch" },
+			{ "kind": "questie", "ref": "Alliance Riverglades guide: Watcher Fredericks (259051) at area 16744 Southern Watch" }
+		],
+		"note": "Watcher Fredericks (259051) is Alliance at Southern Watch. Forever leaves no faction template on this Riverglades NPC, so the hostile-hub layer ignored the outpost (#3830) until the merged NPC record marks him Alliance."
+	},
+	"260861": {
+		"set": { "faction": "A" },
+		"source": [
+			{ "kind": "in-game-check", "ref": "#7232: Horde Riverglades route sent players through PvP-flagged Alliance guards near Southern Watch" },
+			{ "kind": "recording", "ref": "forever-db spawn cluster at Southern Watch around Watcher Fredericks (259051)" }
+		],
+		"note": "Sentry Welgrin (260861) and the other Southern Watch sentries are Alliance guards with no faction template in the merged data; they cluster at the outpost that Horde players should detour south of (#7232)."
+	},
+	"260862": {
+		"set": { "faction": "A" },
+		"source": [
+			{ "kind": "in-game-check", "ref": "#7232: Horde Riverglades route sent players through PvP-flagged Alliance guards near Southern Watch" },
+			{ "kind": "recording", "ref": "forever-db spawn cluster at Southern Watch around Watcher Fredericks (259051)" }
+		],
+		"note": "Sentry Egan (260862) at Southern Watch, same pattern as 260861."
+	},
+	"260863": {
+		"set": { "faction": "A" },
+		"source": [
+			{ "kind": "in-game-check", "ref": "#7232: Horde Riverglades route sent players through PvP-flagged Alliance guards near Southern Watch" },
+			{ "kind": "recording", "ref": "forever-db spawn cluster at Southern Watch around Watcher Fredericks (259051)" }
+		],
+		"note": "Sentry Rivers (260863) at Southern Watch, same pattern as 260861."
+	},
+	"260864": {
+		"set": { "faction": "A" },
+		"source": [
+			{ "kind": "in-game-check", "ref": "#7232: Horde Riverglades route sent players through PvP-flagged Alliance guards near Southern Watch" },
+			{ "kind": "recording", "ref": "forever-db spawn cluster at Southern Watch around Watcher Fredericks (259051)" }
+		],
+		"note": "Sentry Tillman (260864) at Southern Watch, same pattern as 260861."
+	},
+	"275062": {
+		"set": {
+			"faction": "H",
+			"level": 45,
+			"levelMax": 55
+		},
+		"source": [
+			{ "kind": "in-game-check", "ref": "#7216: Alliance travel planner sent Pip past a Horde PvP guard at Freewind Post on the walk toward Grimtotem Post" },
+			{ "kind": "recording", "ref": "forever-db spawn at Freewind Post mesa beside the Freewind Brave cluster (map 1, -5434, -2444.5)" }
+		],
+		"note": "Freewind Enforcer (275062) is a Horde guard on Freewind Post's mesa with no faction template in the merged data, so the hostile-hub layer ignored it until the codex marks it Horde (#3830 pattern, #7216)."
 	}
 }

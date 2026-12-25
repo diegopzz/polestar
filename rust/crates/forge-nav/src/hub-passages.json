@@ -28,6 +28,20 @@
 			"map": 1,
 			"at": [2851.5, -343.0],
 			"why": "Forever posts an exposed Alliance sentinel on the north-west approach to Astranaar; keeping this fixed post sentry preserves the road detour clearance around Astranaar when reactive town-defense sightings are filtered out."
+		},
+		{
+			"id": "riverglades-southern-watch-sentry",
+			"side": "Alliance",
+			"map": 0,
+			"at": [-8916, -3656],
+			"why": "#7232: Horde walks toward Meadowsbrook were routed through Alliance guards at Southern Watch on the road; Watcher Fredericks' post pins the fixed outpost hub so the router prices detours south of the outpost (the guide already says to pass south of it)."
+		},
+		{
+			"id": "freewind-great-lift-sentry",
+			"side": "Horde",
+			"map": 1,
+			"at": [-5554.5, -2333.0],
+			"why": "#7216: Alliance walks between Desolace and Stonetalon (library-books travel) were sent past the Horde guard at Freewind Post's Great Lift. The mesa cluster is farther than the hubs layer's link distance from the canyon-floor Brave, so this sentry pins the lift guard into Freewind Post's hostile hub and the router detours around it."
 		}
 	]
 }

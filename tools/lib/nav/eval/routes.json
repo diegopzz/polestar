@@ -103,6 +103,7 @@
 		{"id":"hub-tarrenmill-southshore-road","kind":"hub","from":{"uiMap":1424,"x":62,"y":20},"to":{"uiMap":1424,"x":52,"y":50},"profile":"Horde","expect":[{"type":"metric","metric":"hubYards.Horde","op":"==","value":0}]},
 		{"id":"hub-tarrenmill-inside-southshore","kind":"hub","from":{"uiMap":1424,"x":62,"y":20},"to":{"uiMap":1424,"x":51,"y":58},"profile":"Horde","expect":[{"type":"ok"},{"type":"hubs","includes":"Southshore"}]},
 		{"id":"hub-astranaar-crossroads-south","kind":"hub","from":{"uiMap":1440,"x":36.6,"y":49.6},"to":{"uiMap":1413,"x":51,"y":35},"profile":"Alliance","expect":[{"type":"metric","metric":"hubYards.Alliance","op":"==","value":0}]},
+		{"id":"hub-desolace-stonetalon-library-books","kind":"reported","from":{"uiMap":1443,"x":55,"y":26.2},"to":{"uiMap":1442,"x":74.4,"y":85.7,"f":"e"},"profile":"Alliance","expect":[{"type":"ok"},{"type":"metric","metric":"hubYards.Alliance","op":"==","value":0}]},
 		{"id":"hub-crossroads-astranaar-west-outside","kind":"hub","outside":60,"from":{"uiMap":1413,"x":51.5,"y":30.3},"to":{"uiMap":1440,"x":32,"y":50},"profile":"Horde","expect":[{"type":"metric","metric":"hubYards.Horde","op":"==","value":0}]},
 		{"id":"hub-tarrenmill-southshore-north-outside","kind":"hub","outside":60,"from":{"uiMap":1424,"x":62,"y":20},"to":{"uiMap":1424,"x":52,"y":44},"profile":"Horde","expect":[{"type":"metric","metric":"hubYards.Horde","op":"==","value":0}]},
 		{"id":"road-goldshire-sentinelhill","kind":"reference","from":{"uiMap":1429,"x":42,"y":65},"to":{"uiMap":1436,"x":56.5,"y":47.5},"profile":null,"expect":[]},

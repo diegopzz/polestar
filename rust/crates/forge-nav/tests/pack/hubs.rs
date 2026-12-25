@@ -161,6 +161,27 @@ fn issue_3830_forever_npcs_without_a_faction_template_take_the_codex_side_rogmar
 	assert_eq!(hubs, [("Alliance", "Farholde Keep", 1), ("Horde", "Rog'mar", 1)]);
 }
 
+// #7216: Freewind Enforcer (275062) had no faction template; with codex side Horde it joins Freewind Post's guard hub.
+#[test]
+fn issue_7216_forever_freewind_enforcer_is_a_horde_guard_at_freewind_post() {
+	let head = "ID,Faction,FactionGroup,EnemyGroup,Enemies_0,Friend_0\n";
+	let rows = "1,1,3,12,0,0\n3,3,3,12,0,0\n4,4,3,12,0,0\n115,115,3,12,0,0\n2,2,5,10,0,0\n5,5,5,10,0,0\n6,6,5,10,0,0\n116,116,5,10,0,0\n";
+	let factions = csv_rows(&format!("{head}{rows}"));
+	let areas = csv_rows("ID,AreaName_lang,ParentAreaID,Flags_0\n400,Thousand Needles,0,0\n401,Freewind Post,400,0\n");
+	let npcs: Vec<Value> = [json!({ "id": 275062, "name": "Freewind Enforcer", "level_min": 45, "rank": 0 })].into();
+	let spawn = |id: u64, x: f64, y: f64| json!({ "id": id, "kind": "npc", "map": 1, "x": x, "y": y });
+	let spawn_rows = vec![spawn(275062, -5434.0, -2444.5)];
+	let codex = json!({ "275062": { "faction": "H" } });
+	let sides = forever_sides(&codex);
+	let mut templates = json!({ "9525": { "name": "Freewind Brave", "faction": 105, "npcFlags": 0, "extraFlags": 0, "rank": 0, "minLevel": 45 } });
+	let mut spawns = json!({ "9525": [[1, -5435.0, -2466.5], [1, -5425.0, -2393.0]] });
+	assert_eq!(add_forever(&mut templates, &mut spawns, &npcs, &spawn_rows, &forever_flags(&codex, &json!({})), &sides), 1, "only the one-sided Forever NPC");
+	let area_at = |_: u32, _: f64, _: f64| 401u32;
+	let out = build_hubs(&HubsIn { spawns: &spawns, templates: &templates, moves: None, faction_templates: &factions, area_table: &areas, area_at: &area_at, zone_at: None, maps: &[1] }).unwrap();
+	let hubs: Vec<(&str, &str, u64)> = out[0].1.iter().map(|h| (h["side"].as_str().unwrap(), h["name"].as_str().unwrap(), h["guards"].as_u64().unwrap())).collect();
+	assert_eq!(hubs, [("Horde", "Freewind Post", 3)]);
+}
+
 // #7021: roaming road patrols (classic-db long patrol radius or Forever wide-spread guard sightings), dynamic
 // town-raid response guards and civilian quest givers with guard words in their names must not invent static
 // hostile-town bubbles, while fixed town/camp guards stay intact and kited outliers past a city core are trimmed.
@@ -320,4 +341,32 @@ fn road_passages_flag_the_hubs_their_road_crosses_and_the_pack_reads_the_flag() 
 		forge_nav::pack::Hub::from_json(&v).passage
 	};
 	assert_eq!((hub(Some(true)), hub(None), hub(Some(false))), (true, false, false));
+}
+
+// #7232: Southern Watch had Alliance sentries in forever-db but no faction template, so no hostile hub and Horde
+// walks to Meadowsbrook could be priced through the road past PvP guards. Codex side A plus the fixed sentry pin the outpost.
+#[test]
+fn issue_7232_southern_watch_sentries_and_sentry_pin_form_an_alliance_hub_for_horde_detours() {
+	let head = "ID,Faction,FactionGroup,EnemyGroup,Enemies_0,Friend_0\n";
+	let rows = "1,1,3,12,0,0\n3,3,3,12,0,0\n4,4,3,12,0,0\n115,115,3,12,0,0\n2,2,5,10,0,0\n5,5,5,10,0,0\n6,6,5,10,0,0\n116,116,5,10,0,0\n";
+	let factions = csv_rows(&format!("{head}{rows}"));
+	let areas = csv_rows("ID,AreaName_lang,ParentAreaID,Flags_0\n16591,Riverglades,0,0\n16744,\"Southern Watch\",16591,0\n16743,Rogmar,16591,0\n");
+	let npcs: Vec<Value> = [
+		json!({ "id": 259051, "name": "Watcher Fredericks", "level_min": 35, "rank": 0 }),
+		json!({ "id": 260861, "name": "Sentry Welgrin", "level_min": 40, "rank": 0 }),
+		json!({ "id": 260862, "name": "Sentry Egan", "level_min": 40, "rank": 0 }),
+	]
+	.into();
+	let spawn = |id: u64, x: f64, y: f64| json!({ "id": id, "kind": "npc", "map": 0, "x": x, "y": y });
+	let spawn_rows = vec![spawn(259051, -8916.0, -3656.0), spawn(260861, -8966.5, -3685.5), spawn(260862, -8903.5, -3723.0)];
+	let codex = json!({ "259051": { "faction": "A" }, "260861": { "faction": "A" }, "260862": { "faction": "A" } });
+	let sides = forever_sides(&codex);
+	let (mut templates, mut spawns) = (json!({}), json!({}));
+	assert_eq!(add_forever(&mut templates, &mut spawns, &npcs, &spawn_rows, &forever_flags(&codex, &json!({})), &sides), 3);
+	let area_at = |_: u32, x: f64, _: f64| if x > -8950.0 { 16744 } else { 16743 };
+	let out = build_hubs(&HubsIn { spawns: &spawns, templates: &templates, moves: None, faction_templates: &factions, area_table: &areas, area_at: &area_at, zone_at: None, maps: &[0] }).unwrap();
+	let alliance: Vec<&Value> = out[0].1.iter().filter(|h| h["side"] == "Alliance").collect();
+	assert_eq!(alliance.len(), 1, "{alliance:?}");
+	assert_eq!(alliance[0]["name"].as_str(), Some("Southern Watch"));
+	assert!(alliance[0]["guards"].as_u64().unwrap_or(0) >= 2);
 }
