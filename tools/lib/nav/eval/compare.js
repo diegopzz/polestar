@@ -303,7 +303,12 @@ function compare(base, cand) {
 		checks.push({ id: 'A1', pass: parts.length ? !parts.includes(false) : null, detail: notes.length ? notes.join('; ') : `${cand.routes.filter((x) => x.kind === 'reported').length} reported routes hold, no route lost` });
 	}
 	checks.push(kindCheck('A2', cand, 'hub', 'hostile hubs'));
-	checks.push(kindCheck('A3', cand, 'road', 'roads'));
+	// Roads (offRoad) are Balanced's and Roads' promise, not Fastest's (#4954).
+	checks.push(
+		cand.style === 'fastest'
+			? { id: 'A3', pass: null, detail: 'roads: n/a in fastest (Balanced and Roads only)' }
+			: kindCheck('A3', cand, 'road', 'roads'),
+	);
 	{
 		const a4 = kindCheck('A4', cand, 'slope', 'slopes');
 		const climb = (rep) => {

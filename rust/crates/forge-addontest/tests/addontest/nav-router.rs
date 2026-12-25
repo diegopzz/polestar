@@ -1631,3 +1631,39 @@ emit(out)"#,
 	}
 	assert_eq!(out["offData"], true, "a line leaving the map's data is unknown");
 }
+
+#[test]
+fn format_2_fastest_prices_graph_edges_by_yards_and_uses_its_own_floor_4954() {
+	// Edge carries Balanced's road discount (80 on a 100 yd road), hostile penalty for Horde (1680), and a plain 500
+	// swim/steep alternative in a second case. Fastest removes the road discount on graph edges while keeping
+	// hostile-hub and swim penalties, and raises Path.LowerBound to scale 1.0 instead of 0.8.
+	let (a, h, n, y) = (80u32, 1680u32, 80u32, 100u32);
+	let local = 23.0 * CS;
+	let qs = [
+		q("balNone", "find", r#"{ style = "balanced" }"#),
+		q("fastNone", "find", r#"{ style = "fastest" }"#),
+		q("fastAlly", "find", r#"{ profile = "Alliance", style = "fastest" }"#),
+		q("fastHorde", "find", r#"{ profile = "Horde", style = "fastest" }"#),
+		q("fastCost", "cost", r#"{ style = "fastest" }"#),
+		q("fastMany", "many", r#"{ profile = "Horde", style = "fastest" }"#),
+	];
+	let (f, t) = border();
+	let lb_a = lua(at(0.0, Y0 as f64));
+	let lb_b = lua(at(100.0, Y0 as f64));
+	let tail = format!("out.lb = {{ bal = Path.LowerBound({MAP}, {lb_a}, {lb_b}, \"balanced\"), fast = Path.LowerBound({MAP}, {lb_a}, {lb_b}, \"fastest\") }}");
+	let got = route_with(ours(), &border_files([a, h, n], y, None), &qs, f, t, &tail);
+	close(&got["balNone"], local + 80.0, "Balanced keeps the baked road discount");
+	for id in ["fastNone", "fastAlly", "fastCost"] {
+		close(&got[id], local + 100.0, &format!("{id}: Fastest prices the road edge at its walked yards"));
+	}
+	for id in ["fastHorde", "fastMany"] {
+		close(&got[id], local + 1700.0, &format!("{id}: Fastest keeps the hostile-hub surcharge"));
+	}
+	let lb_bal = got["lb"]["bal"].as_f64().unwrap();
+	let lb_fast = got["lb"]["fast"].as_f64().unwrap();
+	assert!(lb_bal > 0.0 && (lb_fast / lb_bal - 1.25).abs() < 1e-9, "LowerBound ratio fast/bal = {}", lb_fast / lb_bal);
+
+	let swim = route_with(ours(), &border_files([500, 500, 500], 100, None), &[q("fastSwim", "find", r#"{ style = "fastest" }"#), q("balSwim", "find", r#"{ style = "balanced" }"#)], f, t, "");
+	close(&swim["fastSwim"], local + 500.0, "Fastest keeps swim costs above walked yards");
+	assert_eq!(swim["fastSwim"], swim["balSwim"]);
+}

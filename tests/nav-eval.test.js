@@ -554,6 +554,26 @@ test('compare: A1 fails when a route that was ok becomes unreachable; the same m
 	assert.equal(compare(sweep([10, false]), sweep([12, 30])).checks.find((c) => c.id === 'A6').pass, true);
 });
 
+test('compare: A3 judges road checks in Balanced and Roads only, marking them n/a in Fastest (#4954)', () => {
+	const { compare } = require('../tools/lib/nav/eval/compare');
+	const road = {
+		id: 'road-crossroads-ratchet',
+		kind: 'road',
+		profile: null,
+		expect: [{ type: 'metric', metric: 'offRoad', op: '<=', value: 0.2 }],
+		result: { ok: true, cost: 100, ms: 10, pts: [[0, 0, 0], [100, 0, 0]] },
+		metrics: { yards: 100, seconds: 14, blocked: 0, offRoad: 0.9, hubYards: null, maxClimbDeg: 0, indoorYards: null },
+	};
+	const report = (style) => ({ style, routes: [road], sweep: [] });
+	for (const style of ['balanced', 'roads']) {
+		const a3 = compare(report(style), report(style)).checks.find((c) => c.id === 'A3');
+		assert.equal(a3.pass, false, `${style} judges road checks`);
+	}
+	const fastest = compare(report('fastest'), report('fastest')).checks.find((c) => c.id === 'A3');
+	assert.equal(fastest.pass, null, 'fastest skips road checks (n/a)');
+	assert.match(fastest.detail, /fastest/);
+});
+
 test('compare: A4 fails when any route found on the candidate climbs a step over 50 deg, and lists it beside the baseline\'s own', () => {
 	const { compare } = require('../tools/lib/nav/eval/compare');
 	const route = (id, kind, climb) => ({ id, kind, profile: null, expect: [], result: { ok: true, cost: 70, ms: 10, pts: [[0, 0, 0], [70, 0, 0]] }, metrics: { yards: 70, seconds: 10, blocked: 0, offRoad: null, hubYards: null, maxClimbDeg: climb, indoorYards: null } });

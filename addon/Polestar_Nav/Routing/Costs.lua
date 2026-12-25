@@ -24,7 +24,8 @@ local Costs = {
 }
 
 -- The player's route style (nav.routeStyle): the multipliers of the grid's steps and the smallest of them. Graph
--- edges keep Balanced's baked costs in every style; the style prices every grid step (searches, connections,
+-- edges carry Balanced's baked costs (for Balanced and Roads); Fastest prices each graph edge from its walked yards
+-- instead (keeping hostile-hub and swim penalties), and the style prices every grid step (searches, connections,
 -- refinement) and straightening. Fastest: the shortest walk (steep ground at 1.2 breaks near ties). Roads: a road
 -- way is taken up to 1 / 0.5 = 2 times longer, and hills cost more.
 Costs.STYLES = {
