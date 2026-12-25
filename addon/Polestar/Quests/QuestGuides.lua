@@ -70,6 +70,7 @@ local index -- quest -> { [guideId] = roles }
 local headerOf = {} -- guide id -> header, in list order (rank)
 local rankOf = {}
 local building -- coroutine while building
+local queued = false -- step has its timer for the next frame: one chain, whatever starts a build
 local waiting = false -- paused while in combat
 local redrawWanted = false -- redraw the marks once the index is built
 local redraw -- below
@@ -150,7 +151,22 @@ end
 
 local function fighting() return InCombatLockdown and InCombatLockdown() end
 
-local function step()
+local step -- below
+
+-- step's timer for the next frame, one at a time. A Rebuild while a build runs (guides register, a pack changes;
+-- the setting turned on and the caller rebuilds too) replaces the build: the newest then takes the timer the
+-- running one had. A timer of its own resumed it a second time each frame, so a frame did two shares of building
+-- and a large source could start on top of another's slice.
+local function queueStep()
+	if queued then return end
+	queued = true
+	ns.After(0, function()
+		queued = false
+		step()
+	end)
+end
+
+function step()
 	if not building then return end
 	if fighting() then
 		waiting = true
@@ -171,18 +187,18 @@ local function step()
 		end
 		return
 	end
-	if C_Timer and C_Timer.After then ns.After(0, step) end
+	if C_Timer and C_Timer.After then queueStep() end
 end
 
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 	if not waiting then return end
 	waiting = false
-	if building then ns.After(0, step) end
+	if building then queueStep() end
 end)
 
 function QG.Rebuild()
 	building = coroutine.create(build)
-	if C_Timer and C_Timer.After then ns.After(0, step) else
+	if C_Timer and C_Timer.After then queueStep() else
 		while building do step() end
 	end
 end

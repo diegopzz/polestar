@@ -250,6 +250,56 @@ emit({ ready = QG.Ready(), frames = frames, compiled = #compiled, large = large,
 	assert.deepEqual(list(out.crowded), [], 'large sources compiled after another in the same frame');
 });
 
+// A Rebuild while the index is building (guides register, a pack changes; or the setting turned on and the caller
+// rebuilds too) starts the newest build, and no frame then runs two slices of a build: step's timer is one chain.
+// The setting starts one and QG.Rebuild() a second before the first frame; the first is never run.
+test('a Rebuild during a build keeps one slice of the build a frame, and the build it replaced is never run', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		before: `local w = stub.world
+w.race, w.raceName, w.raceID, w.faction = "Tauren", "Tauren", 6, "Horde"
+w.setLevel(33)`,
+		addons: ['Polestar', 'Polestar_Guides', 'Polestar_Guides_Horde'],
+		script: `
+local QG = Polestar.QuestGuides
+Polestar.Set("qol.questGuides", false)
+stub.login()
+-- Every coroutine a Rebuild makes is a build: each one's resumes, by frame.
+local created, resumes, frames, inside = {}, {}, 0, false
+local create, resume, rebuild = coroutine.create, coroutine.resume, QG.Rebuild
+coroutine.create = function(f)
+	local co = create(f)
+	if inside then created[#created + 1] = co end
+	return co
+end
+coroutine.resume = function(co, ...)
+	for i, c in ipairs(created) do if c == co then resumes[#resumes + 1] = { build = i, frame = frames } end end
+	return resume(co, ...)
+end
+QG.Rebuild = function() inside = true; rebuild(); inside = false end
+Polestar.Set("qol.questGuides", true)
+QG.Rebuild()
+coroutine.create = create
+while not QG.Ready() and frames < 5000 do
+	frames = frames + 1; stub.now = stub.now + 0.016; stub.frameTimers()
+end
+coroutine.resume = resume
+local perFrame, byBuild, most, mostFrame = {}, {}, 0, nil
+for _, r in ipairs(resumes) do
+	perFrame[r.frame] = (perFrame[r.frame] or 0) + 1
+	byBuild[r.build] = (byBuild[r.build] or 0) + 1
+end
+for f, n in pairs(perFrame) do if n > most then most, mostFrame = n, f end end
+emit({ ready = QG.Ready(), builds = #created, frames = frames, most = most, mostFrame = mostFrame,
+	first = byBuild[1] or 0, second = byBuild[2] or 0 })`,
+	}).emitted;
+	assert.equal(out.ready, true, `built after ${out.frames} frames`);
+	assert.equal(out.builds, 2, 'two builds started before the first frame');
+	assert.equal(out.most, 1, `frame ${out.mostFrame} ran ${out.most} slices of a build`);
+	assert.equal(out.first, 0, 'the build replaced before its first frame is never run');
+	assert.ok(out.second > 0, 'the build that replaced it runs');
+});
+
 test('gossip, greeting and quest detail titles show a larger high-contrast parchment mark and restore cleanly', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_quests.lua', 'stub_questlog.lua'],
