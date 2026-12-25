@@ -2954,6 +2954,7 @@ function Walk.UnpricedTransfer(c, x, y, water, goalZ, from)
 	local i = e and placeIndex(e, from.wx, from.wy, from.z)
 	if i == nil then return false end
 	local costs = e.costs or e.partial
+	if (not goalZ or e.z == goalZ) and (e.costs or e.gaveUp) and costs and costs[i] == false then return false end
 	if (e.unjoined or e.capped or e.pruned or (e.gaveUp and not e.costs)) and e.z == goalZ and (not costs or costs[i] == nil) then return false end
 	local unpriced = not (e.checked or (not e.costs and e.partial)) or (goalZ and e.z ~= goalZ) or not costs or type(costs[i]) ~= "number"
 	if unpriced and e == measuring and not e.costs then e.waitFor = i end
