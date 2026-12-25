@@ -22,7 +22,8 @@ local GF = Polestar.UI.GuideFrame
 Polestar.Set("ui.shown", true)
 Polestar.Set("ui.upcoming", 1)
 Polestar.Set("ui.upcomingOpen", true)
-local function goto(step)
+-- Not "goto" for this name: Lua 5.1 takes the word as a name, but a LuaJIT such as Ubuntu 26.04's reserves it.
+local function goTo(step)
 	Polestar.Engine.Goto(step)
 	stub.advance(1)
 	GF.Render()
@@ -38,7 +39,7 @@ function read(size) {
 		script: `${GUIDE}
 Polestar.Set("guideWindow.upSize", ${size})
 local function read(step)
-	local r = goto(step)
+	local r = goTo(step)
 	local _, size = r.Num:GetFont()
 	local left = r.Num:GetLeft() or 0
 	return { shown = r:IsShown(), text = r.Num:GetText(), w = r.Num:GetWidth(), size = size,
@@ -75,7 +76,7 @@ test('at the large Up next sizes the smaller size is the same on every render, a
 			addons: ['Polestar'],
 			script: `${GUIDE}
 Polestar.Set("guideWindow.upSize", ${size})
-local r = goto(119)
+local r = goTo(119)
 local sizes, fits = {}, true
 for i = 1, 6 do
 	GF.Render(); GF.Layout(); stub.advance(0.2)
@@ -99,7 +100,7 @@ test('a new font face or outline measures the number again; a plain redraw does 
 		addons: ['Polestar'],
 		script: `${GUIDE}
 Polestar.Set("guideWindow.upSize", 1.8)
-local r = goto(119)
+local r = goTo(119)
 local n, count = r.Num, 0
 local measure = n.GetUnboundedStringWidth
 n.GetUnboundedStringWidth = function(self) count = count + 1; return measure(self) end

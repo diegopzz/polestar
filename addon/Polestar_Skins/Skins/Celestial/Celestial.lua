@@ -662,7 +662,7 @@ local PAINTED_GOAL_ICONS = {
 	collect = ICONS .. "icon-collect",
 	accept  = ICONS .. "icon-accept",
 	turnin  = ICONS .. "icon-turnin",
-	goto    = ICONS .. "icon-goto",
+	["goto"] = ICONS .. "icon-goto",
 	dungeon = ICONS .. "icon-dungeon",
 }
 

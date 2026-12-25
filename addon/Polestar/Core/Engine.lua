@@ -3591,7 +3591,7 @@ end
 -- quest of its "one of" prerequisites, or one of those it needs all of. A
 -- quest done or in the log is taken, whatever the database says of its chain.
 Own.questCtx = {}
-Own.SERVES = { goto = true, fly = true, use = true, enter = true, hearth = true, die = true, kill = true, collect = true, interact = true, talk = true, level = true, cast = true }
+Own.SERVES = { ["goto"] = true, fly = true, use = true, enter = true, hearth = true, die = true, kill = true, collect = true, interact = true, talk = true, level = true, cast = true }
 Own.CHAIN_DEPTH = 12 -- prerequisites followed back from a quest; a longer chain (or a loop in the data) is left alone
 function Own.cannotTake(q, depth)
 	local Q = ns.QuestDB
@@ -13514,7 +13514,7 @@ end
 -- #2715) read done as soon as the player landed there.
 -- Those count once their step is on screen, or ticked, or when later work
 -- of the step is done (a walk to the turn-in: Own.laterWorkDone).
-Own.PRESENCE = { goto = true, explore = true, fly = true, hearth = true, enter = true, die = true, vendor = true, sethome = true, getfp = true }
+Own.PRESENCE = { ["goto"] = true, explore = true, fly = true, hearth = true, enter = true, die = true, vendor = true, sethome = true, getfp = true }
 function Own.byPresence(goal)
 	local t = goal.t
 	if t == "train" then return not isProfessionTrain(goal) end

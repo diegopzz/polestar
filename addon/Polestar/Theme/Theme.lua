@@ -1614,7 +1614,7 @@ for _, v in ipairs({ "accept", "turnin", "complete", "kill", "collect", "goto", 
 	"hearth", "getfp", "fly", "train", "buy", "vendor", "level", "note", "skill", "learn", "craft", "rep", "explore", "achieve" }) do
 	VERB_ICON[v] = MEDIA .. "UI\\icon-" .. v
 end
-VERB_ICON.enter = VERB_ICON.goto
+VERB_ICON.enter = VERB_ICON["goto"]
 VERB_ICON.cast = VERB_ICON.use
 VERB_ICON.auction = VERB_ICON.buy
 VERB_ICON.gather = VERB_ICON.collect
