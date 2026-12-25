@@ -141,6 +141,11 @@ test('#6570, #6566, #5758: both factions receive the reported Kalimdor discovery
 	assert.match(guide('kalimdor-45-60'), /explore 66\.12,9\.07 "Jagged Reef"/);
 });
 
+test('#7282: Eastern Plaguelands Blackwood Lake discovery at the reported position', () => {
+	const guide = fs.readFileSync(path.join(ROOT, 'guides', 'forever', 'exploration', 'eastern-kingdoms-45-60.guide'), 'utf8');
+	assert.match(guide, /explore 44\.34,43\.75 "Blackwood Lake"/);
+});
+
 test('goal notes: the other faction\'s town, hazards, far-above-band levels, several names', () => {
 	const o = (names, level = 10) => ({ areas: names.map((name, i) => ({ id: i + 1, name, level })) });
 	assert.deepEqual(P.goalNotes(o(['Razor Hill']), 'Horde', 30), []);

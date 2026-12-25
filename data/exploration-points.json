@@ -10,5 +10,13 @@
 	},
 	"1447": {
 		"5343": { "x": 66.12, "y": 9.07, "source": "#5758, Jagged Reef discovered at the reported position" }
+	},
+	"1423": {
+		"5051": {
+			"x": 44.34,
+			"y": 43.75,
+			"outsideHitRect": true,
+			"source": "#7282, Blackwood Lake discovery at map 1423 @44.34,43.75 live (overlay centre is south-east of the lake shore)"
+		}
 	}
 }
