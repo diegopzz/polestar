@@ -6195,5 +6195,31 @@
 			{ "kind": "in-game-check", "ref": "#6867: Great Goretusks in Redridge Mountains are level 16-17 and require at least Skinning 60" }
 		],
 		"note": "Great Goretusk (npc 547) spawns at level 16-17 in Forever, requiring Skinning 60-70. The merged data had level 15, which placed Redridge's Great Goretusks into the level 1-15 (Skinning 1-75) step where players at Skinning 50 could not skin them (#6867)."
+	},
+	"244425": {
+		"set": {
+			"spawns": {
+				"2482": {
+					"f": "l",
+					"pts": [
+						[
+							31.43,
+							58.65
+						]
+					]
+				}
+			}
+		},
+		"source": [
+			{
+				"kind": "recording",
+				"ref": "players' recordings to 2026-12-11: 23 solo hand-ins of Barkskin Breakout (91698) in Deadwood Den (route-fixes.json Mount Hyjal note); data/recorded/quests.json 91698 key objective near 31.13,57.35 on map 2482"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#6741 (frFR, 0.5.0.3): in Deadwood Den at 29.96,59.81 live, accept Barkskin Breakout at 31.43,58.65; #6813 and #6837: arrow aimed at the Cradle surface above the cage"
+			}
+		],
+		"note": "Barkskin Matriarch (244425) is caged on Deadwood Den's floor under the Cradle of Tranquility (map 2482, about 31.4,58.6). The merged spawn sent the arrow to the overland mesh above her, so players in the den were told to go the wrong way (#6741, #6813, #6837)."
 	}
 }

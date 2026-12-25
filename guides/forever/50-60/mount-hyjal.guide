@@ -1015,9 +1015,9 @@ step Deadwood Den
   tip The caged Barkskin Matriarch is inside Deadwood Den, deep under the Cradle of Tranquility: go in at its mouth at the north end of Malorne's Retreat and follow the tunnel north-east to her. Take Barkskin Breakout, kill a Deadwood Warden (level 58) nearby for the key, free her and escort her out of the den.
   tip Careful: stay on the upper path north of the den's bottom pond, where a level 59 elite Murkborn Elemental patrols.
   goto 24.1,63.7 "the mouth of Deadwood Den"
-  accept 91698                          -- Barkskin Matriarch: Barkskin Breakout
+  accept 91698 @31.4,58.6               -- Barkskin Matriarch: Barkskin Breakout
   collect 272936 quest 91698.1 @31.1,57.4  -- Deadwood Key, from Deadwood Warden
-  turnin 91698                          -- Barkskin Matriarch
+  turnin 91698 @31.4,58.6               -- Barkskin Matriarch
   accept 91696                          -- Open Season
   complete 91696 @30.9,58.1             -- escort the Barkskin Matriarch out of Deadwood Den
 
