@@ -3334,6 +3334,16 @@ test(`${WESTFALL}: the last Sentinel Hill stop flies to Stormwind`, { skip }, ()
 });
 
 
+test('byLean (#6432): State of the Mines Riverpaw Miners are pinned at Gold Coast Quarry, not the Defias cave mouth', () => {
+	const places = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'places.json'), 'utf8'));
+	const rec = places.places.find((p) => p.quest === 92745 && p.objective === 2 && p.issue === 6432);
+	assert.ok(rec && rec.at);
+	assert.equal(rec.at.map, 1436);
+	assert.equal(rec.at.frame, 'live');
+	assert.ok(rec.at.x < 36 && rec.at.y > 42 && rec.at.y < 52, `quarry pin (${rec.at.x},${rec.at.y})`);
+});
+
+
 // 0.4.0 route audit, Alliance 12-21 (B9, #2082): a player with the Hearthstone in Auberdine hearthed at the end of
 // 03-loch-modan and the guide still sent him to the Stormwind dock. The gryphon, the Stormwind errands and the boat
 // stay the default way back (the level model reads the end without them as slower), and every step of it drops once

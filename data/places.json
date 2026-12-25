@@ -604,6 +604,30 @@
 			"id": "1695-helcular-rod-foothill-caverns"
 		},
 		{
+			"id": "6432-gold-coast-quarry-riverpaw-miners",
+			"faction": "Alliance",
+			"quest": 92745,
+			"objective": 2,
+			"at": {
+				"map": 1436,
+				"x": 30.2,
+				"y": 46.3,
+				"frame": "live"
+			},
+			"note": "The State of the Mines: Riverpaw Miners (1426) are on the Gold Coast Quarry beach, west of Molsen Farm. A second kill spot from mixed spawn data pointed at the Defias-packed quarry mouth (~44,45), where Defias Pillagers stand.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json 92745 objective 2: 85 voters, centre map 1436 at 29.82,48.84 live"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6432 byLean: arrow at 30.20,46.30 while standing with Defias at 44.66,45.39; right spot reported at 32.02,45.44 live"
+				}
+			],
+			"issue": 6432
+		},
+		{
 			"id": "a043-wetlands-fire-taboo-flint-west-of-the-rotclaws",
 			"quest": 277,
 			"objective": 1,
