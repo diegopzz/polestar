@@ -1284,5 +1284,57 @@
 			}
 		],
 		"note": "The merged object data had only 3 Floating Debris (180655) spawns on The Barrens coast (63.0,52.4-63.1,53.2), missing the 18 spawns off Ratchet and The Merchant Coast shared with Oily Blackmouth School (180582) in the Forever world database (report by badwater37)."
+	},
+	"668003": {
+		"set": {
+			"spawns": {
+				"1418": {
+					"f": "l",
+					"pts": [
+						[
+							31.68,
+							60.9
+						]
+					]
+				}
+			}
+		},
+		"source": [
+			{
+				"kind": "recording",
+				"ref": "data/recorded/quests.json quest 97663 line 2: small Etched Stone rubbing at 31.68,60.9 on map 1418"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#7329/#7342: Supplies and Studies arrow at 62.0,70.2 while both stones are in the Dustbowl west of Mirage Flats"
+			}
+		],
+		"note": "Etched Stone (668003) for Supplies and Studies (97663) small rubbing stands in the Badlands Dustbowl at 31.68,60.9 live, not at the eastern Dustbelcher camp (62.0,70.2) where merged spawns pulled quest objective pins."
+	},
+	"668004": {
+		"set": {
+			"spawns": {
+				"1418": {
+					"f": "l",
+					"pts": [
+						[
+							28.85,
+							60.4
+						]
+					]
+				}
+			}
+		},
+		"source": [
+			{
+				"kind": "recording",
+				"ref": "data/recorded/quests.json quest 97663 line 3: large Etched Stone rubbing at 28.85,60.4 on map 1418"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#7342 (Wik Proty): large rock rubbing at 28.27,61.17 live near the western stone"
+			}
+		],
+		"note": "Etched Stone (668004) for Supplies and Studies (97663) large rubbing is the western stone in the Dustbowl at 28.85,60.4 live (#7342), not the eastern ogre camp used for objective coords in merged data."
 	}
 }

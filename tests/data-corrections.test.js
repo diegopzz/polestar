@@ -1705,3 +1705,9 @@ test('End of the Dark Horde (84377) hands in only to Master Mathias Shaw (332) (
 	assert.equal(set.races, 4294967373);
 	assert.deepEqual(set.end, { npc: [332], object: [] });
 });
+
+// #7329 / #7342: Supplies and Studies Etched Stones (668003, 668004) stand in the Dustbowl, not at 62.0,70.2.
+test('Supplies and Studies Etched Stones spawn in the Badlands Dustbowl (#7329, #7342)', () => {
+	assert.deepEqual(corrections.objects[668003].set.spawns, { 1418: { f: 'l', pts: [[31.68, 60.9]] } });
+	assert.deepEqual(corrections.objects[668004].set.spawns, { 1418: { f: 'l', pts: [[28.85, 60.4]] } });
+});
