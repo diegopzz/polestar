@@ -1011,10 +1011,12 @@ GF.Part(function(GF)
 		if UI.RowItems then UI.RowItems.Attach(r) end
 		r.Text = GF.SizeAs(T(r, "goal", "text"), "goal", 0)
 		r.Text:SetWordWrap(true)
+		if r.Text.SetNonSpaceWrap then r.Text:SetNonSpaceWrap(true) end
 		r.Text:SetJustifyV("TOP")
 		r.Text:SetPoint("TOPLEFT", r, "TOPLEFT", TEXT_X, -4 - ROW_PAD)
 		r.Sub = GF.SizeAs(T(r, "small", "textMuted"), "detail", 0)
 		r.Sub:SetWordWrap(true)
+		if r.Sub.SetNonSpaceWrap then r.Sub:SetNonSpaceWrap(true) end
 		r.Sub:SetJustifyV("TOP")
 		r.Check = W.Checkbox(r, function(c)
 			-- The click already flipped the box; the Engine's view is the truth,
@@ -1489,7 +1491,8 @@ GF.Part(function(GF)
 			right = checkMid and PAD - 3 + CHECK_IN + CHECK + 8 or right + CHECK + 4 + CHECK_IN
 		end
 		local finder = r.psFinder and r.psFinder:IsShown()
-		local buttons = r.Skip:IsShown() or r.Share:IsShown() or r.Alt:IsShown() or finder
+		local skipShown, shareShown, altShown = r.Skip:IsShown(), r.Share:IsShown(), r.Alt:IsShown()
+		local buttons = skipShown or shareShown or altShown or finder
 		-- A skin's own column at the edge (r.psRightMin, Atlas's count) comes
 		-- before the buttons, so they sit left of it, not on it.
 		if r.psRightMin and r.psRightMin > right and buttons then right = r.psRightMin end
@@ -1499,24 +1502,31 @@ GF.Part(function(GF)
 		if sc and sc:IsShown() and buttons then
 			right = max(right, max(r.psSkinCountInset or 0, r.psButtonRight or 0) + math.ceil(sc:GetUnboundedStringWidth()) + 8)
 		end
-		if r.Skip:IsShown() then
-			atEdge(r, r.Skip, right - 4, -3 - ROW_PAD, checkMid)
-			right = right + r.Skip:GetWidth() + 2
+		local noBtnRight = max(right, r.psRightMin or 0, r.psButtonRight or 0)
+		local btnStart = right
+		local function placeButtons(ySkip, yIcon, midAnchor, wrapped)
+			local x = wrapped and max(PAD, r.psRightMin or 0, r.psButtonRight or 0) or btnStart
+			if skipShown then
+				atEdge(r, r.Skip, x - 4, ySkip, midAnchor)
+				x = x + r.Skip:GetWidth() + 2
+			end
+			if shareShown then
+				atEdge(r, r.Share, x - 4, ySkip, midAnchor)
+				x = x + r.Share:GetWidth() + 2
+			end
+			-- "Other" and the group finder's button: 4 past their width, so the count beside them (the text's end, or
+			-- its column) never touches one.
+			if altShown then
+				atEdge(r, r.Alt, x - 4, yIcon, midAnchor)
+				x = x + r.Alt:GetWidth() + 4
+			end
+			if finder then
+				atEdge(r, r.psFinder, x - 4, yIcon, midAnchor)
+				x = x + r.psFinder:GetWidth() + 4
+			end
+			return x
 		end
-		if r.Share:IsShown() then
-			atEdge(r, r.Share, right - 4, -3 - ROW_PAD, checkMid)
-			right = right + r.Share:GetWidth() + 2
-		end
-		-- "Other" and the group finder's button: 4 past their width, so the count beside them (the text's end, or
-		-- its column) never touches one.
-		if r.Alt:IsShown() then
-			atEdge(r, r.Alt, right - 4, -2 - ROW_PAD, checkMid)
-			right = right + r.Alt:GetWidth() + 4
-		end
-		if finder then
-			atEdge(r, r.psFinder, right - 4, -2 - ROW_PAD, checkMid)
-			right = right + r.psFinder:GetWidth() + 4
-		end
+		right = placeButtons(-3 - ROW_PAD, -2 - ROW_PAD, checkMid)
 		-- A skin that puts its own column at the edge asks for at least that much room with r.psRightMin; a region's
 		-- button at the edge (GuideFrameKindCraft's rowButton) with r.psButtonRight.
 		if r.psRightMin and r.psRightMin > right then right = r.psRightMin end
@@ -1540,27 +1550,54 @@ GF.Part(function(GF)
 		local tw = max(40, width - TEXT_X - right)
 		r.Text:SetWidth(tw)
 		UI.FitCounts(r.Text)
+		local wrapButtons = false
+		if buttons and not mid and not checkMid and not (c and c:IsShown()) and not (sc and sc:IsShown()) and tw < 140 then
+			local lh = r.Text:GetLineHeight() or 14
+			if r.Text:GetStringHeight() > lh * 1.5 then
+				local wide = max(40, width - TEXT_X - noBtnRight)
+				if wide > tw then
+					wrapButtons = true
+					tw = wide
+					r.Text:SetWidth(tw)
+					UI.FitCounts(r.Text)
+				end
+			end
+		end
 		local h = 4 + r.Text:GetStringHeight()
 		-- A count column of two lines (a paired gathering step's two skills) beside a one-line text: the row grows to
 		-- it and the line under the text starts below it.
 		local col = (c and c:IsShown() and c) or (sc and sc:IsShown() and sc) or nil
 		local extra = col and max(0, col:GetStringHeight() - r.Text:GetStringHeight()) or 0
 		h = h + extra
+		local btnOffset = 0
+		if wrapButtons then
+			local btnTop = ROW_PAD + pad + h + 3
+			placeButtons(-(btnTop + 1), -btnTop, false, true)
+			local btnH = (altShown or finder) and 20 or 18
+			h = h + 3 + btnH
+			btnOffset = 3 + btnH
+		end
 		local above = r.Text
 		local b = r.psBar
 		if b and b:IsShown() then
 			b:ClearAllPoints()
-			b:SetPoint("TOPLEFT", r.Text, "BOTTOMLEFT", 0, -5)
+			b:SetPoint("TOPLEFT", r.Text, "BOTTOMLEFT", 0, -5 - btnOffset)
 			layoutBar(b, tw)
 			h = h + 5 + BAR_ROW
 			above = b
 		end
 		if GF.live and UI.GearPick then h, above = UI.GearPick.Measure(r, tw, h, above) end
 		if r.Sub:IsShown() then
-			r.Sub:SetWidth(tw)
+			-- When the goal column was still < 140 px (e.g. single-line r.Text beside wide buttons), let r.Sub below the
+			-- top-right controls use the full row width; otherwise keep it aligned with r.Text's column (#7138).
+			local btnBottom = (altShown or finder) and 22 or (r.Check:IsShown() or skipShown or shareShown) and 21 or 0
+			local subRight = max(PAD, r.psRightMin or 0, r.psButtonRight or 0)
+			local subW = (tw < 140 and not mid and not checkMid and not (c and c:IsShown()) and not (sc and sc:IsShown())
+				and (above ~= r.Text or h + 3 >= btnBottom)) and max(tw, width - TEXT_X - subRight) or tw
+			r.Sub:SetWidth(subW)
 			UI.FitCounts(r.Sub)
 			r.Sub:ClearAllPoints()
-			r.Sub:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -3 - (above == r.Text and extra or 0))
+			r.Sub:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -3 - (above == r.Text and (extra + btnOffset) or 0))
 			h = h + 3 + r.Sub:GetStringHeight()
 		end
 		return max(ROW_MIN, floor(h + 6 + ROW_PAD * 2 + 0.5)) + pad * 2
