@@ -438,7 +438,7 @@ local NOT_YOURS = { faction = true, race = true, class = true, profession = true
 local function errand(r, from, p)
 	if #(r.objectives or {}) > 0 then return false end
 	if r.repFaction and r.repStanding
-		and (tonumber((ns.Compat.GetFactionStanding(r.repFaction))) or 4) < r.repStanding then
+		and (tonumber((ns.Compat.GetFactionStanding(r.repFaction))) or 0) < r.repStanding then
 		return false
 	end
 	local st = r.start
@@ -1112,7 +1112,7 @@ function Dungeons.PickupPlan(key, offer)
 				-- says so and brings it back).
 				plan.skipped[#plan.skipped + 1] = { quest = pq, by = by }
 			elseif rec and rec.repFaction and rec.repStanding
-				and (tonumber((ns.Compat.GetFactionStanding(rec.repFaction))) or 4) < rec.repStanding then
+				and (tonumber((ns.Compat.GetFactionStanding(rec.repFaction))) or 0) < rec.repStanding then
 				-- A standing its giver asks first (the Codex's quest reputation gate): Blackmaw Hold's
 				-- Lorekeeper Nok and Gatekeeper Rageroar are Timbermaw and speak to you only from
 				-- Neutral (#5476, #5151). Not a pick-up yet; the guide says what it waits for.
@@ -3256,12 +3256,33 @@ function Dungeons.VisitFirst(plan, key)
 	return nil
 end
 
+-- Key attunement rows are whole quests (accept through turn-in). The pick-up
+-- guide folds them in after the page route; split leading accepts so ones at
+-- the same NPC can merge into one stop (Magus Wordeen's first quests, #7307).
+local function pickupKeySteps(keys)
+	local out = {}
+	for _, s in ipairs(keys) do
+		local acc, rest = {}, {}
+		for _, g in ipairs(s.goals or {}) do
+			if g.t == "accept" and #rest == 0 then acc[#acc + 1] = g
+			else rest[#rest + 1] = g end
+		end
+		if #acc > 0 and #rest > 0 then
+			out[#out + 1] = { title = s.title, goals = acc, note = s.note, when = s.when }
+			out[#out + 1] = { title = s.title, goals = rest, when = s.when }
+		else
+			out[#out + 1] = s
+		end
+	end
+	return out
+end
+
 function Dungeons.PickupGuide(key)
 	local plan, err = Dungeons.PickupPlan(key)
 	if not plan then return nil, err end
 	-- A quest the key's own steps take (Legends of Maraudon, done whole on the way to the Scepter of
 	-- Celebras' portal) is theirs: no second accept of it at its giver.
-	local keys = Dungeons.KeySteps(key)
+	local keys = pickupKeySteps(Dungeons.KeySteps(key))
 	local keyed = {}
 	for _, s in ipairs(keys) do
 		for _, g in ipairs(s.goals or {}) do if g.t == "accept" and g.quest then keyed[g.quest] = true end end

@@ -204,7 +204,7 @@ end
 -- Thorium Brotherhood (#3914). As the pick-up guide's errands (Pickup.lua).
 local function standingHeld(rec)
 	if not (rec.repFaction and rec.repStanding) then return true end
-	return (tonumber((ns.Compat.GetFactionStanding(rec.repFaction))) or 4) >= rec.repStanding
+	return (tonumber((ns.Compat.GetFactionStanding(rec.repFaction))) or 0) >= rec.repStanding
 end
 
 -- The client's quest-log lines of quest record `rec`'s objectives `objs`, as

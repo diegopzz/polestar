@@ -379,7 +379,7 @@ fn sources_a_vendor_that_sells_only_at_a_standing_or_a_skill_rank() {
 	let [_, pattern_low] = first::<2>(run_with(script, &Opts { setup: r#"w.learnSkill(197, "Tailoring", 100, 150)"#.into(), ..Default::default() }));
 	assert_eq!(
 		pick(&reins, &["type", "label", "available", "why", "whyText", "effort"]),
-		json!([{ "type": "vendor", "label": "Quartermaster Ilsa", "available": false, "why": "reputation", "whyText": "Requires Exalted (Vale Wardens)", "effort": 4 * 14400 }])
+		json!([{ "type": "vendor", "label": "Quartermaster Ilsa", "available": false, "why": "reputation", "whyText": "Requires Exalted (Vale Wardens)", "effort": 8 * 14400 }])
 	);
 	assert_eq!(pick(&pattern, &["type", "available", "why", "whyText"]), json!([{ "type": "vendor", "available": false, "why": "profession", "whyText": "Requires Tailoring 125" }]));
 	assert!(num(&pattern[0]["effort"]) > num(&pattern_low[0]["effort"]), "fewer missing skill points cost less");
