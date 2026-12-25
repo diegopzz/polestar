@@ -34,6 +34,9 @@ if [ -n "${CI_BASE:-}" ] && [ -d "$CI_BASE" ]; then
 	rm "$args"
 	if [ "${#rerun[@]}" -gt 0 ]; then
 		root=$PWD base_out=${RUNNER_TEMP:-/tmp}/ci-failures-base-$$.jsonl
+		# Node loads a reporter as a module, so from another folder it goes by its file URL: on Windows an
+		# absolute path is refused, and a # in the path cuts a plain path short on every system.
+		reporter=$(node -p "require('node:url').pathToFileURL(process.argv[1]).href" "$root/tools/ci-failures.js")
 		# A worktree starts with empty submodules. A missing addon must
 		# never turn a candidate-only failure into a known base failure.
 		if [ -f "$CI_BASE/.gitmodules" ]; then git -C "$CI_BASE" submodule update --init --depth 1; fi
@@ -42,7 +45,7 @@ if [ -n "${CI_BASE:-}" ] && [ -d "$CI_BASE" ]; then
 		[ -e data/sources ] && ln -sfn "$root/data/sources" "$CI_BASE/data/sources"
 		echo "The failures of tests the baseline has not run, again in the base checkout on the same data:"
 		(cd "$CI_BASE" && node --test --test-timeout=900000 "${conc[@]}" --test-reporter=spec --test-reporter-destination=stdout \
-			--test-reporter="$root/tools/ci-failures.js" --test-reporter-destination="$base_out" "${rerun[@]}") || {
+			--test-reporter="$reporter" --test-reporter-destination="$base_out" "${rerun[@]}") || {
 			test "$?" = 1 && test -s "$base_out" || { echo "::error::Base rerun failed to produce results"; exit 1; }
 		}
 		opts+=(--base-run "$base_out")

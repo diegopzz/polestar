@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
 const { compare, rerunArgs } = require('../tools/ci-failures');
 const { tmpdir } = require('./helpers/tmp');
 
@@ -39,11 +40,12 @@ test('the reporter writes a line per test, and the compare command fails on both
 	const dir = tmpdir('ci-failures-');
 	const file = path.join(dir, 'sample.test.js');
 	fs.writeFileSync(file, "const { test } = require('node:test');\ntest('passes', () => {});\ntest('fails', () => { throw new Error('no'); });\n");
-	// A node --test of its own: without the parent run's context, which would make it skip its files.
+	// A node --test of its own: without the parent run's context, which would make it skip its files. The reporter
+	// by its file URL: node loads it as a module, which on Windows takes an absolute path only in that form.
 	const env = { ...process.env };
 	delete env.NODE_TEST_CONTEXT;
 	const out = path.join(dir, 'run.jsonl');
-	const r = spawnSync(process.execPath, ['--test', '--test-reporter=dot', '--test-reporter-destination=stdout', `--test-reporter=${TOOL}`, `--test-reporter-destination=${out}`, file], { cwd: ROOT, env, encoding: 'utf8' });
+	const r = spawnSync(process.execPath, ['--test', '--test-reporter=dot', '--test-reporter-destination=stdout', `--test-reporter=${pathToFileURL(TOOL).href}`, `--test-reporter-destination=${out}`, file], { cwd: ROOT, env, encoding: 'utf8' });
 	assert.equal(r.status, 1, r.stdout + r.stderr);
 	const lines = fs.readFileSync(out, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 	assert.deepEqual(lines.map((l) => [l.name, !!l.ok]).sort(), [['fails', false], ['passes', true]]);
