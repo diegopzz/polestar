@@ -7,7 +7,7 @@
 // test unless KNOWN lists it, and a KNOWN goal the walk now reaches fails it too, so the list only shrinks. A new
 // one is a building the maps don't join (a grid join, docs/nav/REPACK.md) or a goal point off its NPC (data/places.json).
 //
-// Needs data/forever (forge data build) and luajit or lua5.1; skips without them.
+// Needs data/forever (forge data build) and a Lua 5.1 (LUA, luajit or lua5.1); skips without them.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,8 +17,10 @@ const { spawnSync } = require('node:child_process');
 const { needs, DATA } = require('./helpers/data');
 
 const ROOT = path.join(__dirname, '..');
-const lua = ['luajit', 'lua5.1'].find((b) => spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).status === 0);
-const skip = needs('map-frames.json', 'zones.json', 'travel.json') || (lua ? false : 'no luajit or lua5.1');
+// The harness's Lua as its runner takes it (tools/lib/nav/eval/run.js): LUA_EVAL, else LUA (the addon tests' pick),
+// else luajit, lua5.1 from the PATH.
+const lua = [process.env.LUA_EVAL, process.env.LUA, 'luajit', 'lua5.1'].filter(Boolean).find((b) => /5\.1/.test(spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).stdout || ''));
+const skip = needs('map-frames.json', 'zones.json', 'travel.json') || (lua ? false : 'no luajit or lua5.1 on the PATH and no LUA or LUA_EVAL naming one');
 
 const CAPITALS = new Set([1453, 1454, 1455, 1456, 1457, 1458]);
 

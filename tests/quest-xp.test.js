@@ -356,6 +356,8 @@ emit({ gone = PolestarCharDB.questXPOff[99] == nil })
 
 test('a quest log update allocates no more with a quest left out than without', () => {
 	const [kib] = run(String.raw`
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local function updates()
 	for _ = 1, 50 do stub.fire("QUEST_LOG_UPDATE"); stub.runTimers() end
 end

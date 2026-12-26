@@ -15,8 +15,10 @@ const { CellGrid, buildHpa, encodeMaps, packFiles } = require('../tools/lib/nav/
 
 const ROOT = path.join(__dirname, '..');
 const T = 1600 / 3;
-const lua = ['luajit', 'lua5.1'].find((b) => spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).status === 0);
-const noLua = lua ? false : 'no luajit or lua5.1';
+// The harness's Lua as its runner takes it (tools/lib/nav/eval/run.js): LUA_EVAL, else LUA (the addon tests' pick),
+// else luajit, lua5.1 from the PATH.
+const lua = [process.env.LUA_EVAL, process.env.LUA, 'luajit', 'lua5.1'].filter(Boolean).find((b) => /5\.1/.test(spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).stdout || ''));
+const noLua = lua ? false : 'no luajit or lua5.1 on the PATH and no LUA or LUA_EVAL naming one';
 // The two CLI tests below spawn `tools/polestar.js nav eval`, which needs tools/commands/nav.js: not in every
 // checkout (a sparse one has no tools/commands), where the dispatcher only answers 'unknown command "nav"'.
 const noNavCli = fs.existsSync(path.join(ROOT, 'tools', 'commands', 'nav.js')) ? false : 'tools/commands/nav.js is not in this checkout (sparse?) - the nav eval CLI tests need it';
@@ -678,6 +680,22 @@ test('the route corpus: a hub route marked `outside` has both ends at least that
 			assert.ok(gap >= want, `${r.id} ${end}: ${gap.toFixed(1)} yd outside the nearest hostile hub disk (want >= ${want})`);
 		}
 	}
+});
+
+// The runner picks its interpreter once a process, so this one runs in a process of its own: with LUA naming an
+// interpreter and LUA_EVAL unset, the harness takes that one, before luajit or lua5.1 from the PATH, as the addon
+// tests do.
+test('eval harness: the harness takes the Lua LUA names, before luajit or lua5.1 on the PATH', { skip: noLua }, () => {
+	const exe = process.platform === 'win32' ? '.exe' : '';
+	const bin = [path.isAbsolute(lua) && lua, path.resolve(lua), ...(process.env.PATH || '').split(path.delimiter).map((d) => path.join(d, lua + exe))].find((f) => f && fs.existsSync(f));
+	assert.ok(bin, `no file to name the Lua found (${lua})`);
+	const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'LUA_EVAL'));
+	env.LUA = bin;
+	const script = `const { findInterpreter } = require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'nav', 'eval', 'run.js'))});
+process.stdout.write(String(findInterpreter()));`;
+	const r = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', env, cwd: ROOT });
+	assert.equal(r.status, 0, `${r.status}: ${r.stderr}`);
+	assert.equal(r.stdout, bin);
 });
 
 test('nav eval refuses a route style that is none of the three', { skip: noNavCli }, () => {

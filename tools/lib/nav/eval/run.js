@@ -42,14 +42,16 @@ const PROFILES = ['Alliance', 'Horde'];
 // TaxiNodes' faction (travel.json): 1 Alliance, 2 Horde, 3 both.
 const TAXI_SIDES = { Alliance: [1, 3], Horde: [2, 3] };
 
+// The harness's Lua: LUA_EVAL, else LUA, which picks the interpreter the addon tests run under (tools/lib/lua.js
+// findLua takes it first), else luajit, else lua5.1 from the PATH.
 let interpreter;
 function findInterpreter() {
 	if (interpreter) return interpreter;
-	for (const bin of [process.env.LUA_EVAL, 'luajit', 'lua5.1'].filter(Boolean)) {
+	for (const bin of [process.env.LUA_EVAL, process.env.LUA, 'luajit', 'lua5.1'].filter(Boolean)) {
 		const r = spawnSync(bin, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' });
 		if (r.status === 0 && /5\.1/.test(r.stdout)) return (interpreter = bin);
 	}
-	throw Object.assign(new Error('nav eval needs luajit or lua5.1 (or LUA_EVAL=/path/to/lua5.1)'), { exit: 1 });
+	throw Object.assign(new Error('nav eval needs luajit or lua5.1 on the PATH, or LUA or LUA_EVAL naming one'), { exit: 1 });
 }
 
 // The folder's files in the client's load order: its .toc (else the repository's), the Script files of its

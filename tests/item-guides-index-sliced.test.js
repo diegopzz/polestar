@@ -54,6 +54,8 @@ ${script}`,
 
 test('the first item tooltip reads no guide; the index builds a share of a frame at a time, never in combat, and keeps little', () => {
 	const [out] = run(`
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local item, quest, guide = questItem()
 collectgarbage("collect"); collectgarbage("collect")
 local base = collectgarbage("count")

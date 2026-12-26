@@ -12,10 +12,23 @@ const { tmpdir } = require('./helpers/tmp');
 
 const LUA_JS = path.join(__dirname, '..', 'tools', 'lib', 'lua.js');
 
-function works(bin) {
-	const r = spawnSync(bin, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' });
-	return r.status === 0 && /5\.1/.test(r.stdout);
+// What an interpreter says of itself, "Lua 5.1" and for a LuaJIT " jit" after it; nothing when it does not run.
+function describe(bin) {
+	const r = spawnSync(bin, ['-e', 'io.write(_VERSION, jit and " jit" or "")'], { encoding: 'utf8' });
+	return r.status === 0 ? r.stdout : '';
 }
+
+// findLua (tools/lib/lua.js) tries LUA first, then lua5.1, luajit and lua from the PATH: the interpreter LUA names
+// is the one of its kind the tools run, wherever it is installed. So it is the one tested, else the PATH's.
+function interpreter(name) {
+	const jit = name === 'luajit';
+	const named = process.env.LUA ? describe(process.env.LUA) : '';
+	if (/5\.1/.test(named) && / jit$/.test(named) === jit) return process.env.LUA;
+	return /5\.1/.test(describe(name)) ? name : null;
+}
+
+const LUA51 = interpreter('lua5.1');
+const LUAJIT = interpreter('luajit');
 
 // luaToJson in a child, since findLua keeps the first interpreter it finds.
 function load(bin, file, expr) {
@@ -41,18 +54,18 @@ function bigDatabase(n = 70000) {
 	return file;
 }
 
-for (const bin of ['lua5.1', 'luajit']) {
-	test(`${bin}: a pfQuest database file with more than 65536 constants loads whole`, { skip: !works(bin) && `${bin} is not installed` }, () => {
+for (const [name, bin] of [['lua5.1', LUA51], ['luajit', LUAJIT]]) {
+	test(`${name}: a pfQuest database file with more than 65536 constants loads whole`, { skip: !bin && `${name} is not installed` }, () => {
 		const { value, error } = load(bin, bigDatabase(), 'local n = 0 for _ in pairs(pfDB.units.data) do n = n + 1 end return { n = n, first = pfDB.units.data[1].lvl, last = pfDB.units.data[70000].lvl }');
 		assert.equal(error, undefined);
 		assert.deepEqual(value, { n: 70000, first: '1', last: '70000' });
 	});
 }
 
-test('luajit: a file too big for it in any other shape names the way out', { skip: !works('luajit') && 'luajit is not installed' }, () => {
+test('luajit: a file too big for it in any other shape names the way out', { skip: !LUAJIT && 'luajit is not installed' }, () => {
 	const file = bigDatabase();
 	fs.appendFileSync(file, 'pfDB.units.extra = true\n');
-	const { error } = load('luajit', file, 'return true');
+	const { error } = load(LUAJIT, file, 'return true');
 	assert.match(error, /more than 65536 constants \(LuaJIT cannot load this file; set LUA to a Lua 5\.1 interpreter\)/);
 });
 
@@ -61,13 +74,13 @@ for (const [shape, value] of [
 	['a long string', (i) => (i === 1 ? `[[${'\n  x'.repeat(12000)}]]` : `"${i}"`)],
 	['a backslash line continuation', (i) => (i === 1 ? `"${'\\\n  x'.repeat(12000)}"` : `"${i}"`)],
 ]) {
-	test(`luajit: a file it would have to cut inside ${shape} is refused, not loaded wrong`, { skip: !works('luajit') && 'luajit is not installed' }, () => {
+	test(`luajit: a file it would have to cut inside ${shape} is refused, not loaded wrong`, { skip: !LUAJIT && 'luajit is not installed' }, () => {
 		const lines = ['pfDB["units"]["data"] = {'];
 		for (let i = 1; i <= 70000; i++) lines.push(`  [${i}] = {`, `    ["lvl"] = ${value(i)},`, '  },');
 		lines.push('}', '');
 		const file = path.join(tmpdir(), 'units.lua');
 		fs.writeFileSync(file, lines.join('\n'));
-		const { error } = load('luajit', file, 'return true');
+		const { error } = load(LUAJIT, file, 'return true');
 		assert.match(error, /LuaJIT cannot load this file; set LUA to a Lua 5\.1 interpreter/);
 	});
 }

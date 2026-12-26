@@ -18,6 +18,8 @@ test('Arrow walking deduplicates API reads, avoids per-yard string churn, and ke
 		addons: ['Polestar'],
 		login: true,
 		script: `
+-- LuaJIT counts its compiled traces in collectgarbage("count"): with the JIT off, the reading is the heap's.
+if jit then jit.off() end
 local w, N, A = stub.world, Polestar.Nav, stub.alloc
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 20, 50, 12)

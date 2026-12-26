@@ -11,8 +11,10 @@ const { tmpdir } = require('./helpers/tmp');
 const { CellGrid, buildHpa, encodeMaps, packFiles } = require('../tools/lib/nav/pack');
 const { trailsLua } = require('../tools/lib/nav/city/trails');
 
-const lua = ['luajit', 'lua5.1'].find((b) => spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).status === 0);
-const noLua = lua ? false : 'no luajit or lua5.1';
+// The harness's Lua as its runner takes it (tools/lib/nav/eval/run.js): LUA_EVAL, else LUA (the addon tests' pick),
+// else luajit, lua5.1 from the PATH.
+const lua = [process.env.LUA_EVAL, process.env.LUA, 'luajit', 'lua5.1'].filter(Boolean).find((b) => /5\.1/.test(spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).stdout || ''));
+const noLua = lua ? false : 'no luajit or lua5.1 on the PATH and no LUA or LUA_EVAL naming one';
 const T = 1600 / 3;
 const CELL = T / 128;
 

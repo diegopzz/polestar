@@ -5,7 +5,7 @@
 // that its people only jump down, while the walk (and the same batch forward) is 5,479 yd round by Desolace. Now it
 // reads the edges into each entrance (Routing/PathGrid.lua's inbound) and prices each walk as the forward batch does.
 //
-// Needs luajit or lua5.1; skips without them.
+// Needs a Lua 5.1 (LUA, luajit or lua5.1); skips without one.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -13,9 +13,11 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
-const lua = ['luajit', 'lua5.1'].find((b) => spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).status === 0);
+// The harness's Lua as its runner takes it (tools/lib/nav/eval/run.js): LUA_EVAL, else LUA (the addon tests' pick),
+// else luajit, lua5.1 from the PATH.
+const lua = [process.env.LUA_EVAL, process.env.LUA, 'luajit', 'lua5.1'].filter(Boolean).find((b) => /5\.1/.test(spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).stdout || ''));
 
-test('a reversed batch never walks up a drop: Mulgore to a goal in Shen\'dralas costs what the forward batch does', { skip: lua ? false : 'no luajit or lua5.1' }, () => {
+test('a reversed batch never walks up a drop: Mulgore to a goal in Shen\'dralas costs what the forward batch does', { skip: lua ? false : 'no luajit or lua5.1 on the PATH and no LUA or LUA_EVAL naming one' }, () => {
 	const { runQueries } = require('../tools/lib/nav/eval/run');
 	const goal = [-2365.8, 1134.5, null]; // Shen'dralas
 	const place = [-2112.5, -382.5, null]; // Mulgore, west of Bloodhoof Village
